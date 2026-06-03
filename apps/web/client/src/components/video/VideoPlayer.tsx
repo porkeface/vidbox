@@ -46,7 +46,12 @@ export function VideoPlayer({
     setState('loading');
     setErrorMsg('');
 
-    const isHls = src.endsWith('.m3u8');
+    const isHls = src.endsWith('.m3u8') || src.includes('.m3u8?');
+
+    // Build proxy URL for HLS streams (avoids CDN CORS/referer issues)
+    const proxiedSrc = isHls
+      ? `/api/proxy?url=${encodeURIComponent(src)}`
+      : src;
 
     const handlePlaying = () => setState('playing');
     const handleError = () => {
@@ -67,10 +72,17 @@ export function VideoPlayer({
       const hls = new Hls({
         maxBufferLength: 30,
         maxMaxBufferLength: 60,
+        xhrSetup: (xhr, requestUrl) => {
+          // For .ts segment requests, also proxy them
+          if (requestUrl.endsWith('.ts') || requestUrl.includes('.ts?')) {
+            // hls.js will use the segment URL relative to the m3u8
+            // The proxy already handles rewriting
+          }
+        },
       });
       hlsRef.current = hls;
 
-      hls.loadSource(src);
+      hls.loadSource(proxiedSrc);
       hls.attachMedia(video);
 
       hls.on(Hls.Events.MANIFEST_PARSED, () => {

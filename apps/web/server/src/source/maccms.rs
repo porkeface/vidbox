@@ -24,6 +24,24 @@ where
     }
 }
 
+/// Deserialize a u64 field that can be either a number or a string.
+fn de_string_or_u64<'de, D>(deserializer: D) -> Result<u64, D::Error>
+where
+    D: Deserializer<'de>,
+{
+    use serde::de;
+    let value = serde_json::Value::deserialize(deserializer)?;
+    match &value {
+        serde_json::Value::Number(n) => n
+            .as_u64()
+            .ok_or_else(|| de::Error::custom("invalid number")),
+        serde_json::Value::String(s) => s
+            .parse::<u64>()
+            .map_err(|_| de::Error::custom(format!("cannot parse '{}' as u64", s))),
+        _ => Err(de::Error::custom("expected number or string")),
+    }
+}
+
 pub struct MacCMSAdapter {
     client: Client,
 }
@@ -111,6 +129,7 @@ struct MacCMSResponse {
 
 #[derive(Debug, Deserialize)]
 struct MacCMSVideo {
+    #[serde(deserialize_with = "de_string_or_u64")]
     vod_id: u64,
     vod_name: String,
     vod_pic: Option<String>,
@@ -135,6 +154,7 @@ struct MacCMSClass {
 }
 
 fn parse_play_url(play_from: &str, play_url: &str) -> Vec<PlaySource> {
+    // Both vod_play_from and vod_play_url use "$$$" to separate sources
     let sources: Vec<&str> = play_from.split("$$$").collect();
     let url_groups: Vec<&str> = play_url.split("$$$").collect();
 
@@ -161,6 +181,7 @@ fn parse_play_url(play_from: &str, play_url: &str) -> Vec<PlaySource> {
                 episodes,
             }
         })
+        .filter(|ps| !ps.episodes.is_empty())
         .collect()
 }
 

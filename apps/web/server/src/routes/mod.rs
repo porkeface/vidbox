@@ -1,3 +1,4 @@
+pub mod proxy;
 pub mod sources;
 pub mod userdata;
 pub mod videos;
@@ -52,5 +53,7 @@ pub fn api_router(pool: SqlitePool) -> Router {
                 .delete(userdata::clear_history),
         )
         .route("/history/{id}", delete(userdata::delete_history))
+        // Proxy
+        .route("/proxy", get(proxy::proxy_stream))
         .with_state(pool)
 }
