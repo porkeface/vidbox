@@ -1,4 +1,5 @@
 pub mod sources;
+pub mod userdata;
 pub mod videos;
 
 use axum::{
@@ -37,5 +38,19 @@ pub fn api_router(pool: SqlitePool) -> Router {
             "/videos/{sourceId}/detail/{videoId}",
             get(videos::get_video_detail),
         )
+        // Favorites
+        .route(
+            "/favorites",
+            get(userdata::list_favorites).post(userdata::add_favorite),
+        )
+        .route("/favorites/{id}", delete(userdata::remove_favorite))
+        // Watch History
+        .route(
+            "/history",
+            get(userdata::list_history)
+                .post(userdata::upsert_history)
+                .delete(userdata::clear_history),
+        )
+        .route("/history/{id}", delete(userdata::delete_history))
         .with_state(pool)
 }
