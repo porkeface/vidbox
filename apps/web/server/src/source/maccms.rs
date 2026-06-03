@@ -1,7 +1,28 @@
 use super::traits::*;
 use crate::error::SourceError;
 use reqwest::Client;
-use serde::Deserialize;
+use serde::{Deserialize, Deserializer};
+
+/// Deserialize a field that can be either a number or a string representation of a number.
+fn de_string_or_u32<'de, D>(deserializer: D) -> Result<Option<u32>, D::Error>
+where
+    D: Deserializer<'de>,
+{
+    use serde::de;
+    let value = serde_json::Value::deserialize(deserializer)?;
+    match &value {
+        serde_json::Value::Number(n) => n
+            .as_u64()
+            .map(|v| Some(v as u32))
+            .ok_or_else(|| de::Error::custom("invalid number")),
+        serde_json::Value::String(s) => s
+            .parse::<u32>()
+            .map(Some)
+            .map_err(|_| de::Error::custom(format!("cannot parse '{}' as u32", s))),
+        serde_json::Value::Null => Ok(None),
+        _ => Err(de::Error::custom("expected number or string")),
+    }
+}
 
 pub struct MacCMSAdapter {
     client: Client,
@@ -31,7 +52,12 @@ impl MacCMSAdapter {
         base_url: &str,
         params: &[(&str, &str)],
     ) -> Result<MacCMSResponse, SourceError> {
-        let url = format!("{}/api.php/provide/vod/", base_url);
+        // base_url is the full API endpoint (e.g. https://example.com/api.php/provide/vod/)
+        let url = if base_url.ends_with('/') {
+            base_url.to_string()
+        } else {
+            format!("{}/", base_url)
+        };
         let req = self.client.get(&url).query(params);
 
         let resp = req.send().await?;
@@ -49,9 +75,12 @@ impl MacCMSAdapter {
             return Err(SourceError::Unavailable(format!("HTTP {}", status)));
         }
 
-        resp.json::<MacCMSResponse>()
-            .await
-            .map_err(SourceError::Network)
+        let text = resp.text().await.map_err(SourceError::Network)?;
+        serde_json::from_str::<MacCMSResponse>(&text)
+            .map_err(|e| {
+                let preview: String = text.chars().take(200).collect();
+                SourceError::Parse(format!("JSON parse error: {} (body: {:?})", e, preview))
+            })
     }
 }
 
@@ -68,9 +97,14 @@ struct MacCMSResponse {
     msg: Option<String>,
     list: Option<Vec<MacCMSVideo>>,
     #[allow(dead_code)]
+    #[serde(default, deserialize_with = "de_string_or_u32")]
     page: Option<u32>,
+    #[allow(dead_code)]
+    #[serde(default, deserialize_with = "de_string_or_u32")]
     pagecount: Option<u32>,
+    #[serde(default, deserialize_with = "de_string_or_u32")]
     limit: Option<u32>,
+    #[serde(default, deserialize_with = "de_string_or_u32")]
     total: Option<u32>,
     class: Option<Vec<MacCMSClass>>,
 }
