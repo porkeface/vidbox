@@ -17,6 +17,17 @@ export function PlayerPage() {
   const [activeSourceIndex, setActiveSourceIndex] = useState(0);
   const [activeEpisodeIndex, setActiveEpisodeIndex] = useState(0);
 
+  // Auto-select the source with playable URLs (m3u8/mp4 preferred over share links)
+  useEffect(() => {
+    if (!detail?.play_sources?.length) return;
+    const playableIdx = detail.play_sources.findIndex((s) =>
+      s.episodes.some((ep) => ep.url.includes('.m3u8') || ep.url.endsWith('.mp4')),
+    );
+    if (playableIdx > 0) {
+      setActiveSourceIndex(playableIdx);
+    }
+  }, [detail?.play_sources]);
+
   // Track whether we've restored resume position
   const resumedRef = useRef(false);
   const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);

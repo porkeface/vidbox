@@ -44,9 +44,7 @@ pub async fn proxy_stream(Query(query): Query<ProxyQuery>) -> Result<Response, S
 
     let resp = req.send().await.map_err(|_| StatusCode::BAD_GATEWAY)?;
 
-    if !resp.status().is_success() {
-        return Err(StatusCode::BAD_GATEWAY);
-    }
+    let upstream_status = resp.status();
 
     let mut headers = HeaderMap::new();
 
@@ -106,9 +104,9 @@ pub async fn proxy_stream(Query(query): Query<ProxyQuery>) -> Result<Response, S
         }
 
         headers.insert("content-type", "application/vnd.apple.mpegurl".parse().unwrap());
-        Ok((StatusCode::OK, headers, rewritten.into_bytes()).into_response())
+        Ok((upstream_status, headers, rewritten.into_bytes()).into_response())
     } else {
-        Ok((StatusCode::OK, headers, body_bytes).into_response())
+        Ok((upstream_status, headers, body_bytes).into_response())
     }
 }
 
