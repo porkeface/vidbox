@@ -147,23 +147,22 @@ pub async fn update_source(
     .fetch_optional(&pool)
     .await?;
 
-    let existing = existing.ok_or_else(|| AppError::NotFound(format!("Source {} not found", id)))?;
+    let existing =
+        existing.ok_or_else(|| AppError::NotFound(format!("Source {} not found", id)))?;
 
     let now = chrono::Utc::now().timestamp();
     let new_name = req.name.unwrap_or(existing.name);
     let new_enabled = req.enabled.unwrap_or(existing.enabled);
     let (new_type, new_config_json) = if let Some(config) = req.config {
         let t = source_type_str(&config);
-        let j = serde_json::to_string(&config)
-            .map_err(|e| AppError::BadRequest(e.to_string()))?;
+        let j = serde_json::to_string(&config).map_err(|e| AppError::BadRequest(e.to_string()))?;
         (t.to_string(), j)
     } else {
         // Re-read config from DB for type preservation
-        let config_text: String =
-            sqlx::query_scalar("SELECT config FROM sources WHERE id = ?")
-                .bind(&id)
-                .fetch_one(&pool)
-                .await?;
+        let config_text: String = sqlx::query_scalar("SELECT config FROM sources WHERE id = ?")
+            .bind(&id)
+            .fetch_one(&pool)
+            .await?;
         (existing.source_type, config_text)
     };
 

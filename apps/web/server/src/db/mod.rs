@@ -6,9 +6,11 @@ pub async fn create_pool(database_url: &str) -> Result<SqlitePool, sqlx::Error> 
         .after_connect(|conn, _meta| {
             Box::pin(async move {
                 sqlx::query("PRAGMA journal_mode=WAL")
-                    .execute(&mut *conn).await?;
+                    .execute(&mut *conn)
+                    .await?;
                 sqlx::query("PRAGMA foreign_keys=ON")
-                    .execute(&mut *conn).await?;
+                    .execute(&mut *conn)
+                    .await?;
                 Ok(())
             })
         })

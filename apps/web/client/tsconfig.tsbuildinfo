@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/main.tsx","./src/api/client.ts","./src/api/sources.ts","./src/components/source/sourcemanager.tsx","./src/hooks/usesources.ts","./src/pages/homepage.tsx","./src/pages/settingspage.tsx","./src/stores/source.ts"],"version":"5.9.3"}

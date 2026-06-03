@@ -40,6 +40,8 @@ async fn main() -> anyhow::Result<()> {
     Ok(())
 }
 
-async fn health_check(axum::extract::State(_pool): axum::extract::State<SqlitePool>) -> Json<serde_json::Value> {
+async fn health_check(
+    axum::extract::State(_pool): axum::extract::State<SqlitePool>,
+) -> Json<serde_json::Value> {
     Json(json!({ "status": "ok", "version": "0.1.0" }))
 }
