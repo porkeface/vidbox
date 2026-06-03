@@ -1,9 +1,11 @@
 mod config;
+mod db;
 mod error;
 
 use axum::{routing::get, Json, Router};
 use config::AppConfig;
 use serde_json::json;
+use sqlx::SqlitePool;
 use tower_http::cors::CorsLayer;
 use tracing_subscriber::EnvFilter;
 
@@ -15,10 +17,15 @@ async fn main() -> anyhow::Result<()> {
 
     let config = AppConfig::from_env();
 
+    let pool = db::create_pool(&config.database_url).await?;
+    db::run_migrations(&pool).await?;
+    tracing::info!("Database initialized");
+
     let cors = CorsLayer::permissive();
 
     let app = Router::new()
         .route("/api/health", get(health_check))
+        .with_state(pool.clone())
         .layer(cors);
 
     tracing::info!("VidBox server listening on {}", config.listen_addr);
@@ -29,6 +36,6 @@ async fn main() -> anyhow::Result<()> {
     Ok(())
 }
 
-async fn health_check() -> Json<serde_json::Value> {
+async fn health_check(axum::extract::State(_pool): axum::extract::State<SqlitePool>) -> Json<serde_json::Value> {
     Json(json!({ "status": "ok", "version": "0.1.0" }))
 }
