@@ -1,6 +1,7 @@
 mod config;
 mod db;
 mod error;
+mod routes;
 mod source;
 
 use axum::{routing::get, Json, Router};
@@ -24,9 +25,11 @@ async fn main() -> anyhow::Result<()> {
 
     let cors = CorsLayer::permissive();
 
+    let api = routes::api_router(pool.clone());
     let app = Router::new()
         .route("/api/health", get(health_check))
         .with_state(pool.clone())
+        .nest("/api", api)
         .layer(cors);
 
     tracing::info!("VidBox server listening on {}", config.listen_addr);
