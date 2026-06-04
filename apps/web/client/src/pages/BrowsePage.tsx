@@ -78,9 +78,10 @@ export function BrowsePage() {
 
   const handleVideoClick = useCallback(
     (video: VideoItem) => {
-      navigate(`/watch/${video.source_id}/${video.id}`);
+      // Use the active source UUID, not the adapter's source_id
+      navigate(`/watch/${activeSourceId}/${video.id}`);
     },
-    [navigate],
+    [navigate, activeSourceId],
   );
 
   const handleSearch = useCallback((query: string) => {

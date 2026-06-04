@@ -164,12 +164,18 @@ fn parse_play_url(play_from: &str, play_url: &str) -> Vec<PlaySource> {
         .map(|(name, urls)| {
             let episodes = urls
                 .split('#')
-                .filter_map(|ep| {
+                .enumerate()
+                .filter_map(|(idx, ep)| {
                     let parts: Vec<&str> = ep.splitn(2, '$').collect();
                     if parts.len() == 2 && !parts[1].is_empty() {
                         Some(Episode {
                             name: parts[0].to_string(),
                             url: parts[1].to_string(),
+                        })
+                    } else if parts.len() == 1 && !parts[0].is_empty() {
+                        Some(Episode {
+                            name: format!("Episode {}", idx + 1),
+                            url: parts[0].to_string(),
                         })
                     } else {
                         None

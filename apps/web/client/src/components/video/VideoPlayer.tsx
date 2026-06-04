@@ -18,6 +18,18 @@ export function VideoPlayer({
   onTimeUpdate,
   onEnded,
 }: VideoPlayerProps) {
+  const onTimeUpdateRef = useRef(onTimeUpdate);
+  const onEndedRef = useRef(onEnded);
+
+  // Keep callback refs updated to avoid re-binding event listeners on every render
+  useEffect(() => {
+    onTimeUpdateRef.current = onTimeUpdate;
+  }, [onTimeUpdate]);
+
+  useEffect(() => {
+    onEndedRef.current = onEnded;
+  }, [onEnded]);
+
   const videoRef = useRef<HTMLVideoElement>(null);
   const hlsRef = useRef<Hls | null>(null);
   const [state, setState] = useState<PlayerState>('idle');
@@ -46,10 +58,13 @@ export function VideoPlayer({
     setState('loading');
     setErrorMsg('');
 
-    const isHls = src.endsWith('.m3u8') || src.includes('.m3u8?');
+    const isHls = src.toLowerCase().includes('.m3u8')
+      || src.includes('/share/')
+      || src.includes('/play/')
+      || (!src.toLowerCase().includes('.mp4') && !src.toLowerCase().includes('.mkv') && !src.toLowerCase().includes('.webm'));
 
-    // Build proxy URL for HLS streams (avoids CDN CORS/referer issues)
-    const proxiedSrc = isHls
+    // Route all remote streams through the proxy to bypass CORS/referer blocks and handle seeking
+    const proxiedSrc = src.startsWith('http://') || src.startsWith('https://')
       ? `/api/proxy?url=${encodeURIComponent(src)}`
       : src;
 
@@ -59,9 +74,9 @@ export function VideoPlayer({
       setErrorMsg('Failed to load video. The source may be unavailable.');
     };
     const handleTimeUpdate = () => {
-      onTimeUpdate?.(video.currentTime, video.duration);
+      onTimeUpdateRef.current?.(video.currentTime, video.duration);
     };
-    const handleEnded = () => onEnded?.();
+    const handleEnded = () => onEndedRef.current?.();
 
     video.addEventListener('playing', handlePlaying);
     video.addEventListener('error', handleError);
@@ -72,13 +87,10 @@ export function VideoPlayer({
       const hls = new Hls({
         maxBufferLength: 30,
         maxMaxBufferLength: 60,
-        xhrSetup: (xhr, requestUrl) => {
-          // For .ts segment requests, also proxy them
-          if (requestUrl.endsWith('.ts') || requestUrl.includes('.ts?')) {
-            // hls.js will use the segment URL relative to the m3u8
-            // The proxy already handles rewriting
-          }
-        },
+        // Increase max retries for network errors
+        manifestLoadingRetryDelay: 1000,
+        levelLoadingRetryDelay: 1000,
+        fragLoadingRetryDelay: 1000,
       });
       hlsRef.current = hls;
 
@@ -91,22 +103,28 @@ export function VideoPlayer({
 
       hls.on(Hls.Events.ERROR, (_event, data) => {
         if (data.fatal) {
-          setState('error');
-          setErrorMsg('HLS stream error. The source may be unavailable.');
           if (data.type === Hls.ErrorTypes.NETWORK_ERROR) {
-            hls.startLoad();
+            // Network error — retry loading after a short delay
+            console.warn('[HLS] Fatal network error, retrying...', data.details);
+            setTimeout(() => hls.startLoad(), 1000);
           } else if (data.type === Hls.ErrorTypes.MEDIA_ERROR) {
+            // Media error — try to recover
+            console.warn('[HLS] Fatal media error, recovering...', data.details);
             hls.recoverMediaError();
+          } else {
+            // Unrecoverable error
+            setState('error');
+            setErrorMsg(`Playback error: ${data.details}`);
           }
         }
       });
     } else if (isHls && video.canPlayType('application/vnd.apple.mpegurl')) {
       // Native HLS support (Safari)
-      video.src = src;
+      video.src = proxiedSrc;
       if (autoPlay) video.play().catch(() => {});
     } else {
       // Direct MP4 or other format
-      video.src = src;
+      video.src = proxiedSrc;
       if (autoPlay) video.play().catch(() => {});
     }
 
@@ -117,7 +135,7 @@ export function VideoPlayer({
       video.removeEventListener('ended', handleEnded);
       cleanup();
     };
-  }, [src, autoPlay, cleanup, onTimeUpdate, onEnded]);
+  }, [src, autoPlay, cleanup]);
 
   return (
     <div className="relative aspect-video w-full overflow-hidden rounded-lg bg-black">
