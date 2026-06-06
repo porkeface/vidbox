@@ -340,6 +340,48 @@ fn build_get_request(client: &reqwest::Client, url: &str) -> reqwest::RequestBui
     req
 }
 
+// Helper to build a reqwest client matching the proxy's configuration
+fn build_reqwest_client() -> anyhow::Result<reqwest::Client> {
+    let mut builder = reqwest::Client::builder()
+        .redirect(reqwest::redirect::Policy::limited(5))
+        .timeout(std::time::Duration::from_secs(30));
+
+    if std::env::var("VIDBOX_PROXY_STREAMS").unwrap_or_default() != "true" {
+        builder = builder.no_proxy();
+    }
+
+    Ok(builder.build()?)
+}
+
+// Sniff and extract a `.m3u8` URL from HTML text, if present.
+fn extract_m3u8_from_html(html: &str) -> Option<String> {
+    // Find the first occurrence of ".m3u8"
+    let index = html.find(".m3u8")?;
+
+    // Scan backwards to find the start of the URL (delimited by quote or whitespace/bracket)
+    let start_candidates = ['"', '\'', '`', ' ', '\t', '\n', '>', '='];
+    let start = html[..index].rfind(|c| start_candidates.contains(&c))?;
+    let start_idx = start + 1;
+
+    // Get the delimiter
+    let delimiter = html.as_bytes().get(start).map(|&b| b as char)?;
+    let end_idx = if delimiter == '"' || delimiter == '\'' || delimiter == '`' {
+        // Find the next occurrence of the delimiter
+        html[start_idx..].find(delimiter).map(|idx| start_idx + idx)?
+    } else {
+        // Fallback: scan for any whitespace or angle bracket
+        let end = html[index..].find(|c| [' ', '\t', '\n', '<', '>', ';'].contains(&c))?;
+        index + end
+    };
+
+    let candidate = html[start_idx..end_idx].trim().to_string();
+    if !candidate.is_empty() {
+        Some(candidate)
+    } else {
+        None
+    }
+}
+
 // Downloader loop implementation
 async fn run_download_loop(
     pool: SqlitePool,
@@ -365,18 +407,69 @@ async fn run_download_loop(
         return Err(anyhow::anyhow!("Paused"));
     }
 
-    // 3. Fetch content
-    let client = reqwest::Client::builder()
-        .timeout(std::time::Duration::from_secs(15))
-        .build()?;
+    // 3. Fetch content headers to detect HTML/M3U8/MP4
+    let client = build_reqwest_client()?;
 
-    let is_m3u8 = task.url.contains(".m3u8") || {
-        let decoded = urlencoding::decode(&task.url).unwrap_or_default();
-        decoded.contains(".m3u8")
+    let resp = build_get_request(&client, &task.url)
+        .send()
+        .await?;
+
+    if !resp.status().is_success() {
+        return Err(anyhow::anyhow!("Failed to fetch video URL. HTTP Status: {}", resp.status()));
+    }
+
+    let content_type = resp.headers().get("content-type")
+        .and_then(|h| h.to_str().ok())
+        .unwrap_or("");
+    let content_type_lower = content_type.to_lowercase();
+    let final_url = resp.url().clone();
+    let final_url_str = final_url.as_str().to_lowercase();
+
+    // Check if it's likely a webpage player (HTML)
+    let is_html = content_type_lower.contains("text/html") 
+        || final_url_str.contains(".html") 
+        || final_url_str.contains(".htm")
+        || final_url_str.contains("share")
+        || final_url_str.contains("play");
+
+    let (video_url, m3u8_body) = if is_html {
+        // Fetch HTML body to extract M3U8
+        let html_text = resp.text().await?;
+        if let Some(m3u8_url_str) = extract_m3u8_from_html(&html_text) {
+            let m3u8_abs_url = resolve_url(&final_url, &m3u8_url_str);
+            tracing::info!("Extracted m3u8 URL from HTML in downloader: {}", m3u8_abs_url);
+
+            let real_resp = build_get_request(&client, &m3u8_abs_url)
+                .send()
+                .await?;
+
+            if !real_resp.status().is_success() {
+                return Err(anyhow::anyhow!("Failed to fetch extracted M3U8. HTTP Status: {}", real_resp.status()));
+            }
+
+            let real_url = real_resp.url().clone();
+            let real_text = real_resp.text().await?;
+            (real_url, Some(real_text))
+        } else {
+            return Err(anyhow::anyhow!("The link is a webpage, but no video stream was found inside it."));
+        }
+    } else {
+        (final_url, None)
     };
 
+    if cancel_flag.load(Ordering::SeqCst) {
+        return Err(anyhow::anyhow!("Paused"));
+    }
+
+    // Determine if it is M3U8 or direct file
+    let video_url_str = video_url.as_str().to_lowercase();
+    let is_m3u8 = m3u8_body.is_some() 
+        || video_url_str.contains(".m3u8") 
+        || content_type_lower.contains("mpegurl") 
+        || content_type_lower.contains("x-mpegurl");
+
     if !is_m3u8 {
-        // Stream the MP4 directly
+        // Direct streaming download (MP4/MKV)
         let safe_title: String = task.title.chars()
             .map(|c| if matches!(c, '/' | '\\' | '?' | '%' | '*' | ':' | '|' | '"' | '<' | '>' | ' ' | '\t' | '\n' | '\r') { '_' } else { c })
             .collect();
@@ -385,26 +478,25 @@ async fn run_download_loop(
             .collect();
         let final_filename = format!("{}_{}.mp4", safe_title, safe_episode);
         let final_file_path = downloads_dir.join(&final_filename);
-        
-        let resp = build_get_request(&client, &task.url)
+
+        let stream_resp = build_get_request(&client, video_url.as_str())
             .send()
             .await?;
-            
-        if !resp.status().is_success() {
-            return Err(anyhow::anyhow!("Failed to download file. Status: {}", resp.status()));
+
+        if !stream_resp.status().is_success() {
+            return Err(anyhow::anyhow!("Failed to stream video file. HTTP Status: {}", stream_resp.status()));
         }
-        
-        let total_size = resp.content_length().unwrap_or(0);
+
+        let total_size = stream_resp.content_length().unwrap_or(0);
         let mut file = std::fs::File::create(&final_file_path)?;
         let mut downloaded: u64 = 0;
-        
-        // Spawn progress reporter
+
         let pool_clone = pool.clone();
         let task_id_clone = task.id.clone();
         let cancel_flag_clone = cancel_flag.clone();
         let downloaded_bytes = Arc::new(std::sync::atomic::AtomicU64::new(0));
         let downloaded_bytes_clone = downloaded_bytes.clone();
-        
+
         let progress_reporter = tokio::spawn(async move {
             let mut last_bytes = 0;
             loop {
@@ -418,17 +510,17 @@ async fn run_download_loop(
                 } else {
                     0.0
                 };
-                
+
                 let bytes_in_2s = current_bytes.saturating_sub(last_bytes);
                 last_bytes = current_bytes;
-                
+
                 let speed_kb = (bytes_in_2s as f64 / 2048.0) as u64; // KB/s
                 let speed_str = if speed_kb > 1024 {
                     format!("{:.2} MB/s", speed_kb as f64 / 1024.0)
                 } else {
                     format!("{} KB/s", speed_kb)
                 };
-                
+
                 let _ = sqlx::query(
                     "UPDATE downloads SET progress = ?, speed = ?, updated_at = ? WHERE id = ?"
                 )
@@ -440,8 +532,8 @@ async fn run_download_loop(
                 .await;
             }
         });
-        
-        let mut response = resp;
+
+        let mut response = stream_resp;
         while let Some(chunk) = response.chunk().await? {
             if cancel_flag.load(Ordering::SeqCst) {
                 progress_reporter.abort();
@@ -451,33 +543,37 @@ async fn run_download_loop(
             downloaded += chunk.len() as u64;
             downloaded_bytes.store(downloaded, Ordering::SeqCst);
         }
-        
+
         progress_reporter.abort();
-        
+
         // Clean up temp folder since it wasn't used for segments
         let _ = std::fs::remove_dir_all(&temp_dir);
-        
+
         sqlx::query("UPDATE downloads SET status = 'completed', progress = 100.0, speed = NULL, file_path = ?, updated_at = ? WHERE id = ?")
             .bind(final_filename)
             .bind(chrono::Utc::now().timestamp())
             .bind(&task.id)
             .execute(&pool)
             .await?;
-            
+
         return Ok(());
     }
 
-    // 3. Fetch M3U8 content
-    let resp = build_get_request(&client, &task.url)
-        .send()
-        .await?;
+    // If it is M3U8, parse segments
+    let body = match m3u8_body {
+        Some(b) => b,
+        None => {
+            let m3u8_resp = build_get_request(&client, video_url.as_str())
+                .send()
+                .await?;
+            if !m3u8_resp.status().is_success() {
+                return Err(anyhow::anyhow!("Failed to fetch M3U8. HTTP Status: {}", m3u8_resp.status()));
+            }
+            m3u8_resp.text().await?
+        }
+    };
 
-    if !resp.status().is_success() {
-        return Err(anyhow::anyhow!("Failed to fetch M3U8. HTTP Status: {}", resp.status()));
-    }
-
-    let final_m3u8_url = resp.url().clone();
-    let body = resp.text().await?;
+    let final_m3u8_url = video_url;
 
     // Parse playlist segments
     let mut segment_urls = Vec::new();
