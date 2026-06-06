@@ -12,6 +12,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
+import java.io.File
 
 class MainActivity : TauriActivity() {
   private lateinit var storagePermissionLauncher: ActivityResultLauncher<Intent>
@@ -25,6 +26,29 @@ class MainActivity : TauriActivity() {
       ActivityResultContracts.StartActivityForResult()
     ) { _ ->
       // Permission result handled - app can check again when needed
+    }
+
+    // Extract ffmpeg from assets to cache directory
+    extractFfmpeg()
+  }
+
+  fun extractFfmpeg() {
+    try {
+      val cacheDir = cacheDir
+      val ffmpegFile = File(cacheDir, "ffmpeg")
+      if (ffmpegFile.exists()) {
+        return
+      }
+      // Copy from assets to cache
+      assets.open("ffmpeg").use { input ->
+        ffmpegFile.outputStream().use { output ->
+          input.copyTo(output)
+        }
+      }
+      // Make executable
+      ffmpegFile.setExecutable(true, false)
+    } catch (e: Exception) {
+      e.printStackTrace()
     }
   }
 

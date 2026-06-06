@@ -12,6 +12,25 @@ use uuid::Uuid;
 use crate::db::AppState;
 use crate::error::CommandError;
 
+/// Get the ffmpeg binary path. On Android, use the cached copy extracted by MainActivity.
+fn get_ffmpeg_path(app: &tauri::AppHandle) -> PathBuf {
+    #[cfg(target_os = "android")]
+    {
+        let cache_dir = app.path().app_cache_dir().expect("failed to get cache dir");
+        let ffmpeg_path = cache_dir.join("ffmpeg");
+        if ffmpeg_path.exists() {
+            return ffmpeg_path;
+        }
+        // Fallback: try system ffmpeg
+        tracing::warn!("ffmpeg not found at {:?}, falling back to system ffmpeg", ffmpeg_path);
+        PathBuf::from("ffmpeg")
+    }
+    #[cfg(not(target_os = "android"))]
+    {
+        PathBuf::from("ffmpeg")
+    }
+}
+
 /// Validate that a URL points to an external (non-private) host. Rejects SSRF attempts.
 fn validate_external_url(url_str: &str) -> Result<url::Url, CommandError> {
     let parsed =
@@ -1422,11 +1441,13 @@ async fn run_download_loop(
     }
 
     // 6b. Remux TS -> MP4 using ffmpeg (copy codec, no re-encoding)
+    let ffmpeg_path = get_ffmpeg_path(&app);
     tracing::info!(
-        "[Download {}] Remuxing TS -> MP4 with ffmpeg...",
-        task.id
+        "[Download {}] Remuxing TS -> MP4 with ffmpeg at {:?}...",
+        task.id,
+        ffmpeg_path
     );
-    let ffmpeg_output = tokio::process::Command::new("ffmpeg")
+    let ffmpeg_output = tokio::process::Command::new(&ffmpeg_path)
         .args([
             "-y",
             "-i",
