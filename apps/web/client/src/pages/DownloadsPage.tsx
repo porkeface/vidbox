@@ -85,9 +85,10 @@ export function DownloadsPage() {
     }
   };
 
-  const handleOpenFolder = async (id: string) => {
+  const handleOpenFolder = async () => {
     try {
-      await tauriInvoke('open_download_folder', { id });
+      const path = await tauriInvoke<string>('open_download_folder');
+      setAlertState({ open: true, message: `下载文件夹路径：\n${path}\n\n请使用文件管理器打开此路径。` });
     } catch (err) {
       setAlertState({ open: true, message: '打开失败' });
     }
@@ -119,7 +120,7 @@ export function DownloadsPage() {
           </p>
         </div>
         <button
-          onClick={() => handleOpenFolder('default')}
+          onClick={() => handleOpenFolder()}
           title="在系统资源管理器中打开下载文件夹"
           className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-gray-300 hover:text-white border border-white/5 text-xs font-semibold transition-all cursor-pointer touch-target"
         >

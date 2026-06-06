@@ -10,6 +10,7 @@ use crate::error::CommandError;
 // ---------------------------------------------------------------------------
 
 #[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct FavoriteResponse {
     pub id: String,
     pub source_id: String,
@@ -97,6 +98,7 @@ pub fn remove_favorite(
 // ---------------------------------------------------------------------------
 
 #[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct HistoryResponse {
     pub id: String,
     pub source_id: String,

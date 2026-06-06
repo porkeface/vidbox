@@ -441,6 +441,19 @@ pub async fn delete_download(
 }
 
 #[tauri::command]
+pub fn open_download_folder(
+    app: tauri::AppHandle,
+) -> Result<String, CommandError> {
+    let dir = get_downloads_dir(&app);
+    if !dir.exists() {
+        std::fs::create_dir_all(&dir)
+            .map_err(|e| CommandError::Internal(e.to_string()))?;
+    }
+    let path_str = dir.to_string_lossy().to_string();
+    Ok(path_str)
+}
+
+#[tauri::command]
 pub async fn probe_download(req: ProbeRequest) -> Result<ProbeResponse, CommandError> {
     if req.url.is_empty() {
         return Err(CommandError::BadRequest(
