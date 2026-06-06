@@ -1,3 +1,4 @@
+import { useState, useEffect, useMemo } from 'react';
 import type { VideoItem } from '../../api/videos';
 import { VideoCard } from './VideoCard';
 import { Spinner } from '../ui/Spinner';
@@ -7,6 +8,34 @@ interface VideoGridProps {
   onVideoClick: (video: VideoItem) => void;
   loading?: boolean;
   emptyMessage?: string;
+  hasNextPage?: boolean;
+}
+
+function useColumnCount() {
+  const [columnCount, setColumnCount] = useState(6);
+
+  useEffect(() => {
+    const updateCount = () => {
+      const width = window.innerWidth;
+      if (width >= 1280) {
+        setColumnCount(6);
+      } else if (width >= 1024) {
+        setColumnCount(5);
+      } else if (width >= 768) {
+        setColumnCount(4);
+      } else if (width >= 640) {
+        setColumnCount(3);
+      } else {
+        setColumnCount(2);
+      }
+    };
+
+    updateCount();
+    window.addEventListener('resize', updateCount, { passive: true });
+    return () => window.removeEventListener('resize', updateCount);
+  }, []);
+
+  return columnCount;
 }
 
 export function VideoGrid({
@@ -14,7 +43,16 @@ export function VideoGrid({
   onVideoClick,
   loading,
   emptyMessage = 'No videos found.',
+  hasNextPage = false,
 }: VideoGridProps) {
+  const columnCount = useColumnCount();
+
+  const displayVideos = useMemo(() => {
+    if (loading || !hasNextPage || videos.length === 0) return videos;
+    const remainder = videos.length % columnCount;
+    return remainder === 0 ? videos : videos.slice(0, videos.length - remainder);
+  }, [videos, columnCount, hasNextPage, loading]);
+
   if (loading && videos.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-24">
@@ -54,7 +92,7 @@ export function VideoGrid({
 
   return (
     <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
-      {videos.map((video) => (
+      {displayVideos.map((video) => (
         <VideoCard
           key={`${video.source_id}-${video.id}`}
           video={video}

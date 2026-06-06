@@ -386,6 +386,7 @@ export function BrowsePage() {
                 ? `No results for "${searchQuery}".`
                 : 'No videos available for this source.'
             }
+            hasNextPage={hasNextPage}
           />
         )}
       </section>
