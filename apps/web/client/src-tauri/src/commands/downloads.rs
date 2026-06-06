@@ -146,13 +146,24 @@ fn get_active_tasks() -> &'static Arc<RwLock<HashMap<String, Arc<AtomicBool>>>> 
     ACTIVE_TASKS.get_or_init(|| Arc::new(RwLock::new(HashMap::new())))
 }
 
-/// Get the downloads directory. On Android, this is relative to app_data_dir.
-fn get_downloads_dir(app_handle: &tauri::AppHandle) -> PathBuf {
-    let base = app_handle
-        .path()
-        .app_data_dir()
-        .expect("failed to get app data dir");
-    base.join("downloads")
+/// Get the downloads directory.
+/// On Android, use external storage so file managers can access it.
+/// On desktop, use app_data_dir/downloads.
+fn get_downloads_dir(_app_handle: &tauri::AppHandle) -> PathBuf {
+    #[cfg(target_os = "android")]
+    {
+        // /storage/emulated/0/Android/data/com.vidbox.app/files/vidbox/downloads
+        let external = PathBuf::from("/storage/emulated/0/Android/data/com.vidbox.app/files");
+        external.join("vidbox").join("downloads")
+    }
+    #[cfg(not(target_os = "android"))]
+    {
+        let base = _app_handle
+            .path()
+            .app_data_dir()
+            .expect("failed to get app data dir");
+        base.join("downloads")
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -449,8 +460,7 @@ pub fn open_download_folder(
         std::fs::create_dir_all(&dir)
             .map_err(|e| CommandError::Internal(e.to_string()))?;
     }
-    let path_str = dir.to_string_lossy().to_string();
-    Ok(path_str)
+    Ok(dir.to_string_lossy().to_string())
 }
 
 #[tauri::command]
