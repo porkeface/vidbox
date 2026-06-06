@@ -194,7 +194,7 @@ export function PlayerPage() {
         });
         if (resp.ok) {
           const data = await resp.json();
-          if (data.is_m3u8 && data.variants.length > 0) {
+          if (data.is_m3u8 && data.variants.length > 1) {
             // Show quality picker
             setQualityVariants(data.variants);
             setPendingDownloadIndices(m3u8Indices);
