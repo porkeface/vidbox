@@ -1,5 +1,5 @@
 import { useParams, useNavigate } from 'react-router-dom';
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 
 import { VideoPlayer } from '../components/video/VideoPlayer';
 import { EpisodeList } from '../components/video/EpisodeList';
@@ -38,6 +38,87 @@ export function PlayerPage() {
 
   const [activeSourceIndex, setActiveSourceIndex] = useState(0);
   const [activeEpisodeIndex, setActiveEpisodeIndex] = useState(0);
+
+  const [isDownloadUnlocked, setIsDownloadUnlocked] = useState(false);
+  const [selectedEpisodes, setSelectedEpisodes] = useState<number[]>([]);
+
+  useEffect(() => {
+    setIsDownloadUnlocked(!!localStorage.getItem('download_key'));
+  }, []);
+
+  const currentEpisodes = useMemo(() => {
+    return detail?.play_sources?.[activeSourceIndex]?.episodes ?? [];
+  }, [detail, activeSourceIndex]);
+
+  useEffect(() => {
+    setSelectedEpisodes([]);
+  }, [activeSourceIndex]);
+
+  const handleToggleEpisode = (index: number) => {
+    setSelectedEpisodes((prev) =>
+      prev.includes(index) ? prev.filter((i) => i !== index) : [...prev, index]
+    );
+  };
+
+  const handleSelectAll = () => {
+    if (selectedEpisodes.length === currentEpisodes.length) {
+      setSelectedEpisodes([]);
+    } else {
+      setSelectedEpisodes(currentEpisodes.map((_, i) => i));
+    }
+  };
+
+  const handleCopyLinks = () => {
+    if (selectedEpisodes.length === 0) return;
+    const urls = selectedEpisodes.map((idx) => currentEpisodes[idx].url);
+    navigator.clipboard.writeText(urls.join('\n'));
+    alert(`Successfully copied ${selectedEpisodes.length} video links to clipboard!`);
+  };
+
+  const handleExportTxt = () => {
+    if (selectedEpisodes.length === 0 || !detail) return;
+    const urls = selectedEpisodes.map((idx) => currentEpisodes[idx].url);
+    const content = urls.join('\r\n');
+    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    const safeTitle = detail.title.replace(/[\/\\?%*:|"<>\s]/g, '_');
+    const sourceName = detail.play_sources[activeSourceIndex]?.name ?? 'source';
+    const safeSourceName = sourceName.replace(/[\/\\?%*:|"<>\s]/g, '_');
+    link.download = `${safeTitle}_${safeSourceName}_links.txt`;
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleExportBat = () => {
+    if (selectedEpisodes.length === 0 || !detail) return;
+    const lines = [
+      '@echo off',
+      'title VidBox Batch Downloader',
+      `echo Starting download for: ${detail.title}`,
+      '',
+    ];
+    selectedEpisodes.forEach((idx) => {
+      const ep = currentEpisodes[idx];
+      const safeTitle = detail.title.replace(/[\/\\?%*:|"<>\s]/g, '_');
+      const safeEpName = ep.name.replace(/[\/\\?%*:|"<>\s]/g, '_');
+      const filename = `${safeTitle}_${safeEpName}.mp4`;
+      lines.push(`echo Downloading ${ep.name}...`);
+      lines.push(`curl -L -o "${filename}" "${ep.url}"`);
+      lines.push('');
+    });
+    lines.push('echo Batch download completed.');
+    lines.push('pause');
+    const blob = new Blob([lines.join('\r\n')], { type: 'application/bat;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    const safeTitle = detail.title.replace(/[\/\\?%*:|"<>\s]/g, '_');
+    link.download = `${safeTitle}_download.bat`;
+    link.click();
+    URL.revokeObjectURL(url);
+  };
 
   // Auto-select the source with playable URLs (m3u8/mp4 preferred over share links)
   useEffect(() => {
@@ -332,6 +413,98 @@ export function PlayerPage() {
                     #{tag}
                   </span>
                 ))}
+              </div>
+            )}
+
+            {/* Download and Batch Export Panel (Only visible when unlocked) */}
+            {isDownloadUnlocked && currentEpisodes.length > 0 && (
+              <div className="mt-6 rounded-2xl border border-white/[0.03] bg-surface-2/15 p-5 backdrop-blur-sm shadow-md space-y-4 animate-fade-in">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/[0.04] pb-3">
+                  <div>
+                    <h3 className="text-sm font-bold text-white flex items-center gap-1.5">
+                      📥 下载与批量导出 (Download & Batch Export)
+                    </h3>
+                    <p className="text-xs text-gray-400 mt-0.5">
+                      当前视频源：<span className="text-brand-300 font-semibold">{detail.play_sources[activeSourceIndex].name}</span>
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      onClick={handleSelectAll}
+                      className="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-gray-300 border border-white/5 text-xs font-bold transition-all duration-200 transform active:scale-95 cursor-pointer"
+                    >
+                      {selectedEpisodes.length === currentEpisodes.length ? 'Deselect All' : 'Select All'}
+                    </button>
+                    <button
+                      onClick={handleCopyLinks}
+                      disabled={selectedEpisodes.length === 0}
+                      className="px-3 py-1.5 rounded-xl bg-brand-500 hover:bg-brand-400 disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-bold shadow-md shadow-brand-500/10 transition-all duration-200 transform active:scale-95 cursor-pointer"
+                    >
+                      Copy URLs ({selectedEpisodes.length})
+                    </button>
+                    <button
+                      onClick={handleExportTxt}
+                      disabled={selectedEpisodes.length === 0}
+                      className="px-3 py-1.5 rounded-xl bg-surface-3 hover:bg-surface-4 disabled:opacity-50 disabled:cursor-not-allowed text-gray-300 border border-white/5 text-xs font-bold transition-all duration-200 transform active:scale-95 cursor-pointer"
+                    >
+                      Export TXT
+                    </button>
+                    <button
+                      onClick={handleExportBat}
+                      disabled={selectedEpisodes.length === 0}
+                      className="px-3 py-1.5 rounded-xl bg-surface-3 hover:bg-surface-4 disabled:opacity-50 disabled:cursor-not-allowed text-gray-300 border border-white/5 text-xs font-bold transition-all duration-200 transform active:scale-95 cursor-pointer"
+                    >
+                      Export .BAT
+                    </button>
+                  </div>
+                </div>
+
+                {/* Info Tip */}
+                <div className="text-xs text-gray-400 bg-white/[0.01] border border-white/[0.03] p-3 rounded-xl leading-relaxed">
+                  💡 <span className="font-semibold text-gray-300">下载小提示：</span>
+                  如遇 <code className="text-brand-300 font-mono">.m3u8</code> 切片流资源，使用浏览器直接下载会得到文本播放列表。
+                  建议使用 <span className="text-brand-300 font-semibold">“Copy URLs”</span> 复制链接或 <span className="text-brand-300 font-semibold">“Export TXT”</span> 导出文本列表，并拖入 <span className="text-brand-300 font-semibold">IDM</span>、<span className="text-brand-300 font-semibold">NDM</span> 或 <span className="text-brand-300 font-semibold">Aria2</span> 等专业下载工具中进行批量多线程合并下载。
+                </div>
+
+                {/* Episodes grid with checkboxes */}
+                <div className="max-h-[220px] overflow-y-auto pr-1 scrollbar-thin grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">
+                  {currentEpisodes.map((ep, idx) => {
+                    const isSelected = selectedEpisodes.includes(idx);
+                    const isM3u8 = ep.url.includes('.m3u8');
+                    
+                    return (
+                      <button
+                        key={idx}
+                        onClick={() => handleToggleEpisode(idx)}
+                        className={cn(
+                          "flex items-center gap-2.5 rounded-xl border p-2.5 text-left transition-all duration-300 cursor-pointer text-xs select-none",
+                          isSelected
+                            ? "border-brand-500/45 bg-brand-500/5 text-white shadow-sm"
+                            : "border-white/[0.03] bg-surface-2/20 text-gray-400 hover:border-white/10 hover:bg-surface-2/40 hover:text-gray-200"
+                        )}
+                      >
+                        <div className={cn(
+                          "flex h-4 w-4 shrink-0 items-center justify-center rounded border transition-all duration-200",
+                          isSelected
+                            ? "border-brand-500 bg-brand-500 text-white"
+                            : "border-white/20 bg-black/20"
+                        )}>
+                          {isSelected && (
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="w-3 h-3">
+                              <path fillRule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clipRule="evenodd" />
+                            </svg>
+                          )}
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate font-semibold">{ep.name}</p>
+                          <p className="text-[10px] text-gray-500 font-mono truncate mt-0.5">
+                            {isM3u8 ? 'HLS (m3u8)' : 'Direct (mp4)'}
+                          </p>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             )}
           </div>

@@ -45,6 +45,11 @@ pub fn api_router(pool: SqlitePool) -> Router {
             get(userdata::list_favorites).post(userdata::add_favorite),
         )
         .route("/favorites/{id}", delete(userdata::remove_favorite))
+        // Auth
+        .route(
+            "/auth/verify-download-key",
+            post(userdata::verify_download_key),
+        )
         // Watch History
         .route(
             "/history",

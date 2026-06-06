@@ -238,3 +238,16 @@ pub async fn clear_history(
 
     Ok(Json(serde_json::json!({ "ok": true })))
 }
+
+#[derive(Debug, Deserialize)]
+pub struct VerifyKeyRequest {
+    pub key: String,
+}
+
+pub async fn verify_download_key(
+    Json(req): Json<VerifyKeyRequest>,
+) -> Result<Json<serde_json::Value>, AppError> {
+    let expected_key = std::env::var("DOWNLOAD_KEY").unwrap_or_else(|_| "vidbox666".to_string());
+    let is_valid = req.key == expected_key;
+    Ok(Json(serde_json::json!({ "valid": is_valid })))
+}
