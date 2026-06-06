@@ -43,6 +43,12 @@ export function PlayerPage() {
   const [isHlsHelpOpen, setIsHlsHelpOpen] = useState(false);
   const [selectedEpisodes, setSelectedEpisodes] = useState<number[]>([]);
 
+  // Quality picker state
+  const [qualityPickerOpen, setQualityPickerOpen] = useState(false);
+  const [qualityVariants, setQualityVariants] = useState<Array<{ bandwidth: number; resolution: string | null; label: string; url: string }>>([]);
+  const [qualityProbing, setQualityProbing] = useState(false);
+  const [pendingDownloadIndices, setPendingDownloadIndices] = useState<number[]>([]);
+
   useEffect(() => {
     setIsDownloadUnlocked(!!localStorage.getItem('download_key'));
   }, []);
@@ -133,11 +139,10 @@ export function PlayerPage() {
     URL.revokeObjectURL(url);
   };
 
-  const handleDirectDownload = async () => {
-    if (selectedEpisodes.length === 0 || !detail) return;
-    
+  const startDownloadsWithQuality = async (quality: string, indices: number[]) => {
+    if (!detail || indices.length === 0) return;
     let successCount = 0;
-    for (const idx of selectedEpisodes) {
+    for (const idx of indices) {
       const ep = currentEpisodes[idx];
       try {
         const resp = await fetch('/api/downloads', {
@@ -147,23 +152,63 @@ export function PlayerPage() {
             url: ep.url,
             title: detail.title,
             episode_name: ep.name,
+            quality,
           }),
         });
-        if (resp.ok) {
-          successCount++;
-        }
+        if (resp.ok) successCount++;
       } catch (err) {
         console.error('Failed to submit download task:', err);
       }
     }
-    
     if (successCount > 0) {
-      if (confirm(`已成功将 ${successCount} 个任务加入后台下载队列！\n是否立即去“下载管理”查看进度？`)) {
+      if (confirm(`已成功将 ${successCount} 个任务加入后台下载队列！\n是否立即去"下载管理"查看进度？`)) {
         navigate('/downloads');
       }
       setSelectedEpisodes([]);
     } else {
       alert('添加下载任务失败，请检查后端服务是否正常。');
+    }
+  };
+
+  const handleDirectDownload = async () => {
+    if (selectedEpisodes.length === 0 || !detail) return;
+
+    // Check if any selected episodes are m3u8
+    const m3u8Indices = selectedEpisodes.filter(idx => currentEpisodes[idx]?.url.includes('.m3u8'));
+    const nonM3u8Indices = selectedEpisodes.filter(idx => !currentEpisodes[idx]?.url.includes('.m3u8'));
+
+    // Download non-m3u8 episodes directly
+    if (nonM3u8Indices.length > 0) {
+      await startDownloadsWithQuality("auto", nonM3u8Indices);
+    }
+
+    // For m3u8 episodes, probe to check for quality variants
+    if (m3u8Indices.length > 0) {
+      setQualityProbing(true);
+      try {
+        const probeUrl = currentEpisodes[m3u8Indices[0]].url;
+        const resp = await fetch('/api/downloads/probe', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url: probeUrl }),
+        });
+        if (resp.ok) {
+          const data = await resp.json();
+          if (data.is_m3u8 && data.variants.length > 0) {
+            // Show quality picker
+            setQualityVariants(data.variants);
+            setPendingDownloadIndices(m3u8Indices);
+            setQualityPickerOpen(true);
+            setQualityProbing(false);
+            return;
+          }
+        }
+      } catch (err) {
+        console.error('Probe failed:', err);
+      }
+      setQualityProbing(false);
+      // No variants found or probe failed — download with auto quality
+      await startDownloadsWithQuality("auto", m3u8Indices);
     }
   };
 
@@ -517,7 +562,7 @@ export function PlayerPage() {
                 <div className="text-xs text-gray-400 bg-white/[0.01] border border-white/[0.03] p-3 rounded-xl leading-relaxed">
                   💡 <span className="font-semibold text-gray-300">下载小提示：</span>
                   如遇 <code className="text-brand-300 font-mono">.m3u8</code> 切片流资源，使用浏览器直接下载会得到文本播放列表。
-                  建议使用 <span className="text-brand-300 font-semibold">“Copy URLs”</span> 复制链接或 <span className="text-brand-300 font-semibold">“Export TXT”</span> 导出文本列表，并拖入 <span className="text-brand-300 font-semibold">IDM</span>、<span className="text-brand-300 font-semibold">NDM</span> 或 <span className="text-brand-300 font-semibold">Aria2</span> 等专业下载工具中进行批量多线程合并下载。
+                  建议使用 <span className="text-brand-300 font-semibold">"Copy URLs"</span> 复制链接或 <span className="text-brand-300 font-semibold">"Export TXT"</span> 导出文本列表，并拖入 <span className="text-brand-300 font-semibold">IDM</span>、<span className="text-brand-300 font-semibold">NDM</span> 或 <span className="text-brand-300 font-semibold">Aria2</span> 等专业下载工具中进行批量多线程合并下载。
                 </div>
 
                 {/* Episodes grid with checkboxes */}
@@ -644,6 +689,88 @@ export function PlayerPage() {
                 复制并打开在线下载器
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Quality Picker Modal */}
+      {qualityPickerOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-md animate-fade-in">
+          <div className="relative w-full max-w-md overflow-hidden rounded-3xl border border-white/[0.04] bg-surface-1/90 p-6 shadow-2xl backdrop-blur-xl animate-zoom-in space-y-4">
+            <div className="flex items-center justify-between border-b border-white/[0.04] pb-3">
+              <h3 className="text-base font-bold text-white flex items-center gap-2">
+                🎬 选择画质 (Select Quality)
+              </h3>
+              <button
+                onClick={() => { setQualityPickerOpen(false); setPendingDownloadIndices([]); }}
+                className="rounded-lg p-1 text-gray-400 hover:bg-white/5 hover:text-white transition-colors cursor-pointer"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+
+            <p className="text-xs text-gray-400">
+              检测到 <span className="text-brand-300 font-semibold">{pendingDownloadIndices.length}</span> 个 HLS 流媒体资源，请选择下载画质：
+            </p>
+
+            <div className="space-y-2">
+              {qualityVariants.map((v, idx) => (
+                <button
+                  key={idx}
+                  onClick={() => {
+                    setQualityPickerOpen(false);
+                    startDownloadsWithQuality(idx === 0 ? "auto" : v.label, pendingDownloadIndices);
+                    setPendingDownloadIndices([]);
+                  }}
+                  className="w-full flex items-center justify-between rounded-xl border border-white/[0.04] bg-surface-2/20 p-3.5 text-left hover:border-brand-500/40 hover:bg-brand-500/5 transition-all duration-200 cursor-pointer group"
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand-500/10 text-brand-400 group-hover:bg-brand-500/20 transition-colors">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <polygon points="5 3 19 12 5 21 5 3" />
+                      </svg>
+                    </div>
+                    <div>
+                      <p className="text-sm font-bold text-white">{v.label}</p>
+                      {v.resolution && (
+                        <p className="text-[10px] text-gray-500 font-mono">{v.resolution}</p>
+                      )}
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <p className="text-xs font-semibold text-gray-300">{(v.bandwidth / 1000).toFixed(0)} kbps</p>
+                    {idx === 0 && (
+                      <span className="text-[10px] font-bold text-brand-400 uppercase">推荐</span>
+                    )}
+                  </div>
+                </button>
+              ))}
+            </div>
+
+            <div className="pt-2 border-t border-white/[0.04]">
+              <button
+                onClick={() => {
+                  setQualityPickerOpen(false);
+                  startDownloadsWithQuality("auto", pendingDownloadIndices);
+                  setPendingDownloadIndices([]);
+                }}
+                className="w-full rounded-xl bg-white/5 hover:bg-white/10 px-4 py-2 text-xs font-semibold text-gray-400 hover:text-gray-200 transition-all cursor-pointer"
+              >
+                自动选择最高画质 (Auto - Highest)
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Probing indicator */}
+      {qualityProbing && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
+          <div className="flex items-center gap-3 rounded-2xl border border-white/[0.04] bg-surface-1/90 px-6 py-4 shadow-2xl backdrop-blur-xl">
+            <div className="h-5 w-5 animate-spin rounded-full border-2 border-brand-500 border-t-transparent" />
+            <span className="text-sm text-gray-300 font-medium">正在检测可用画质...</span>
           </div>
         </div>
       )}

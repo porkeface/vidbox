@@ -1,0 +1,1 @@
+ALTER TABLE downloads ADD COLUMN quality TEXT NOT NULL DEFAULT 'auto';

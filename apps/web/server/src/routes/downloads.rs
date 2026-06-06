@@ -13,7 +13,51 @@ use std::sync::{Arc, OnceLock};
 use std::path::PathBuf;
 use tokio::sync::RwLock;
 use uuid::Uuid;
+use std::net::IpAddr;
 use crate::error::AppError;
+
+/// Validate that a URL points to an external (non-private) host. Rejects SSRF attempts.
+fn validate_external_url(url_str: &str) -> Result<url::Url, AppError> {
+    let parsed = url::Url::parse(url_str)
+        .map_err(|_| AppError::BadRequest("Invalid URL".to_string()))?;
+
+    let scheme = parsed.scheme();
+    if scheme != "http" && scheme != "https" {
+        return Err(AppError::BadRequest("Only HTTP/HTTPS URLs are allowed".to_string()));
+    }
+
+    let host_str = match parsed.host_str() {
+        Some(h) => h,
+        None => return Err(AppError::BadRequest("URL has no host".to_string())),
+    };
+
+    // Block localhost by name
+    let blocked_hosts = ["localhost", "127.0.0.1", "::1", "0.0.0.0", "[::1]"];
+    if blocked_hosts.contains(&host_str) {
+        return Err(AppError::BadRequest("Internal URLs not allowed".to_string()));
+    }
+
+    // Block private/reserved IP ranges
+    if let Ok(ip) = host_str.parse::<IpAddr>() {
+        match ip {
+            IpAddr::V4(v4) => {
+                if v4.is_loopback() || v4.is_private() || v4.is_link_local()
+                    || v4.is_broadcast() || v4.is_unspecified()
+                    || v4.octets()[0] == 169 && v4.octets()[1] == 254 // link-local
+                {
+                    return Err(AppError::BadRequest("Private/internal IP addresses not allowed".to_string()));
+                }
+            }
+            IpAddr::V6(v6) => {
+                if v6.is_loopback() || v6.is_unspecified() {
+                    return Err(AppError::BadRequest("Private/internal IP addresses not allowed".to_string()));
+                }
+            }
+        }
+    }
+
+    Ok(parsed)
+}
 
 #[derive(Debug, Serialize, Deserialize, sqlx::FromRow, Clone)]
 pub struct DownloadTask {
@@ -26,6 +70,7 @@ pub struct DownloadTask {
     pub speed: Option<String>,
     pub error_message: Option<String>,
     pub file_path: Option<String>,
+    pub quality: Option<String>,
     pub created_at: i64,
     pub updated_at: i64,
 }
@@ -35,6 +80,32 @@ pub struct CreateDownloadRequest {
     pub url: String,
     pub title: String,
     pub episode_name: String,
+    /// Quality preference: "auto" (highest, default), "lowest", or a label like "720p", "1080p"
+    #[serde(default = "default_quality")]
+    pub quality: String,
+}
+
+fn default_quality() -> String {
+    "auto".to_string()
+}
+
+#[derive(Debug, Deserialize)]
+pub struct ProbeRequest {
+    pub url: String,
+}
+
+#[derive(Debug, Serialize, Clone)]
+pub struct QualityVariant {
+    pub bandwidth: u64,
+    pub resolution: Option<String>,
+    pub label: String,
+    pub url: String,
+}
+
+#[derive(Debug, Serialize)]
+pub struct ProbeResponse {
+    pub is_m3u8: bool,
+    pub variants: Vec<QualityVariant>,
 }
 
 // Global map to keep track of active download cancellation flags
@@ -52,6 +123,7 @@ pub fn get_downloads_dir() -> PathBuf {
 pub fn downloads_router(pool: SqlitePool) -> Router<SqlitePool> {
     Router::new()
         .route("/", get(list_downloads).post(start_download_handler))
+        .route("/probe", post(probe_download_handler))
         .route("/{id}/pause", post(pause_download_handler))
         .route("/{id}/resume", post(resume_download_handler))
         .route("/{id}/open", post(open_download_folder_handler))
@@ -64,7 +136,7 @@ async fn list_downloads(
     State(pool): State<SqlitePool>,
 ) -> Result<Json<Vec<DownloadTask>>, AppError> {
     let tasks = sqlx::query_as::<_, DownloadTask>(
-        "SELECT id, url, title, episode_name, status, progress, speed, error_message, file_path, created_at, updated_at FROM downloads ORDER BY created_at DESC"
+        "SELECT id, url, title, episode_name, status, progress, speed, error_message, file_path, quality, created_at, updated_at FROM downloads ORDER BY created_at DESC"
     )
     .fetch_all(&pool)
     .await?;
@@ -81,10 +153,11 @@ async fn start_download_handler(
     if req.url.is_empty() || req.title.is_empty() || req.episode_name.is_empty() {
         return Err(AppError::BadRequest("URL, Title, and Episode Name cannot be empty".to_string()));
     }
+    validate_external_url(&req.url)?;
 
     // Check if task already exists
     let existing = sqlx::query_as::<_, DownloadTask>(
-        "SELECT id, url, title, episode_name, status, progress, speed, error_message, file_path, created_at, updated_at FROM downloads WHERE url = ? AND title = ? AND episode_name = ?"
+        "SELECT id, url, title, episode_name, status, progress, speed, error_message, file_path, quality, created_at, updated_at FROM downloads WHERE url = ? AND title = ? AND episode_name = ?"
     )
     .bind(&req.url)
     .bind(&req.title)
@@ -109,7 +182,7 @@ async fn start_download_handler(
             .execute(&pool)
             .await?;
             
-        spawn_download_thread(pool, updated_task.clone());
+        spawn_download_thread(pool, updated_task.clone(), req.quality.clone());
         return Ok(Json(updated_task));
     }
 
@@ -125,12 +198,13 @@ async fn start_download_handler(
         speed: None,
         error_message: None,
         file_path: None,
+        quality: Some(req.quality.clone()),
         created_at: now,
         updated_at: now,
     };
 
     sqlx::query(
-        "INSERT INTO downloads (id, url, title, episode_name, status, progress, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
+        "INSERT INTO downloads (id, url, title, episode_name, status, progress, quality, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)"
     )
     .bind(&task.id)
     .bind(&task.url)
@@ -138,13 +212,14 @@ async fn start_download_handler(
     .bind(&task.episode_name)
     .bind(&task.status)
     .bind(task.progress)
+    .bind(&task.quality)
     .bind(task.created_at)
     .bind(task.updated_at)
     .execute(&pool)
     .await?;
 
-    spawn_download_thread(pool, task.clone());
-    
+    spawn_download_thread(pool, task.clone(), req.quality.clone());
+
     Ok(Json(task))
 }
 
@@ -155,7 +230,7 @@ async fn pause_download_handler(
 ) -> Result<Json<serde_json::Value>, AppError> {
     // Check if task exists
     let existing = sqlx::query_as::<_, DownloadTask>(
-        "SELECT id, url, title, episode_name, status, progress, speed, error_message, file_path, created_at, updated_at FROM downloads WHERE id = ?"
+        "SELECT id, url, title, episode_name, status, progress, speed, error_message, file_path, quality, created_at, updated_at FROM downloads WHERE id = ?"
     )
     .bind(&id)
     .fetch_optional(&pool)
@@ -194,7 +269,7 @@ async fn resume_download_handler(
     Path(id): Path<String>,
 ) -> Result<Json<DownloadTask>, AppError> {
     let existing = sqlx::query_as::<_, DownloadTask>(
-        "SELECT id, url, title, episode_name, status, progress, speed, error_message, file_path, created_at, updated_at FROM downloads WHERE id = ?"
+        "SELECT id, url, title, episode_name, status, progress, speed, error_message, file_path, quality, created_at, updated_at FROM downloads WHERE id = ?"
     )
     .bind(&id)
     .fetch_optional(&pool)
@@ -219,7 +294,7 @@ async fn resume_download_handler(
         .execute(&pool)
         .await?;
 
-    spawn_download_thread(pool, task.clone());
+    spawn_download_thread(pool, task.clone(), task.quality.clone().unwrap_or_else(|| "auto".to_string()));
 
     Ok(Json(task))
 }
@@ -239,7 +314,7 @@ async fn delete_download_handler(
 
     // 2. Get task details to delete files
     let existing = sqlx::query_as::<_, DownloadTask>(
-        "SELECT id, url, title, episode_name, status, progress, speed, error_message, file_path, created_at, updated_at FROM downloads WHERE id = ?"
+        "SELECT id, url, title, episode_name, status, progress, speed, error_message, file_path, quality, created_at, updated_at FROM downloads WHERE id = ?"
     )
     .bind(&id)
     .fetch_optional(&pool)
@@ -301,7 +376,7 @@ async fn open_download_folder_handler(
     }
 
     let existing = sqlx::query_as::<_, DownloadTask>(
-        "SELECT id, url, title, episode_name, status, progress, speed, error_message, file_path, created_at, updated_at FROM downloads WHERE id = ?"
+        "SELECT id, url, title, episode_name, status, progress, speed, error_message, file_path, quality, created_at, updated_at FROM downloads WHERE id = ?"
     )
     .bind(&id)
     .fetch_optional(&pool)
@@ -346,8 +421,141 @@ async fn open_download_folder_handler(
     }
 }
 
+/// Convert bandwidth (bps) to a human-readable resolution label
+fn bandwidth_to_resolution(bandwidth: u64) -> String {
+    match bandwidth {
+        0..=500_000 => "240p".to_string(),
+        500_001..=1_000_000 => "360p".to_string(),
+        1_000_001..=2_000_000 => "480p".to_string(),
+        2_000_001..=4_000_000 => "720p".to_string(),
+        4_000_001..=8_000_000 => "1080p".to_string(),
+        8_000_001..=15_000_000 => "1440p".to_string(),
+        _ => "4K".to_string(),
+    }
+}
+
+/// Parse a master m3u8 playlist and extract variant streams
+fn parse_m3u8_variants(body: &str, base_url: &reqwest::Url) -> Vec<QualityVariant> {
+    let mut variants: Vec<QualityVariant> = Vec::new();
+    let mut pending_bandwidth: u64 = 0;
+    let mut pending_resolution: Option<String> = None;
+
+    for line in body.lines() {
+        let trimmed = line.trim();
+        if trimmed.starts_with("#EXT-X-STREAM-INF:") {
+            // Extract BANDWIDTH
+            if let Some(bw_start) = trimmed.find("BANDWIDTH=") {
+                let bw_str = &trimmed[bw_start + 10..];
+                let bw_end = bw_str.find(|c: char| !c.is_ascii_digit()).unwrap_or(bw_str.len());
+                pending_bandwidth = bw_str[..bw_end].parse().unwrap_or(0);
+            }
+            // Extract RESOLUTION
+            pending_resolution = if let Some(res_start) = trimmed.find("RESOLUTION=") {
+                let res_str = &trimmed[res_start + 11..];
+                let res_end = res_str.find(|c: char| c == ',' || c == ' ').unwrap_or(res_str.len());
+                Some(res_str[..res_end].to_string())
+            } else {
+                None
+            };
+        } else if !trimmed.starts_with('#') && !trimmed.is_empty() && pending_bandwidth > 0 {
+            let abs_url = resolve_url(base_url, trimmed);
+            let label = pending_resolution.clone()
+                .unwrap_or_else(|| bandwidth_to_resolution(pending_bandwidth));
+            variants.push(QualityVariant {
+                bandwidth: pending_bandwidth,
+                resolution: pending_resolution.clone(),
+                label,
+                url: abs_url.to_string(),
+            });
+            pending_bandwidth = 0;
+            pending_resolution = None;
+        }
+    }
+
+    variants.sort_by(|a, b| b.bandwidth.cmp(&a.bandwidth));
+    variants
+}
+
+// POST /api/downloads/probe
+async fn probe_download_handler(
+    Json(req): Json<ProbeRequest>,
+) -> Result<Json<ProbeResponse>, AppError> {
+    if req.url.is_empty() {
+        return Err(AppError::BadRequest("URL cannot be empty".to_string()));
+    }
+    validate_external_url(&req.url)?;
+
+    let client = build_reqwest_client()
+        .map_err(|e| AppError::Internal(format!("Failed to build HTTP client: {}", e)))?;
+
+    let resp = build_get_request(&client, &req.url)
+        .send()
+        .await
+        .map_err(|e| AppError::Internal(format!("Failed to fetch URL: {}", e)))?;
+
+    if !resp.status().is_success() {
+        return Err(AppError::Internal(format!("HTTP Status: {}", resp.status())));
+    }
+
+    let content_type = resp.headers().get("content-type")
+        .and_then(|h| h.to_str().ok())
+        .unwrap_or("")
+        .to_lowercase();
+    let final_url = resp.url().clone();
+    let final_url_str = final_url.as_str().to_lowercase();
+
+    let is_html = content_type.contains("text/html")
+        || final_url_str.contains(".html")
+        || final_url_str.contains(".htm")
+        || final_url_str.contains("share")
+        || final_url_str.contains("play");
+
+    let (video_url, m3u8_body) = if is_html {
+        let html_text = resp.text().await
+            .map_err(|e| AppError::Internal(format!("Failed to read HTML: {}", e)))?;
+        if let Some(m3u8_url_str) = extract_m3u8_from_html(&html_text) {
+            let m3u8_abs_url = resolve_url(&final_url, &m3u8_url_str);
+            let real_resp = build_get_request(&client, m3u8_abs_url.as_str())
+                .send().await
+                .map_err(|e| AppError::Internal(format!("Failed to fetch m3u8: {}", e)))?;
+            if !real_resp.status().is_success() {
+                return Err(AppError::Internal(format!("M3U8 HTTP Status: {}", real_resp.status())));
+            }
+            let real_url = real_resp.url().clone();
+            let real_text = real_resp.text().await
+                .map_err(|e| AppError::Internal(format!("Failed to read m3u8: {}", e)))?;
+            (real_url, real_text)
+        } else {
+            return Ok(Json(ProbeResponse { is_m3u8: false, variants: vec![] }));
+        }
+    } else {
+        let body_bytes = resp.bytes().await
+            .map_err(|e| AppError::Internal(format!("Failed to read body: {}", e)))?;
+        let sniff = std::str::from_utf8(&body_bytes[..body_bytes.len().min(20)])
+            .unwrap_or("")
+            .trim_start()
+            .to_string();
+        if sniff.starts_with("#EXTM3U") || sniff.starts_with("#EXT") {
+            let body_text = String::from_utf8_lossy(&body_bytes).to_string();
+            (final_url, body_text)
+        } else {
+            // Not m3u8 — direct video file, no quality variants
+            return Ok(Json(ProbeResponse { is_m3u8: false, variants: vec![] }));
+        }
+    };
+
+    // Check if it's a master playlist
+    if m3u8_body.contains("#EXT-X-STREAM-INF") {
+        let variants = parse_m3u8_variants(&m3u8_body, &video_url);
+        Ok(Json(ProbeResponse { is_m3u8: true, variants }))
+    } else {
+        // It's already a media playlist (single quality)
+        Ok(Json(ProbeResponse { is_m3u8: true, variants: vec![] }))
+    }
+}
+
 // Background task spawning
-fn spawn_download_thread(pool: SqlitePool, task: DownloadTask) {
+fn spawn_download_thread(pool: SqlitePool, task: DownloadTask, quality: String) {
     let task_id = task.id.clone();
     let cancel_flag = Arc::new(AtomicBool::new(false));
 
@@ -359,7 +567,7 @@ fn spawn_download_thread(pool: SqlitePool, task: DownloadTask) {
         }
 
         // Run the main downloader loop
-        let res = run_download_loop(pool.clone(), task.clone(), cancel_flag.clone()).await;
+        let res = run_download_loop(pool.clone(), task.clone(), cancel_flag.clone(), quality).await;
 
         // Remove from active tasks
         {
@@ -462,6 +670,7 @@ async fn run_download_loop(
     pool: SqlitePool,
     task: DownloadTask,
     cancel_flag: Arc<AtomicBool>,
+    quality: String,
 ) -> anyhow::Result<()> {
     // 1. Update status to downloading in DB
     sqlx::query("UPDATE downloads SET status = 'downloading', error_message = NULL, updated_at = ? WHERE id = ?")
@@ -688,38 +897,33 @@ async fn run_download_loop(
     // Check if this is a master playlist (contains EXT-X-STREAM-INF)
     // If so, recursively fetch the actual media playlist
     let media_body = if body.contains("#EXT-X-STREAM-INF") {
-        tracing::info!("[Download {}] Detected master playlist, selecting best quality variant", task.id);
-        // Parse variant URLs (lines after EXT-X-STREAM-INF that don't start with #)
-        let mut variants: Vec<(u64, String)> = Vec::new();
-        let mut pending_bandwidth: u64 = 0;
-        for line in body.lines() {
-            let trimmed = line.trim();
-            if trimmed.starts_with("#EXT-X-STREAM-INF:") {
-                // Extract BANDWIDTH value
-                if let Some(bw_start) = trimmed.find("BANDWIDTH=") {
-                    let bw_str = &trimmed[bw_start + 10..];
-                    let bw_end = bw_str.find(|c: char| !c.is_ascii_digit()).unwrap_or(bw_str.len());
-                    pending_bandwidth = bw_str[..bw_end].parse().unwrap_or(0);
-                }
-            } else if !trimmed.starts_with("#") && !trimmed.is_empty() && pending_bandwidth > 0 {
-                let abs_url = resolve_url(&final_m3u8_url, trimmed);
-                variants.push((pending_bandwidth, abs_url));
-                pending_bandwidth = 0;
-            }
-        }
+        tracing::info!("[Download {}] Detected master playlist", task.id);
+        let variants = parse_m3u8_variants(&body, &final_m3u8_url);
 
         if variants.is_empty() {
             tracing::error!("[Download {}] Master playlist has no variants. Body: {}", task.id, &body[..body.len().min(500)]);
             return Err(anyhow::anyhow!("Master playlist has no variant streams"));
         }
 
-        // Select highest bandwidth variant
-        variants.sort_by(|a, b| b.0.cmp(&a.0));
-        let selected_url = &variants[0].1;
-        tracing::info!("[Download {}] Selected variant ({} kbps): {}", task.id, variants[0].0 / 1000, selected_url);
+        // Select variant based on quality preference
+        let selected = match quality.as_str() {
+            "lowest" => variants.last().cloned(),
+            "auto" | "" => variants.first().cloned(),
+            label => {
+                // Try to match by label (e.g. "720p", "1080p")
+                variants.iter().find(|v| {
+                    v.label.to_lowercase().contains(&label.to_lowercase())
+                        || label.to_lowercase().contains(&v.label.to_lowercase())
+                }).cloned()
+                .or_else(|| variants.first().cloned()) // fallback to highest
+            }
+        };
+
+        let selected = selected.ok_or_else(|| anyhow::anyhow!("No variant selected"))?;
+        tracing::info!("[Download {}] Quality '{}': selected variant ({} kbps, {}): {}", task.id, quality, selected.bandwidth / 1000, selected.label, selected.url);
 
         // Fetch the actual media playlist
-        let variant_resp = build_get_request(&client, selected_url)
+        let variant_resp = build_get_request(&client, &selected.url)
             .send()
             .await?;
         if !variant_resp.status().is_success() {

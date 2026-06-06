@@ -24,5 +24,9 @@ pub async fn run_migrations(pool: &SqlitePool) -> Result<(), sqlx::Error> {
     sqlx::raw_sql(include_str!("migrations/001_init.sql"))
         .execute(pool)
         .await?;
+    // Add quality column to downloads (ignore error if already exists)
+    let _ = sqlx::raw_sql(include_str!("migrations/002_add_quality_to_downloads.sql"))
+        .execute(pool)
+        .await;
     Ok(())
 }
