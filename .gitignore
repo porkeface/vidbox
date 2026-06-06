@@ -45,3 +45,4 @@ openspec/
 downloads/
 **/downloads/
 vs_buildtools.exe
+*.apk
