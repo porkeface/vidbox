@@ -40,6 +40,7 @@ export function PlayerPage() {
   const [activeEpisodeIndex, setActiveEpisodeIndex] = useState(0);
 
   const [isDownloadUnlocked, setIsDownloadUnlocked] = useState(false);
+  const [isHlsHelpOpen, setIsHlsHelpOpen] = useState(false);
   const [selectedEpisodes, setSelectedEpisodes] = useState<number[]>([]);
 
   useEffect(() => {
@@ -118,6 +119,32 @@ export function PlayerPage() {
     link.download = `${safeTitle}_download.bat`;
     link.click();
     URL.revokeObjectURL(url);
+  };
+
+  const handleDirectDownload = () => {
+    if (selectedEpisodes.length === 0) return;
+    
+    const hlsEpisodes = selectedEpisodes.filter(idx => currentEpisodes[idx].url.includes('.m3u8'));
+    const mp4Episodes = selectedEpisodes.filter(idx => !currentEpisodes[idx].url.includes('.m3u8'));
+    
+    if (mp4Episodes.length > 0) {
+      mp4Episodes.forEach((idx) => {
+        const ep = currentEpisodes[idx];
+        const link = document.createElement('a');
+        link.href = ep.url;
+        const safeTitle = detail?.title.replace(/[\/\\?%*:|"<>\s]/g, '_') ?? 'video';
+        const safeEpName = ep.name.replace(/[\/\\?%*:|"<>\s]/g, '_');
+        link.download = `${safeTitle}_${safeEpName}.mp4`;
+        link.target = '_blank';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      });
+    }
+
+    if (hlsEpisodes.length > 0) {
+      setIsHlsHelpOpen(true);
+    }
   };
 
   // Auto-select the source with playable URLs (m3u8/mp4 preferred over share links)
@@ -436,11 +463,18 @@ export function PlayerPage() {
                       {selectedEpisodes.length === currentEpisodes.length ? 'Deselect All' : 'Select All'}
                     </button>
                     <button
-                      onClick={handleCopyLinks}
+                      onClick={handleDirectDownload}
                       disabled={selectedEpisodes.length === 0}
                       className="px-3 py-1.5 rounded-xl bg-brand-500 hover:bg-brand-400 disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-bold shadow-md shadow-brand-500/10 transition-all duration-200 transform active:scale-95 cursor-pointer"
                     >
-                      Copy URLs ({selectedEpisodes.length})
+                      Download ({selectedEpisodes.length})
+                    </button>
+                    <button
+                      onClick={handleCopyLinks}
+                      disabled={selectedEpisodes.length === 0}
+                      className="px-3 py-1.5 rounded-xl bg-surface-3 hover:bg-surface-4 disabled:opacity-50 disabled:cursor-not-allowed text-gray-300 border border-white/5 text-xs font-bold transition-all duration-200 transform active:scale-95 cursor-pointer"
+                    >
+                      Copy URLs
                     </button>
                     <button
                       onClick={handleExportTxt}
@@ -521,6 +555,74 @@ export function PlayerPage() {
           />
         </div>
       </div>
+
+      {/* HLS Download Help Modal */}
+      {isHlsHelpOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-md animate-fade-in">
+          <div className="relative w-full max-w-lg overflow-hidden rounded-3xl border border-white/[0.04] bg-surface-1/90 p-6 shadow-2xl backdrop-blur-xl animate-zoom-in space-y-4">
+            <div className="flex items-center justify-between border-b border-white/[0.04] pb-3">
+              <h3 className="text-base font-bold text-white flex items-center gap-2">
+                <span>⚠️ HLS (.m3u8) 视频下载提示</span>
+              </h3>
+              <button
+                onClick={() => setIsHlsHelpOpen(false)}
+                className="rounded-lg p-1 text-gray-400 hover:bg-white/5 hover:text-white transition-colors cursor-pointer"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+
+            <div className="space-y-3.5 text-sm text-gray-300 leading-relaxed">
+              <p>
+                您选中的资源中包含 <span className="text-brand-300 font-semibold">{selectedEpisodes.filter(idx => currentEpisodes[idx].url.includes('.m3u8')).length} 个 M3U8 流媒体切片源</span>。
+                由于这类资源由数百个小切片文件组成，浏览器无法直接将其作为单个视频文件下载。
+              </p>
+              
+              <div className="border-l-2 border-brand-500 bg-brand-500/5 p-3 rounded-r-xl space-y-1">
+                <h4 className="font-semibold text-white text-xs uppercase tracking-wider">方法一：使用在线工具下载（推荐，无需安装）</h4>
+                <p className="text-xs text-gray-400">
+                  我们推荐使用免费网页版 M3U8 下载器，可直接在浏览器内将切片流合并转换为 MP4。
+                </p>
+              </div>
+
+              <div className="border-l-2 border-emerald-500 bg-emerald-500/5 p-3 rounded-r-xl space-y-1">
+                <h4 className="font-semibold text-white text-xs uppercase tracking-wider">方法二：使用下载器软件（适合大批量下载）</h4>
+                <p className="text-xs text-gray-400">
+                  一键复制链接后，导入 <span className="text-brand-300 font-semibold">IDM (Internet Download Manager)</span>、<span className="text-brand-300 font-semibold">NDM</span> 或 <span className="text-brand-300 font-semibold">Aria2</span> 等专业下载器。
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap justify-end gap-2.5 pt-3 border-t border-white/[0.04]">
+              <button
+                type="button"
+                onClick={() => {
+                  const urls = selectedEpisodes.filter(idx => currentEpisodes[idx].url.includes('.m3u8')).map((idx) => currentEpisodes[idx].url);
+                  navigator.clipboard.writeText(urls.join('\n'));
+                  alert("HLS 链接已成功复制到剪贴板！");
+                }}
+                className="rounded-xl bg-surface-2 px-4 py-2.5 text-xs font-semibold text-gray-300 hover:text-gray-100 transition-colors cursor-pointer"
+              >
+                仅复制链接
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const urls = selectedEpisodes.filter(idx => currentEpisodes[idx].url.includes('.m3u8')).map((idx) => currentEpisodes[idx].url);
+                  navigator.clipboard.writeText(urls.join('\n'));
+                  window.open('https://blog.luckly-mjw.cn/tool-show/m3u8-downloader/index.html', '_blank');
+                  setIsHlsHelpOpen(false);
+                }}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-brand-500 hover:bg-brand-400 px-4 py-2.5 text-xs font-bold text-white shadow-lg shadow-brand-500/10 transition-all duration-300 cursor-pointer"
+              >
+                复制并打开在线下载器
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   );
 }
