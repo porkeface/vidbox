@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { apiFetch } from '../api/client';
 import { Spinner } from '../components/ui/Spinner';
 import { cn } from '../lib/utils';
@@ -18,12 +19,10 @@ interface DownloadTask {
 }
 
 export function DownloadsPage() {
+  const navigate = useNavigate();
   const [tasks, setTasks] = useState<DownloadTask[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  
-  // Video player modal state
-  const [playingVideo, setPlayingVideo] = useState<{ url: string; title: string } | null>(null);
 
   const fetchTasks = async (showLoading = false) => {
     if (showLoading) setLoading(true);
@@ -91,11 +90,8 @@ export function DownloadsPage() {
 
   const startPlaying = (task: DownloadTask) => {
     if (!task.file_path) return;
-    const url = `/api/downloads/file/${encodeURIComponent(task.file_path)}`;
-    setPlayingVideo({
-      url,
-      title: `${task.title} - ${task.episode_name}`,
-    });
+    const title = `${task.title} - ${task.episode_name}`;
+    navigate(`/play-offline?file=${encodeURIComponent(task.file_path)}&title=${encodeURIComponent(title)}`);
   };
 
   if (loading) {
@@ -268,35 +264,6 @@ export function DownloadsPage() {
               </div>
             );
           })}
-        </div>
-      )}
-
-      {/* Video Player Modal */}
-      {playingVideo && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fade-in">
-          <div className="relative w-full max-w-4xl overflow-hidden rounded-3xl border border-white/[0.04] bg-[#07070a] shadow-2xl animate-zoom-in flex flex-col">
-            <div className="flex items-center justify-between border-b border-white/[0.04] p-4">
-              <h3 className="text-sm font-bold text-white truncate">{playingVideo.title}</h3>
-              <button
-                onClick={() => setPlayingVideo(null)}
-                className="rounded-lg p-1.5 text-gray-400 hover:bg-white/5 hover:text-white transition-colors cursor-pointer"
-              >
-                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              </button>
-            </div>
-            
-            {/* HTML5 video player */}
-            <div className="relative bg-black aspect-video flex items-center justify-center">
-              <video
-                src={playingVideo.url}
-                controls
-                autoPlay
-                className="w-full h-full object-contain"
-              />
-            </div>
-          </div>
         </div>
       )}
     </main>

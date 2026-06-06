@@ -6,6 +6,7 @@ import { HistoryPage } from './pages/HistoryPage';
 import { FavoritesPage } from './pages/FavoritesPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { DownloadsPage } from './pages/DownloadsPage';
+import { OfflinePlayerPage } from './pages/OfflinePlayerPage';
 import { Spinner } from './components/ui/Spinner';
 import { cn } from './lib/utils';
 
@@ -100,6 +101,7 @@ export function App() {
         <Route path="/favorites" element={<FavoritesPage />} />
         <Route path="/history" element={<HistoryPage />} />
         <Route path="/downloads" element={<DownloadsPage />} />
+        <Route path="/play-offline" element={<OfflinePlayerPage />} />
         <Route path="/settings" element={<SettingsPage />} />
       </Routes>
     </Layout>
