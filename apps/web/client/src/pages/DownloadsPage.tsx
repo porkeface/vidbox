@@ -87,20 +87,25 @@ export function DownloadsPage() {
 
   const handleOpenFolder = async () => {
     try {
-      const path = await tauriInvoke<string>('open_download_folder');
-      setAlertState({
-        open: true,
-        message: `下载保存位置：\n${path}\n\n用文件管理器（如 Solid Explorer、MiXplorer）打开此路径。部分手机自带文件管理器可能无法访问。`,
-      });
+      await tauriInvoke<string>('open_download_folder');
+      // On Android, this will try to open the file manager directly
+      // No dialog needed - if it fails silently, the user can navigate manually
     } catch (err) {
-      setAlertState({ open: true, message: '获取下载路径失败' });
+      setAlertState({ open: true, message: '打开文件夹失败' });
     }
   };
 
-  const startPlaying = (task: DownloadTask) => {
+  const startPlaying = async (task: DownloadTask) => {
     if (!task.file_path) return;
-    const title = `${task.title} - ${task.episode_name}`;
-    navigate(`/play-offline?file=${encodeURIComponent(task.file_path)}&title=${encodeURIComponent(title)}`);
+    // Get the full downloads directory path and combine with filename
+    try {
+      const downloadsDir = await tauriInvoke<string>('open_download_folder');
+      const fullPath = `${downloadsDir}/${task.file_path}`;
+      const title = `${task.title} - ${task.episode_name}`;
+      navigate(`/play-offline?file=${encodeURIComponent(fullPath)}&title=${encodeURIComponent(title)}`);
+    } catch (err) {
+      setAlertState({ open: true, message: '获取下载路径失败' });
+    }
   };
 
   if (loading) {

@@ -500,7 +500,7 @@ pub async fn delete_download(
 }
 
 #[tauri::command]
-pub fn open_download_folder(
+pub async fn open_download_folder(
     app: tauri::AppHandle,
 ) -> Result<String, CommandError> {
     let dir = get_downloads_dir(&app);
@@ -508,7 +508,30 @@ pub fn open_download_folder(
         std::fs::create_dir_all(&dir)
             .map_err(|e| CommandError::Internal(e.to_string()))?;
     }
-    Ok(dir.to_string_lossy().to_string())
+    let path_str = dir.to_string_lossy().to_string();
+
+    // On Android, try to open the file manager
+    #[cfg(target_os = "android")]
+    {
+        use tauri_plugin_shell::ShellExt;
+        let shell = app.shell();
+        // Try to open the Downloads directory with the system file manager
+        let _ = shell
+            .command("am")
+            .args([
+                "start",
+                "-a",
+                "android.intent.action.VIEW",
+                "-d",
+                "content://com.android.externalstorage.documents/document/primary:Download%2Fvidbox",
+                "-t",
+                "resource/folder",
+            ])
+            .output()
+            .await;
+    }
+
+    Ok(path_str)
 }
 
 #[tauri::command]
