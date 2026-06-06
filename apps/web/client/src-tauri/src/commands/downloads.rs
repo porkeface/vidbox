@@ -166,17 +166,22 @@ fn get_active_tasks() -> &'static Arc<RwLock<HashMap<String, Arc<AtomicBool>>>> 
 }
 
 /// Get the downloads directory.
-/// On Android, use public Downloads folder (requires MANAGE_EXTERNAL_STORAGE permission).
+/// On Android, use app's external files dir (no permission needed).
 /// On desktop, use app_data_dir/downloads.
-fn get_downloads_dir(_app_handle: &tauri::AppHandle) -> PathBuf {
+fn get_downloads_dir(app_handle: &tauri::AppHandle) -> PathBuf {
     #[cfg(target_os = "android")]
     {
-        // Public Downloads folder - needs MANAGE_EXTERNAL_STORAGE on Android 11+
-        PathBuf::from("/storage/emulated/0/Download/vidbox")
+        // Use app's external files dir - no permission needed
+        // /storage/emulated/0/Android/data/com.vidbox.app/files/downloads
+        let base = app_handle
+            .path()
+            .app_data_dir()
+            .expect("failed to get app data dir");
+        base.join("downloads")
     }
     #[cfg(not(target_os = "android"))]
     {
-        let base = _app_handle
+        let base = app_handle
             .path()
             .app_data_dir()
             .expect("failed to get app data dir");
@@ -515,7 +520,8 @@ pub async fn open_download_folder(
     {
         use tauri_plugin_shell::ShellExt;
         let shell = app.shell();
-        // Try to open the Downloads directory with the system file manager
+        // Try to open the app's external files directory
+        // This path is accessible by file managers with "All files access"
         let _ = shell
             .command("am")
             .args([
@@ -523,7 +529,7 @@ pub async fn open_download_folder(
                 "-a",
                 "android.intent.action.VIEW",
                 "-d",
-                "content://com.android.externalstorage.documents/document/primary:Download%2Fvidbox",
+                "content://com.android.externalstorage.documents/document/primary:Android%2Fdata%2Fcom.vidbox.app%2Ffiles%2Fdownloads",
                 "-t",
                 "resource/folder",
             ])
