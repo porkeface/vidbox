@@ -45,7 +45,7 @@ export function SourceSelector() {
         </svg>
         <span>Active Sources</span>
       </div>
-      <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-thin">
+      <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-thin no-scrollbar">
         {sources.map((source) => {
           const isActive = source.id === activeSourceId;
           return (
@@ -53,7 +53,7 @@ export function SourceSelector() {
               key={source.id}
               onClick={() => setActiveSourceId(source.id)}
               className={cn(
-                'flex shrink-0 items-center gap-2.5 rounded-xl border px-4 py-2.5 text-sm font-medium transition-all duration-300 transform active:scale-95',
+                'flex shrink-0 items-center gap-2.5 rounded-xl border px-4 py-2.5 text-sm font-medium transition-all duration-300 transform active:scale-95 touch-target',
                 isActive
                   ? 'border-brand-500 bg-brand-500/10 shadow-[0_0_15px_rgba(99,102,241,0.15)] text-white'
                   : 'border-white/[0.04] bg-surface-2/40 text-gray-400 hover:border-white/[0.1] hover:bg-surface-2/70 hover:text-gray-200 shadow-sm',

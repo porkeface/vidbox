@@ -29,7 +29,7 @@ export function OfflinePlayerPage() {
     : `/api/downloads/file/${encodeURIComponent(filePath)}`;
 
   return (
-    <main className="mx-auto max-w-6xl px-6 py-8">
+    <main className="mx-auto max-w-6xl px-4 md:px-6 py-5 md:py-8">
       {/* Back button */}
       <button
         onClick={() => navigate('/downloads')}

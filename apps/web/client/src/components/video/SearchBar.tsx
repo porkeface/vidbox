@@ -75,7 +75,7 @@ export function SearchBar({
         onBlur={() => setIsFocused(false)}
         placeholder={placeholder}
         className={cn(
-          'w-full rounded-2xl border bg-surface-2/40 py-3 pl-12 pr-10 text-sm text-gray-100 placeholder-gray-500 outline-none transition-all duration-300 backdrop-blur-sm',
+          'w-full rounded-2xl border bg-surface-2/40 py-3 md:py-3 pl-12 pr-10 text-sm text-gray-100 placeholder-gray-500 outline-none transition-all duration-300 backdrop-blur-sm',
           isFocused
             ? 'border-brand-500 bg-surface-3/60 shadow-[0_0_20px_rgba(99,102,241,0.15)] ring-1 ring-brand-500/20'
             : 'border-white/[0.04] hover:border-white/[0.1] hover:bg-surface-2/60',

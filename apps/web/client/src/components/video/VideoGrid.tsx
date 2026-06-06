@@ -25,6 +25,8 @@ function useColumnCount() {
         setColumnCount(4);
       } else if (width >= 640) {
         setColumnCount(3);
+      } else if (width >= 480) {
+        setColumnCount(3);
       } else {
         setColumnCount(2);
       }
@@ -91,7 +93,7 @@ export function VideoGrid({
   }
 
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
+    <div className="grid grid-cols-2 xs:grid-cols-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 md:gap-4">
       {displayVideos.map((video) => (
         <VideoCard
           key={`${video.source_id}-${video.id}`}

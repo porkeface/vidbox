@@ -31,10 +31,10 @@ export function HistoryPage() {
   }
 
   return (
-    <main className="mx-auto max-w-6xl px-6 py-8">
-      <div className="mb-8 flex items-baseline justify-between border-b border-white/[0.04] pb-4">
+    <main className="mx-auto max-w-6xl px-4 md:px-6 py-5 md:py-8">
+      <div className="mb-6 md:mb-8 flex flex-col xs:flex-row items-start xs:items-baseline justify-between gap-3 border-b border-white/[0.04] pb-4">
         <div>
-          <h1 className="text-2xl font-extrabold text-white">Watch History</h1>
+          <h1 className="text-fluid-2xl font-extrabold text-white">Watch History</h1>
           <p className="text-sm text-gray-500 mt-1">Keep track of your viewing progress</p>
         </div>
         <div className="flex items-center gap-3">

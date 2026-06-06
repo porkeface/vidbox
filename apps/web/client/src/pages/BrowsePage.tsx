@@ -176,7 +176,7 @@ export function BrowsePage() {
   }, []);
 
   return (
-    <main className="mx-auto max-w-6xl px-6 py-8 space-y-7">
+    <main className="mx-auto max-w-6xl px-4 md:px-6 py-5 md:py-8 space-y-5 md:space-y-7">
       {/* Featured Recommendations Carousel - hidden during search */}
       {!isSearching && (
         <section>
@@ -197,14 +197,14 @@ export function BrowsePage() {
 
       {/* Search bar & Global Search Settings */}
       <section className="space-y-4">
-        <div className="flex flex-col md:flex-row gap-4 items-center justify-between">
+        <div className="flex flex-col md:flex-row gap-3 md:gap-4 items-stretch md:items-center justify-between">
           <div className="flex-1 w-full">
             <SearchBar 
               onSearch={handleSearch} 
               placeholder={isGlobalSearch ? "Search across all active video sources..." : "Search current video source..."} 
             />
           </div>
-          <div className="flex flex-wrap items-center gap-3 shrink-0">
+          <div className="flex flex-wrap items-center gap-2 md:gap-3 shrink-0">
             {/* Global Search Switch */}
             <div className="flex items-center gap-2.5 bg-surface-2/40 border border-white/[0.04] px-4 py-2.5 rounded-2xl backdrop-blur-sm shadow-sm">
               <span className="text-xs font-semibold text-gray-300">全局搜索</span>

@@ -99,10 +99,10 @@ export function DownloadsPage() {
   }
 
   return (
-    <main className="mx-auto max-w-4xl px-4 py-8 space-y-6">
-      <div className="flex items-center justify-between border-b border-white/[0.04] pb-4">
+    <main className="mx-auto max-w-4xl px-4 md:px-6 py-5 md:py-8 space-y-5 md:space-y-6">
+      <div className="flex flex-col xs:flex-row items-start xs:items-center justify-between gap-3 border-b border-white/[0.04] pb-4">
         <div>
-          <h2 className="text-xl font-bold text-white flex items-center gap-2">
+          <h2 className="text-fluid-xl font-bold text-white flex items-center gap-2">
             📥 下载管理 <span className="text-xs font-normal text-gray-400">({tasks.length} 个任务)</span>
           </h2>
           <p className="text-xs text-gray-400 mt-1">

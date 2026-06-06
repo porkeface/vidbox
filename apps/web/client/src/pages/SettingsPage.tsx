@@ -60,7 +60,7 @@ export function SettingsPage() {
   };
 
   return (
-    <main className="mx-auto max-w-3xl px-4 py-8 space-y-6">
+    <main className="mx-auto max-w-3xl px-4 md:px-6 py-5 md:py-8 space-y-5 md:space-y-6">
       <SourceManager />
 
       {/* Unlocked Settings Status */}

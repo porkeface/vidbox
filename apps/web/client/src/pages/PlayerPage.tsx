@@ -267,11 +267,11 @@ export function PlayerPage() {
   }
 
   return (
-    <main className="mx-auto max-w-6xl px-6 py-8">
+    <main className="mx-auto max-w-6xl px-4 md:px-6 py-5 md:py-8">
       {/* Back button */}
       <button
         onClick={() => navigate(-1)}
-        className="mb-5 inline-flex items-center gap-2 rounded-xl bg-surface-2/40 border border-white/[0.03] px-3.5 py-2 text-sm font-medium text-gray-400 hover:text-white hover:border-white/10 hover:bg-surface-2/70 transition-all duration-300 cursor-pointer shadow-sm transform active:scale-95"
+        className="mb-4 md:mb-5 inline-flex items-center gap-2 rounded-xl bg-surface-2/40 border border-white/[0.03] px-3 py-2 text-sm font-medium text-gray-400 hover:text-white hover:border-white/10 hover:bg-surface-2/70 transition-all duration-300 cursor-pointer shadow-sm transform active:scale-95 touch-target"
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -292,9 +292,9 @@ export function PlayerPage() {
       </button>
 
       {/* Desktop: two-column layout */}
-      <div className="flex flex-col lg:flex-row gap-7">
+      <div className="flex flex-col tablet:flex-row gap-5 tablet:gap-7">
         {/* Left column: video + info */}
-        <div className="flex-1 min-w-0 lg:w-2/3">
+        <div className="flex-1 min-w-0 tablet:w-2/3">
           {/* Video player */}
           {currentSrc ? (
             <div className="relative group/player animate-fade-in">
@@ -325,9 +325,9 @@ export function PlayerPage() {
           )}
 
           {/* Video title + metadata */}
-          <div className="mt-6">
+          <div className="mt-4 md:mt-6">
             <div className="flex items-center justify-between gap-4 flex-wrap">
-              <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-white leading-tight">{detail.title}</h1>
+              <h1 className="text-fluid-2xl md:text-3xl font-extrabold tracking-tight text-white leading-tight">{detail.title}</h1>
               <button
                 onClick={handleToggleFavorite}
                 disabled={addFavoriteMutation.isPending || removeFavoriteMutation.isPending}
@@ -392,7 +392,7 @@ export function PlayerPage() {
 
             {/* Description card */}
             {detail.description && (
-              <div className="mt-6 rounded-2xl border border-white/[0.02] bg-surface-2/15 p-5 backdrop-blur-sm shadow-md">
+              <div className="mt-5 md:mt-6 rounded-2xl border border-white/[0.02] bg-surface-2/15 p-4 md:p-5 backdrop-blur-sm shadow-md">
                 <h3 className="text-xs font-bold tracking-widest text-gray-400 uppercase mb-2">Overview</h3>
                 <p className="text-sm leading-relaxed text-gray-300 font-normal">
                   {detail.description}
@@ -462,7 +462,7 @@ export function PlayerPage() {
                 </div>
 
                 {/* Episodes grid with checkboxes */}
-                <div className="max-h-[220px] overflow-y-auto pr-1 scrollbar-thin grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">
+                <div className="max-h-[220px] overflow-y-auto pr-1 scrollbar-thin grid grid-cols-2 xs:grid-cols-3 sm:grid-cols-3 md:grid-cols-4 gap-2">
                   {currentEpisodes.map((ep, idx) => {
                     const isSelected = selectedEpisodes.includes(idx);
                     const isM3u8 = ep.url.includes('.m3u8');
@@ -506,7 +506,7 @@ export function PlayerPage() {
         </div>
 
         {/* Right column: episode list */}
-        <div className="lg:w-1/3 lg:max-h-[calc(100vh-8rem)] lg:overflow-y-auto pr-1">
+        <div className="tablet:w-1/3 tablet:max-h-[calc(100vh-8rem)] tablet:overflow-y-auto pr-1">
           <EpisodeList
             playSources={detail.play_sources ?? []}
             activeSourceIndex={activeSourceIndex}

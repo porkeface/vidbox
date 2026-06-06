@@ -46,7 +46,7 @@ export function FeaturedCarousel({
 
   if (loading) {
     return (
-      <div className="relative overflow-hidden rounded-3xl border border-white/[0.03] bg-surface-2/20 backdrop-blur-sm h-[260px] sm:h-[320px] md:h-[400px] w-full flex items-center justify-center">
+      <div className="relative overflow-hidden rounded-3xl border border-white/[0.03] bg-surface-2/20 backdrop-blur-sm h-[200px] xs:h-[260px] sm:h-[320px] md:h-[400px] landscape:h-[240px] landscape:xs:h-[280px] landscape:sm:h-[350px] w-full flex items-center justify-center">
         <div className="flex flex-col items-center gap-3">
           <Spinner className="h-8 w-8 text-brand-500" />
           <span className="text-xs text-gray-500 animate-pulse">Curating featured recommendations...</span>
@@ -64,7 +64,7 @@ export function FeaturedCarousel({
     <div
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
-      className="relative overflow-hidden rounded-3xl border border-white/[0.03] bg-surface-1 shadow-2xl h-[260px] sm:h-[320px] md:h-[400px] w-full group"
+      className="relative overflow-hidden rounded-3xl border border-white/[0.03] bg-surface-1 shadow-2xl h-[200px] xs:h-[260px] sm:h-[320px] md:h-[400px] landscape:h-[240px] landscape:xs:h-[280px] landscape:sm:h-[350px] w-full group"
     >
       {/* Slides wrapper */}
       <div className="absolute inset-0 w-full h-full">
@@ -96,7 +96,7 @@ export function FeaturedCarousel({
               <div className="absolute inset-0 bg-gradient-to-r from-neutral-950/80 via-neutral-950/10 to-transparent" />
 
               {/* Slide Content */}
-              <div className="absolute inset-y-0 left-0 right-0 flex flex-col justify-end p-6 md:p-12 z-20 max-w-2xl space-y-3">
+              <div className="absolute inset-y-0 left-0 right-0 flex flex-col justify-end p-4 xs:p-6 md:p-12 z-20 max-w-2xl space-y-2 md:space-y-3">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="inline-flex items-center gap-1 rounded-full bg-brand-500/10 px-2.5 py-0.5 text-[10px] font-bold text-brand-300 border border-brand-500/20 uppercase tracking-wider">
                     ★ Featured Recommendation
@@ -118,7 +118,7 @@ export function FeaturedCarousel({
                   )}
                 </div>
 
-                <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight text-white line-clamp-1 drop-shadow text-glow">
+                <h2 className="text-fluid-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight text-white line-clamp-1 drop-shadow text-glow">
                   {video.title}
                 </h2>
 
@@ -146,7 +146,7 @@ export function FeaturedCarousel({
 
       {/* Navigation Dots */}
       {slides.length > 1 && (
-        <div className="absolute bottom-4 right-6 sm:bottom-6 sm:right-12 z-30 flex items-center gap-2">
+        <div className="absolute bottom-3 right-4 sm:bottom-6 sm:right-12 z-30 flex items-center gap-2.5">
           {slides.map((_, index) => (
             <button
               key={index}
@@ -155,10 +155,10 @@ export function FeaturedCarousel({
                 setActiveIndex(index);
               }}
               className={cn(
-                "h-1.5 rounded-full transition-all duration-300 cursor-pointer",
+                "h-2 rounded-full transition-all duration-300 cursor-pointer touch-target",
                 index === activeIndex
-                  ? "w-6 bg-brand-500 shadow-md shadow-brand-500/30"
-                  : "w-1.5 bg-white/30 hover:bg-white/60"
+                  ? "w-7 bg-brand-500 shadow-md shadow-brand-500/30"
+                  : "w-2 bg-white/30 hover:bg-white/60"
               )}
               aria-label={`Go to slide ${index + 1}`}
             />
@@ -174,7 +174,7 @@ export function FeaturedCarousel({
               e.stopPropagation();
               setActiveIndex((prev) => (prev - 1 + slides.length) % slides.length);
             }}
-            className="absolute left-4 top-1/2 -translate-y-1/2 z-30 flex h-8 w-8 items-center justify-center rounded-full bg-black/30 border border-white/5 text-white opacity-0 group-hover:opacity-100 hover:bg-black/50 transition-all duration-300 cursor-pointer"
+            className="absolute left-3 top-1/2 -translate-y-1/2 z-30 flex h-10 w-10 items-center justify-center rounded-full bg-black/30 border border-white/5 text-white opacity-0 group-hover:opacity-100 hover:bg-black/50 transition-all duration-300 cursor-pointer touch-target"
             aria-label="Previous slide"
           >
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-4 h-4">
@@ -186,7 +186,7 @@ export function FeaturedCarousel({
               e.stopPropagation();
               setActiveIndex((prev) => (prev + 1) % slides.length);
             }}
-            className="absolute right-4 top-1/2 -translate-y-1/2 z-30 flex h-8 w-8 items-center justify-center rounded-full bg-black/30 border border-white/5 text-white opacity-0 group-hover:opacity-100 hover:bg-black/50 transition-all duration-300 cursor-pointer"
+            className="absolute right-3 top-1/2 -translate-y-1/2 z-30 flex h-10 w-10 items-center justify-center rounded-full bg-black/30 border border-white/5 text-white opacity-0 group-hover:opacity-100 hover:bg-black/50 transition-all duration-300 cursor-pointer touch-target"
             aria-label="Next slide"
           >
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-4 h-4">

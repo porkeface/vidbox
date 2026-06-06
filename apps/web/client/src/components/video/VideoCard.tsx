@@ -12,7 +12,7 @@ export function VideoCard({ video, onClick }: VideoCardProps) {
   return (
     <button
       onClick={onClick}
-      className="group flex flex-col overflow-hidden rounded-2xl border border-white/[0.03] bg-surface-2/30 text-left transition-all duration-300 hover:-translate-y-1.5 hover:border-brand-500/40 hover:bg-surface-2/60 hover:shadow-lg hover:shadow-brand-500/5 cursor-pointer"
+      className="group flex flex-col overflow-hidden rounded-2xl border border-white/[0.03] bg-surface-2/30 text-left transition-all duration-300 hover:-translate-y-1.5 hover:border-brand-500/40 hover:bg-surface-2/60 hover:shadow-lg hover:shadow-brand-500/5 cursor-pointer active:scale-[0.98] tablet:active:scale-100 tablet:hover:-translate-y-1.5"
     >
       {/* Cover image area */}
       <div className="relative aspect-[2/3] w-full overflow-hidden bg-surface-3">

@@ -57,7 +57,7 @@ export function EpisodeList({
               key={source.name}
               onClick={() => onSourceChange(idx)}
               className={clsx(
-                'rounded-lg px-3 py-1.5 text-xs font-semibold transition-all duration-300 cursor-pointer',
+                'rounded-lg px-3 py-1.5 text-xs font-semibold transition-all duration-300 cursor-pointer touch-target',
                 idx === activeSourceIndex
                   ? 'bg-brand-500/10 text-brand-300 border border-brand-500/30 shadow-inner'
                   : 'bg-surface-3/40 text-gray-400 hover:bg-surface-3/80 hover:text-gray-200 border border-transparent',
@@ -69,25 +69,50 @@ export function EpisodeList({
         </div>
       )}
 
-      {/* Episode grid - adjusted columns to fit in the sidebar (lg:grid-cols-4, xl:grid-cols-5) */}
+      {/* Episode grid:
+          - Mobile (< tablet): horizontal scroll strip
+          - Tablet/Desktop (>= tablet): grid layout for sidebar
+      */}
       {activeSource && (
-        <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-4 xl:grid-cols-5 gap-2">
-          {activeSource.episodes.map((ep, idx) => (
-            <button
-              key={`${ep.url}-${idx}`}
-              onClick={() => onEpisodeChange(activeSourceIndex, idx)}
-              className={clsx(
-                'rounded-xl px-2 py-2.5 text-xs font-semibold transition-all duration-200 truncate border cursor-pointer',
-                idx === activeEpisodeIndex
-                  ? 'bg-gradient-to-r from-brand-600 to-indigo-600 text-white shadow-md shadow-brand-500/25 border-brand-500'
-                  : 'bg-surface-3/30 border-white/[0.02] text-gray-400 hover:border-white/[0.08] hover:bg-surface-3/60 hover:text-white',
-              )}
-              title={ep.name}
-            >
-              {formatEpisodeLabel(ep.name, idx)}
-            </button>
-          ))}
-        </div>
+        <>
+          {/* Mobile: horizontal scroll */}
+          <div className="tablet:hidden flex gap-2 overflow-x-auto pb-2 no-scrollbar -mx-1 px-1">
+            {activeSource.episodes.map((ep, idx) => (
+              <button
+                key={`${ep.url}-${idx}`}
+                onClick={() => onEpisodeChange(activeSourceIndex, idx)}
+                className={clsx(
+                  'shrink-0 rounded-xl px-3.5 py-2.5 text-xs font-semibold transition-all duration-200 border cursor-pointer touch-target',
+                  idx === activeEpisodeIndex
+                    ? 'bg-gradient-to-r from-brand-600 to-indigo-600 text-white shadow-md shadow-brand-500/25 border-brand-500'
+                    : 'bg-surface-3/30 border-white/[0.02] text-gray-400 hover:border-white/[0.08] hover:bg-surface-3/60 hover:text-white',
+                )}
+                title={ep.name}
+              >
+                {formatEpisodeLabel(ep.name, idx)}
+              </button>
+            ))}
+          </div>
+
+          {/* Tablet/Desktop: grid layout */}
+          <div className="hidden tablet:grid tablet:grid-cols-4 xl:grid-cols-5 gap-2">
+            {activeSource.episodes.map((ep, idx) => (
+              <button
+                key={`${ep.url}-${idx}`}
+                onClick={() => onEpisodeChange(activeSourceIndex, idx)}
+                className={clsx(
+                  'rounded-xl px-2 py-2.5 text-xs font-semibold transition-all duration-200 truncate border cursor-pointer',
+                  idx === activeEpisodeIndex
+                    ? 'bg-gradient-to-r from-brand-600 to-indigo-600 text-white shadow-md shadow-brand-500/25 border-brand-500'
+                    : 'bg-surface-3/30 border-white/[0.02] text-gray-400 hover:border-white/[0.08] hover:bg-surface-3/60 hover:text-white',
+                )}
+                title={ep.name}
+              >
+                {formatEpisodeLabel(ep.name, idx)}
+              </button>
+            ))}
+          </div>
+        </>
       )}
     </div>
   );

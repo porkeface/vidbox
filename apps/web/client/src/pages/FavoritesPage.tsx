@@ -8,10 +8,10 @@ export function FavoritesPage() {
   const navigate = useNavigate();
 
   return (
-    <main className="mx-auto max-w-6xl px-6 py-8">
-      <div className="mb-8 flex items-baseline justify-between border-b border-white/[0.04] pb-4">
+    <main className="mx-auto max-w-6xl px-4 md:px-6 py-5 md:py-8">
+      <div className="mb-6 md:mb-8 flex flex-col xs:flex-row items-start xs:items-baseline justify-between gap-3 border-b border-white/[0.04] pb-4">
         <div>
-          <h1 className="text-2xl font-extrabold text-white">My Favorites</h1>
+          <h1 className="text-fluid-2xl font-extrabold text-white">My Favorites</h1>
           <p className="text-sm text-gray-500 mt-1">Keep track of your bookmarked videos</p>
         </div>
         {favorites && favorites.length > 0 && (
@@ -52,7 +52,7 @@ export function FavoritesPage() {
       )}
 
       {favorites && favorites.length > 0 && (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-5">
+        <div className="grid grid-cols-2 xs:grid-cols-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4 md:gap-5">
           {favorites.map((fav) => (
             <div
               key={fav.id}
