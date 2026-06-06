@@ -6,3 +6,7 @@ target/
 *.db-shm
 *.db-wal
 .env
+docs/
+openspec/
+*.tsbuildinfo
+.system_generated/
