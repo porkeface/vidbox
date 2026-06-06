@@ -42,3 +42,5 @@ pnpm-debug.log*
 # Custom project ignores requested by user
 docs/
 openspec/
+downloads/
+**/downloads/
