@@ -88,9 +88,12 @@ export function DownloadsPage() {
   const handleOpenFolder = async () => {
     try {
       const path = await tauriInvoke<string>('open_download_folder');
-      setAlertState({ open: true, message: `下载文件夹路径：\n${path}\n\n请使用文件管理器打开此路径。` });
+      setAlertState({
+        open: true,
+        message: `下载保存位置：\n${path}\n\n请用文件管理器打开 "Download/vidbox" 文件夹。`,
+      });
     } catch (err) {
-      setAlertState({ open: true, message: '打开失败' });
+      setAlertState({ open: true, message: '获取下载路径失败' });
     }
   };
 

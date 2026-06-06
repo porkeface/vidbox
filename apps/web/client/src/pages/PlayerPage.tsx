@@ -20,8 +20,8 @@ export function PlayerPage() {
   const addFavoriteMutation = useAddFavorite();
   const removeFavoriteMutation = useRemoveFavorite();
 
-  const isFavorited = favorites?.some(f => f.source_id === sourceId && f.video_id === videoId);
-  const favoriteItem = favorites?.find(f => f.source_id === sourceId && f.video_id === videoId);
+  const isFavorited = favorites?.some(f => f.sourceId === sourceId && f.videoId === videoId);
+  const favoriteItem = favorites?.find(f => f.sourceId === sourceId && f.videoId === videoId);
 
   const handleToggleFavorite = () => {
     if (isFavorited && favoriteItem) {
@@ -178,17 +178,17 @@ export function PlayerPage() {
     if (!detail || !history || resumedRef.current) return;
 
     const historyItem = history.find(
-      (h) => h.source_id === sourceId && h.video_id === videoId,
+      (h) => h.sourceId === sourceId && h.videoId === videoId,
     );
 
     if (historyItem) {
       // Find matching source by name, fallback to 0
       let sourceIdx = detail.play_sources.findIndex(
-        (s) => s.name === historyItem.episode_name,
+        (s) => s.name === historyItem.episodeName,
       );
       if (sourceIdx < 0) sourceIdx = 0;
 
-      const epIdx = historyItem.episode_index ?? 0;
+      const epIdx = historyItem.episodeIndex ?? 0;
       // Validate episode index is within bounds
       const maxEp = detail.play_sources[sourceIdx]?.episodes?.length ?? 0;
       const safeEpIdx = maxEp > 0 ? Math.min(epIdx, maxEp - 1) : 0;

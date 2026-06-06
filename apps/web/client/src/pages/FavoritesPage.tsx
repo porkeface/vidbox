@@ -57,12 +57,12 @@ export function FavoritesPage() {
             <div
               key={fav.id}
               className="group relative cursor-pointer rounded-2xl border border-white/[0.03] bg-surface-2/30 overflow-hidden transition-all duration-300 hover:-translate-y-1.5 hover:border-brand-500/40 hover:bg-surface-2/60 hover:shadow-lg hover:shadow-brand-500/5 shadow-sm"
-              onClick={() => navigate(`/watch/${fav.source_id}/${fav.video_id}`)}
+              onClick={() => navigate(`/watch/${fav.sourceId}/${fav.videoId}`)}
             >
               <div className="relative aspect-[2/3] w-full overflow-hidden bg-surface-3">
-                {fav.cover_url ? (
+                {fav.coverUrl ? (
                   <img
-                    src={fav.cover_url}
+                    src={fav.coverUrl}
                     alt={fav.title}
                     className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
                   />
@@ -73,11 +73,11 @@ export function FavoritesPage() {
                 )}
                 {/* Gradient shade */}
                 <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent" />
-                
+
                 {/* Floating tags */}
-                {fav.video_type && (
+                {fav.videoType && (
                   <span className="absolute bottom-2.5 left-2.5 z-10 rounded-md bg-brand-500/10 border border-brand-500/20 backdrop-blur-md px-2 py-0.5 text-[10px] font-bold text-brand-300 tracking-wide uppercase">
-                    {fav.video_type}
+                    {fav.videoType}
                   </span>
                 )}
               </div>

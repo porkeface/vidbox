@@ -90,18 +90,18 @@ export function HistoryPage() {
       {history && history.length > 0 && (
         <div className="space-y-3">
           {history.map((item) => {
-            const hasProgress = item.play_position > 0 && item.duration !== undefined && item.duration !== null && item.duration > 0;
-            const progressPercent = (hasProgress && item.duration) ? Math.min(100, (item.play_position / item.duration) * 100) : 0;
+            const hasProgress = item.playPosition > 0 && item.duration !== undefined && item.duration !== null && item.duration > 0;
+            const progressPercent = (hasProgress && item.duration) ? Math.min(100, (item.playPosition / item.duration) * 100) : 0;
 
             return (
               <div
                 key={item.id}
                 className="group flex items-center gap-4.5 rounded-2xl border border-white/[0.03] bg-surface-2/20 px-5 py-3.5 transition-all duration-300 hover:border-brand-500/30 hover:bg-surface-2/40 hover:shadow-md cursor-pointer"
-                onClick={() => navigate(`/watch/${item.source_id}/${item.video_id}`)}
+                onClick={() => navigate(`/watch/${item.sourceId}/${item.videoId}`)}
               >
-                {item.cover_url ? (
+                {item.coverUrl ? (
                   <img
-                    src={item.cover_url}
+                    src={item.coverUrl}
                     alt={item.title}
                     className="h-16 w-11 shrink-0 rounded-lg object-cover border border-white/5 group-hover:scale-[1.03] transition-transform duration-300"
                   />
@@ -115,18 +115,18 @@ export function HistoryPage() {
                   
                   {/* Info row */}
                   <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500 font-medium">
-                    {item.episode_name && (
-                      <span className="text-brand-300 font-semibold">{item.episode_name}</span>
+                    {item.episodeName && (
+                      <span className="text-brand-300 font-semibold">{item.episodeName}</span>
                     )}
-                    {item.episode_name && <span>•</span>}
-                    {item.play_position > 0 && (
+                    {item.episodeName && <span>•</span>}
+                    {item.playPosition > 0 && (
                       <span>
-                        {formatTime(item.play_position)}
+                        {formatTime(item.playPosition)}
                         {item.duration ? ` / ${formatTime(item.duration)}` : ''}
                       </span>
                     )}
                     <span>•</span>
-                    <span className="text-gray-500">{formatWatchedAt(item.watched_at)}</span>
+                    <span className="text-gray-500">{formatWatchedAt(item.watchedAt)}</span>
                   </div>
 
                   {/* Horizontal progress bar */}

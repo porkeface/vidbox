@@ -165,16 +165,38 @@ pub fn upsert_history(
 ) -> Result<HistoryResponse, CommandError> {
     let conn = state.conn.lock().map_err(|e| CommandError::Internal(e.to_string()))?;
     let now = chrono::Utc::now().timestamp();
-    let ep_idx = req.episode_index.unwrap_or(-1);
+    let id = Uuid::new_v4().to_string();
 
-    // First try to find existing row
-    let existing: Option<HistoryResponse> = {
-        let mut stmt = conn.prepare(
-            "SELECT id, source_id, video_id, title, cover_url, episode_name, episode_index, \
-             play_position, duration, watched_at \
-             FROM watch_history WHERE source_id = ?1 AND video_id = ?2 AND COALESCE(episode_index, -1) = ?3",
-        )?;
-        let mut rows = stmt.query_map(params![req.source_id, req.video_id, ep_idx], |row| {
+    // Use INSERT ON CONFLICT to atomically upsert (like add_favorite)
+    conn.execute(
+        "INSERT INTO watch_history \
+         (id, source_id, video_id, title, cover_url, episode_name, episode_index, play_position, duration, watched_at) \
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10) \
+         ON CONFLICT(source_id, video_id, COALESCE(episode_index, -1)) DO UPDATE SET \
+         title=excluded.title, cover_url=excluded.cover_url, episode_name=excluded.episode_name, \
+         episode_index=excluded.episode_index, play_position=excluded.play_position, \
+         duration=excluded.duration, watched_at=excluded.watched_at",
+        params![
+            id,
+            req.source_id,
+            req.video_id,
+            req.title,
+            req.cover_url,
+            req.episode_name,
+            req.episode_index,
+            req.play_position,
+            req.duration,
+            now,
+        ],
+    )?;
+
+    // Read back the row to get the actual id (might be the existing row's id)
+    let result = conn.query_row(
+        "SELECT id, source_id, video_id, title, cover_url, episode_name, episode_index, \
+         play_position, duration, watched_at \
+         FROM watch_history WHERE source_id = ?1 AND video_id = ?2 AND COALESCE(episode_index, -1) = ?3",
+        params![req.source_id, req.video_id, req.episode_index.unwrap_or(-1)],
+        |row| {
             Ok(HistoryResponse {
                 id: row.get(0)?,
                 source_id: row.get(1)?,
@@ -187,62 +209,10 @@ pub fn upsert_history(
                 duration: row.get(8)?,
                 watched_at: row.get(9)?,
             })
-        })?;
-        rows.next().transpose()?
-    };
+        },
+    )?;
 
-    let id = if let Some(ref row) = existing {
-        // Update existing row
-        conn.execute(
-            "UPDATE watch_history SET title=?1, cover_url=?2, episode_name=?3, episode_index=?4, \
-             play_position=?5, duration=?6, watched_at=?7 WHERE id=?8",
-            params![
-                req.title,
-                req.cover_url,
-                req.episode_name,
-                req.episode_index,
-                req.play_position,
-                req.duration,
-                now,
-                row.id,
-            ],
-        )?;
-        row.id.clone()
-    } else {
-        // Insert new row
-        let new_id = Uuid::new_v4().to_string();
-        conn.execute(
-            "INSERT INTO watch_history \
-             (id, source_id, video_id, title, cover_url, episode_name, episode_index, play_position, duration, watched_at) \
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)",
-            params![
-                new_id,
-                req.source_id,
-                req.video_id,
-                req.title,
-                req.cover_url,
-                req.episode_name,
-                req.episode_index,
-                req.play_position,
-                req.duration,
-                now,
-            ],
-        )?;
-        new_id
-    };
-
-    Ok(HistoryResponse {
-        id,
-        source_id: req.source_id,
-        video_id: req.video_id,
-        title: req.title,
-        cover_url: req.cover_url,
-        episode_name: req.episode_name,
-        episode_index: req.episode_index,
-        play_position: req.play_position,
-        duration: req.duration,
-        watched_at: now,
-    })
+    Ok(result)
 }
 
 #[tauri::command]

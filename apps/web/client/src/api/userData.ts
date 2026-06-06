@@ -2,25 +2,25 @@ import { tauriInvoke } from './client';
 
 export interface FavoriteItem {
   id: string;
-  source_id: string;
-  video_id: string;
+  sourceId: string;
+  videoId: string;
   title: string;
-  cover_url?: string;
-  video_type?: string;
-  added_at: number;
+  coverUrl?: string;
+  videoType?: string;
+  addedAt: number;
 }
 
 export interface HistoryItem {
   id: string;
-  source_id: string;
-  video_id: string;
+  sourceId: string;
+  videoId: string;
   title: string;
-  cover_url?: string;
-  episode_name?: string;
-  episode_index?: number;
-  play_position: number;
+  coverUrl?: string;
+  episodeName?: string;
+  episodeIndex?: number;
+  playPosition: number;
   duration?: number;
-  watched_at: number;
+  watchedAt: number;
 }
 
 export async function listFavorites(): Promise<FavoriteItem[]> {
