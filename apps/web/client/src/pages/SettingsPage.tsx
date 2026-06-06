@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { tauriInvoke } from '../api/client';
 import { SourceManager } from '../components/source/SourceManager';
 import { Spinner } from '../components/ui/Spinner';
 import { cn } from '../lib/utils';
@@ -35,17 +36,9 @@ export function SettingsPage() {
     setIsVerifying(true);
 
     try {
-      const resp = await fetch('/api/auth/verify-download-key', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ key: passcode }),
+      const data = await tauriInvoke<{ valid: boolean }>('verify_download_key', {
+        key: passcode,
       });
-
-      if (!resp.ok) {
-        throw new Error('Verification failed');
-      }
-
-      const data = await resp.json();
       if (data.valid) {
         localStorage.setItem('download_key', passcode);
         setIsUnlocked(true);
@@ -55,7 +48,7 @@ export function SettingsPage() {
         setError('Invalid authorization key');
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Network error');
+      setError(err instanceof Error ? err.message : 'Verification error');
     } finally {
       setIsVerifying(false);
     }

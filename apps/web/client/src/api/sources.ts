@@ -1,4 +1,4 @@
-import { apiFetch } from './client';
+import { tauriInvoke } from './client';
 
 export interface SourceResponse {
   id: string;
@@ -68,33 +68,27 @@ export type SourceConfig =
   | LocalConfig;
 
 export async function listSources(): Promise<SourceResponse[]> {
-  return apiFetch('/sources');
+  return tauriInvoke<SourceResponse[]>('list_sources');
 }
 
 export async function createSource(
   name: string,
   config: SourceConfig,
 ): Promise<SourceResponse> {
-  return apiFetch('/sources', {
-    method: 'POST',
-    body: JSON.stringify({ name, config }),
-  });
+  return tauriInvoke<SourceResponse>('create_source', { name, config });
 }
 
 export async function getSource(id: string): Promise<SourceResponse> {
-  return apiFetch(`/sources/${id}`);
+  return tauriInvoke<SourceResponse>('get_source', { id });
 }
 
 export async function updateSource(
   id: string,
   data: { name?: string; config?: SourceConfig; enabled?: boolean },
 ): Promise<SourceResponse> {
-  return apiFetch(`/sources/${id}`, {
-    method: 'PUT',
-    body: JSON.stringify(data),
-  });
+  return tauriInvoke<SourceResponse>('update_source', { id, ...data });
 }
 
 export async function deleteSource(id: string): Promise<void> {
-  await apiFetch(`/sources/${id}`, { method: 'DELETE' });
+  return tauriInvoke<void>('delete_source', { id });
 }

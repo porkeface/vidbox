@@ -1,4 +1,4 @@
-import { apiFetch } from './client';
+import { tauriInvoke } from './client';
 
 export interface FavoriteItem {
   id: string;
@@ -24,7 +24,7 @@ export interface HistoryItem {
 }
 
 export async function listFavorites(): Promise<FavoriteItem[]> {
-  return apiFetch('/favorites');
+  return tauriInvoke<FavoriteItem[]>('list_favorites');
 }
 
 export async function addFavorite(data: {
@@ -34,18 +34,15 @@ export async function addFavorite(data: {
   cover_url?: string;
   video_type?: string;
 }): Promise<FavoriteItem> {
-  return apiFetch('/favorites', {
-    method: 'POST',
-    body: JSON.stringify(data),
-  });
+  return tauriInvoke<FavoriteItem>('add_favorite', data);
 }
 
 export async function removeFavorite(id: string): Promise<void> {
-  await apiFetch(`/favorites/${id}`, { method: 'DELETE' });
+  return tauriInvoke<void>('remove_favorite', { id });
 }
 
 export async function listHistory(): Promise<HistoryItem[]> {
-  return apiFetch('/history');
+  return tauriInvoke<HistoryItem[]>('list_history');
 }
 
 export async function upsertHistory(data: {
@@ -58,16 +55,13 @@ export async function upsertHistory(data: {
   play_position: number;
   duration?: number;
 }): Promise<HistoryItem> {
-  return apiFetch('/history', {
-    method: 'POST',
-    body: JSON.stringify(data),
-  });
+  return tauriInvoke<HistoryItem>('upsert_history', data);
 }
 
 export async function deleteHistory(id: string): Promise<void> {
-  await apiFetch(`/history/${id}`, { method: 'DELETE' });
+  return tauriInvoke<void>('delete_history', { id });
 }
 
 export async function clearHistory(): Promise<void> {
-  await apiFetch('/history', { method: 'DELETE' });
+  return tauriInvoke<void>('clear_history');
 }

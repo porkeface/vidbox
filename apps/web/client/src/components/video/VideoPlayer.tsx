@@ -1,5 +1,6 @@
 import Hls from 'hls.js';
 import { useEffect, useRef, useState, useCallback } from 'react';
+import { invoke, isTauri } from '@tauri-apps/api/core';
 
 interface VideoPlayerProps {
   src: string;
@@ -132,10 +133,8 @@ export function VideoPlayer({
       || src.includes('/play/')
       || (!src.toLowerCase().includes('.mp4') && !src.toLowerCase().includes('.mkv') && !src.toLowerCase().includes('.webm') && !src.toLowerCase().includes('.ts'));
 
-    // Route all remote streams through the proxy to bypass CORS/referer blocks and handle seeking
-    const proxiedSrc = src.startsWith('http://') || src.startsWith('https://')
-      ? `/api/proxy?url=${encodeURIComponent(src)}`
-      : src;
+    const isRemote = src.startsWith('http://') || src.startsWith('https://');
+    const tauriMode = isTauri();
 
     const handlePlaying = () => setState('playing');
     const handleError = () => {
@@ -160,46 +159,82 @@ export function VideoPlayer({
     video.addEventListener('play', handlePlay);
     video.addEventListener('pause', handlePause);
 
-    if (isHls && Hls.isSupported()) {
-      const hls = new Hls({
-        maxBufferLength: 30,
-        maxMaxBufferLength: 60,
-        manifestLoadingRetryDelay: 1000,
-        levelLoadingRetryDelay: 1000,
-        fragLoadingRetryDelay: 1000,
-      });
-      hlsRef.current = hls;
+    // Resolve the playable source URL
+    let cancelled = false;
 
-      hls.loadSource(proxiedSrc);
-      hls.attachMedia(video);
+    async function resolveAndPlay(proxiedSrc: string) {
+      if (cancelled || !video) return;
 
-      hls.on(Hls.Events.MANIFEST_PARSED, () => {
-        if (autoPlay) video.play().catch(() => {});
-      });
+      if (isHls && Hls.isSupported()) {
+        const hls = new Hls({
+          maxBufferLength: 30,
+          maxMaxBufferLength: 60,
+          manifestLoadingRetryDelay: 1000,
+          levelLoadingRetryDelay: 1000,
+          fragLoadingRetryDelay: 1000,
+        });
+        hlsRef.current = hls;
 
-      hls.on(Hls.Events.ERROR, (_event, data) => {
-        if (data.fatal) {
-          if (data.type === Hls.ErrorTypes.NETWORK_ERROR) {
-            console.warn('[HLS] Fatal network error, retrying...', data.details);
-            setTimeout(() => hls.startLoad(), 1000);
-          } else if (data.type === Hls.ErrorTypes.MEDIA_ERROR) {
-            console.warn('[HLS] Fatal media error, recovering...', data.details);
-            hls.recoverMediaError();
-          } else {
-            setState('error');
-            setErrorMsg(`Playback error: ${data.details}`);
+        hls.loadSource(proxiedSrc);
+        hls.attachMedia(video);
+
+        hls.on(Hls.Events.MANIFEST_PARSED, () => {
+          if (autoPlay && !cancelled) video!.play().catch(() => {});
+        });
+
+        hls.on(Hls.Events.ERROR, (_event, data) => {
+          if (data.fatal) {
+            if (data.type === Hls.ErrorTypes.NETWORK_ERROR) {
+              console.warn('[HLS] Fatal network error, retrying...', data.details);
+              setTimeout(() => hls.startLoad(), 1000);
+            } else if (data.type === Hls.ErrorTypes.MEDIA_ERROR) {
+              console.warn('[HLS] Fatal media error, recovering...', data.details);
+              hls.recoverMediaError();
+            } else {
+              setState('error');
+              setErrorMsg(`Playback error: ${data.details}`);
+            }
           }
-        }
-      });
-    } else if (isHls && video.canPlayType('application/vnd.apple.mpegurl')) {
-      video.src = proxiedSrc;
-      if (autoPlay) video.play().catch(() => {});
+        });
+      } else if (isHls && video.canPlayType('application/vnd.apple.mpegurl')) {
+        video.src = proxiedSrc;
+        if (autoPlay) video.play().catch(() => {});
+      } else {
+        video.src = proxiedSrc;
+        if (autoPlay) video.play().catch(() => {});
+      }
+    }
+
+    if (tauriMode && isRemote) {
+      // In Tauri mode, use proxy_fetch command for remote streams (bypasses CORS)
+      invoke<{ type: string; content: string; content_type: string }>('proxy_fetch', { url: src })
+        .then((result) => {
+          if (cancelled) return;
+          if (result.type === 'Text') {
+            const blob = new Blob([result.content], { type: result.content_type });
+            const blobUrl = URL.createObjectURL(blob);
+            resolveAndPlay(blobUrl);
+          } else {
+            // For binary content, use the URL directly (Tauri WebView can load it)
+            resolveAndPlay(src);
+          }
+        })
+        .catch((err) => {
+          if (cancelled) return;
+          console.error('[VideoPlayer] proxy_fetch failed, falling back to direct URL:', err);
+          resolveAndPlay(src);
+        });
+    } else if (isRemote) {
+      // Web dev mode: route through the proxy endpoint
+      const proxiedSrc = `/api/proxy?url=${encodeURIComponent(src)}`;
+      resolveAndPlay(proxiedSrc);
     } else {
-      video.src = proxiedSrc;
-      if (autoPlay) video.play().catch(() => {});
+      // Local file, use directly
+      resolveAndPlay(src);
     }
 
     return () => {
+      cancelled = true;
       video.removeEventListener('playing', handlePlaying);
       video.removeEventListener('error', handleError);
       video.removeEventListener('timeupdate', handleTimeUpdate);

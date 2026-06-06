@@ -1,4 +1,5 @@
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { convertFileSrc, isTauri } from '@tauri-apps/api/core';
 import { VideoPlayer } from '../components/video/VideoPlayer';
 
 export function OfflinePlayerPage() {
@@ -22,7 +23,10 @@ export function OfflinePlayerPage() {
     );
   }
 
-  const fileUrl = `/api/downloads/file/${encodeURIComponent(filePath)}`;
+  // In Tauri, use convertFileSrc for local files; fallback to API proxy for web dev
+  const fileUrl = isTauri()
+    ? convertFileSrc(filePath)
+    : `/api/downloads/file/${encodeURIComponent(filePath)}`;
 
   return (
     <main className="mx-auto max-w-6xl px-6 py-8">

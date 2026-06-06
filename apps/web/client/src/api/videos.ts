@@ -1,4 +1,4 @@
-import { apiFetch } from './client';
+import { tauriInvoke } from './client';
 
 export interface Category {
   id: string;
@@ -45,7 +45,7 @@ export interface PaginatedResult<T> {
 }
 
 export async function getCategories(sourceId: string): Promise<Category[]> {
-  return apiFetch(`/videos/${sourceId}/categories`);
+  return tauriInvoke<Category[]>('get_video_categories', { source_id: sourceId });
 }
 
 export async function getVideoList(
@@ -53,11 +53,11 @@ export async function getVideoList(
   catId?: string,
   page?: number,
 ): Promise<PaginatedResult<VideoItem>> {
-  const params = new URLSearchParams();
-  if (catId) params.set('cat', catId);
-  if (page) params.set('page', String(page));
-  const qs = params.toString();
-  return apiFetch(`/videos/${sourceId}/list${qs ? '?' + qs : ''}`);
+  return tauriInvoke<PaginatedResult<VideoItem>>('get_video_list', {
+    source_id: sourceId,
+    cat: catId,
+    page,
+  });
 }
 
 export async function searchVideos(
@@ -65,14 +65,19 @@ export async function searchVideos(
   q: string,
   page?: number,
 ): Promise<PaginatedResult<VideoItem>> {
-  const params = new URLSearchParams({ q });
-  if (page) params.set('page', String(page));
-  return apiFetch(`/videos/${sourceId}/search?${params.toString()}`);
+  return tauriInvoke<PaginatedResult<VideoItem>>('search_videos', {
+    source_id: sourceId,
+    q,
+    page,
+  });
 }
 
 export async function getVideoDetail(
   sourceId: string,
   videoId: string,
 ): Promise<VideoDetail> {
-  return apiFetch(`/videos/${sourceId}/detail/${videoId}`);
+  return tauriInvoke<VideoDetail>('get_video_detail', {
+    source_id: sourceId,
+    video_id: videoId,
+  });
 }

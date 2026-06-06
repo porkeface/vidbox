@@ -1,6 +1,6 @@
 import { useParams, useNavigate } from 'react-router-dom';
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
-
+import { tauriInvoke } from '../api/client';
 import { VideoPlayer } from '../components/video/VideoPlayer';
 import { EpisodeList } from '../components/video/EpisodeList';
 import { useVideoDetail } from '../hooks/useVideos';
@@ -80,17 +80,13 @@ export function PlayerPage() {
     for (const idx of indices) {
       const ep = currentEpisodes[idx];
       try {
-        const resp = await fetch('/api/downloads', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            url: ep.url,
-            title: detail.title,
-            episode_name: ep.name,
-            quality,
-          }),
+        await tauriInvoke('start_download', {
+          url: ep.url,
+          title: detail.title,
+          episode_name: ep.name,
+          quality,
         });
-        if (resp.ok) successCount++;
+        successCount++;
       } catch (err) {
         console.error('Failed to submit download task:', err);
       }
@@ -122,21 +118,14 @@ export function PlayerPage() {
       setQualityProbing(true);
       try {
         const probeUrl = currentEpisodes[m3u8Indices[0]].url;
-        const resp = await fetch('/api/downloads/probe', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ url: probeUrl }),
-        });
-        if (resp.ok) {
-          const data = await resp.json();
-          if (data.is_m3u8 && data.variants.length > 1) {
-            // Show quality picker
-            setQualityVariants(data.variants);
-            setPendingDownloadIndices(m3u8Indices);
-            setQualityPickerOpen(true);
-            setQualityProbing(false);
-            return;
-          }
+        const data = await tauriInvoke<{ is_m3u8: boolean; variants: Array<{ bandwidth: number; resolution: string | null; label: string; url: string }> }>('probe_download', { url: probeUrl });
+        if (data.is_m3u8 && data.variants.length > 1) {
+          // Show quality picker
+          setQualityVariants(data.variants);
+          setPendingDownloadIndices(m3u8Indices);
+          setQualityPickerOpen(true);
+          setQualityProbing(false);
+          return;
         }
       } catch (err) {
         console.error('Probe failed:', err);

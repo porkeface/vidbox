@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { apiFetch } from '../api/client';
+import { tauriInvoke } from '../api/client';
 import { Spinner } from '../components/ui/Spinner';
 import { cn } from '../lib/utils';
 
@@ -27,7 +27,7 @@ export function DownloadsPage() {
   const fetchTasks = async (showLoading = false) => {
     if (showLoading) setLoading(true);
     try {
-      const data = await apiFetch<DownloadTask[]>('/downloads');
+      const data = await tauriInvoke<DownloadTask[]>('list_downloads');
       setTasks(data);
       setError(null);
     } catch (err) {
@@ -50,7 +50,7 @@ export function DownloadsPage() {
 
   const handlePause = async (id: String) => {
     try {
-      await fetch(`/api/downloads/${id}/pause`, { method: 'POST' });
+      await tauriInvoke('pause_download', { id });
       fetchTasks(false);
     } catch (err) {
       alert('暂停失败');
@@ -59,7 +59,7 @@ export function DownloadsPage() {
 
   const handleResume = async (id: String) => {
     try {
-      await fetch(`/api/downloads/${id}/resume`, { method: 'POST' });
+      await tauriInvoke('resume_download', { id });
       fetchTasks(false);
     } catch (err) {
       alert('开始失败');
@@ -69,7 +69,7 @@ export function DownloadsPage() {
   const handleDelete = async (id: String) => {
     if (!confirm('确定要删除该下载任务吗？这也会删除本地已下载的数据。')) return;
     try {
-      await fetch(`/api/downloads/${id}`, { method: 'DELETE' });
+      await tauriInvoke('delete_download', { id });
       setTasks((prev) => prev.filter((t) => t.id !== id));
     } catch (err) {
       alert('删除失败');
@@ -78,13 +78,9 @@ export function DownloadsPage() {
 
   const handleOpenFolder = async (id: String) => {
     try {
-      const resp = await fetch(`/api/downloads/${id}/open`, { method: 'POST' });
-      if (!resp.ok) {
-        const errData = await resp.json();
-        alert(`打开失败: ${errData.error || '未知错误'}`);
-      }
+      await tauriInvoke('open_download_folder', { id });
     } catch (err) {
-      alert('无法连接后端服务');
+      alert('打开失败');
     }
   };
 
