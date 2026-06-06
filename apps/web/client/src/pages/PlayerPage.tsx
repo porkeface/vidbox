@@ -4,7 +4,8 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { VideoPlayer } from '../components/video/VideoPlayer';
 import { EpisodeList } from '../components/video/EpisodeList';
 import { useVideoDetail } from '../hooks/useVideos';
-import { useHistory, useUpsertHistory } from '../hooks/useUserData';
+import { useHistory, useUpsertHistory, useFavorites, useAddFavorite, useRemoveFavorite } from '../hooks/useUserData';
+import { cn } from '../lib/utils';
 
 export function PlayerPage() {
   const { sourceId, videoId } = useParams<{ sourceId: string; videoId: string }>();
@@ -13,6 +14,27 @@ export function PlayerPage() {
   const { data: detail, isLoading, isError, error } = useVideoDetail(sourceId ?? null, videoId ?? null);
   const { data: history } = useHistory();
   const upsertHistory = useUpsertHistory();
+
+  const { data: favorites } = useFavorites();
+  const addFavoriteMutation = useAddFavorite();
+  const removeFavoriteMutation = useRemoveFavorite();
+
+  const isFavorited = favorites?.some(f => f.source_id === sourceId && f.video_id === videoId);
+  const favoriteItem = favorites?.find(f => f.source_id === sourceId && f.video_id === videoId);
+
+  const handleToggleFavorite = () => {
+    if (isFavorited && favoriteItem) {
+      removeFavoriteMutation.mutate(favoriteItem.id);
+    } else if (detail) {
+      addFavoriteMutation.mutate({
+        source_id: sourceId!,
+        video_id: videoId!,
+        title: detail.title,
+        cover_url: detail.cover_url,
+        video_type: detail.video_type,
+      });
+    }
+  };
 
   const [activeSourceIndex, setActiveSourceIndex] = useState(0);
   const [activeEpisodeIndex, setActiveEpisodeIndex] = useState(0);
@@ -178,21 +200,26 @@ export function PlayerPage() {
         <div className="flex-1 min-w-0 lg:w-2/3">
           {/* Video player */}
           {currentSrc ? (
-            <div className="relative rounded-2xl overflow-hidden bg-black shadow-[0_15px_50px_rgba(99,102,241,0.15)] border border-white/[0.03]">
-              <VideoPlayer
-                key={currentSrc}
-                src={currentSrc}
-                poster={detail.cover_url}
-                autoPlay
-                onTimeUpdate={scheduleHistorySave}
-                onEnded={() => {
-                  // Auto-play next episode
-                  const eps = detail.play_sources[activeSourceIndex]?.episodes;
-                  if (eps && activeEpisodeIndex < eps.length - 1) {
-                    setActiveEpisodeIndex((prev) => prev + 1);
-                  }
-                }}
-              />
+            <div className="relative group/player animate-fade-in">
+              {/* Ambient glowing backdrop backing the player */}
+              <div className="absolute inset-0 -m-3 rounded-3xl bg-gradient-to-tr from-brand-600/10 via-purple-600/5 to-pink-500/10 opacity-70 blur-2xl group-hover/player:opacity-95 transition-opacity duration-500 pointer-events-none" />
+              
+              <div className="relative rounded-2xl overflow-hidden bg-black shadow-2xl border border-white/[0.03] z-10">
+                <VideoPlayer
+                  key={currentSrc}
+                  src={currentSrc}
+                  poster={detail.cover_url}
+                  autoPlay
+                  onTimeUpdate={scheduleHistorySave}
+                  onEnded={() => {
+                    // Auto-play next episode
+                    const eps = detail.play_sources[activeSourceIndex]?.episodes;
+                    if (eps && activeEpisodeIndex < eps.length - 1) {
+                      setActiveEpisodeIndex((prev) => prev + 1);
+                    }
+                  }}
+                />
+              </div>
             </div>
           ) : (
             <div className="relative aspect-video w-full overflow-hidden rounded-2xl bg-black border border-white/[0.02] flex items-center justify-center shadow-lg">
@@ -202,7 +229,31 @@ export function PlayerPage() {
 
           {/* Video title + metadata */}
           <div className="mt-6">
-            <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-white leading-tight">{detail.title}</h1>
+            <div className="flex items-center justify-between gap-4 flex-wrap">
+              <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-white leading-tight">{detail.title}</h1>
+              <button
+                onClick={handleToggleFavorite}
+                disabled={addFavoriteMutation.isPending || removeFavoriteMutation.isPending}
+                className={cn(
+                  "shrink-0 flex items-center gap-1.5 rounded-xl border px-4.5 py-2.5 text-xs font-bold transition-all duration-300 transform active:scale-95 cursor-pointer shadow-md select-none",
+                  isFavorited
+                    ? "bg-red-500/10 text-red-400 border-red-500/35 hover:bg-red-500/20 shadow-red-500/5"
+                    : "bg-surface-2/40 text-gray-400 border-white/[0.04] hover:text-white hover:border-white/10 hover:bg-surface-2/70 hover:shadow-lg hover:shadow-black/10"
+                )}
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  fill={isFavorited ? "currentColor" : "none"}
+                  stroke="currentColor"
+                  strokeWidth={isFavorited ? "0" : "2.5"}
+                  className={cn("w-3.5 h-3.5", isFavorited ? "text-red-500 animate-pulse" : "text-gray-400")}
+                >
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12Z" />
+                </svg>
+                <span>{isFavorited ? 'Favorited' : 'Bookmark'}</span>
+              </button>
+            </div>
 
             {/* Metadata Pills */}
             <div className="mt-3.5 flex flex-wrap gap-2 items-center">
