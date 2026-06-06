@@ -968,6 +968,8 @@ async fn run_download_loop(
         let downloaded_bytes = Arc::new(std::sync::atomic::AtomicU64::new(0));
         let downloaded_bytes_clone = downloaded_bytes.clone();
 
+        let conn_for_progress = Arc::new(conn);
+        let conn_progress = conn_for_progress.clone();
         let progress_reporter = tokio::spawn(async move {
             let mut last_bytes = 0;
             loop {
@@ -991,6 +993,14 @@ async fn run_download_loop(
                 } else {
                     format!("{} KB/s", speed_kb)
                 };
+
+                // Update DB progress
+                if let Ok(c) = conn_progress.lock() {
+                    let _ = c.execute(
+                        "UPDATE downloads SET progress = ?1, speed = ?2, updated_at = ?3 WHERE id = ?4",
+                        params![progress, speed_str, chrono::Utc::now().timestamp(), task_id_clone],
+                    );
+                }
 
                 let _ = app_clone.emit(
                     "download-progress",
@@ -1020,7 +1030,7 @@ async fn run_download_loop(
 
         let _ = std::fs::remove_dir_all(&temp_dir);
 
-        conn.lock().unwrap().execute(
+        conn_for_progress.lock().unwrap().execute(
             "UPDATE downloads SET status = 'completed', progress = 100.0, speed = NULL, file_path = ?1, updated_at = ?2 WHERE id = ?3",
             params![final_filename, chrono::Utc::now().timestamp(), task.id],
         )?;
@@ -1176,6 +1186,8 @@ async fn run_download_loop(
     let downloaded_count_clone = downloaded_count.clone();
     let downloaded_bytes_clone = downloaded_bytes.clone();
     let cancel_flag_clone = cancel_flag.clone();
+    let conn_for_progress = Arc::new(conn);
+    let conn_progress = conn_for_progress.clone();
 
     let progress_reporter = tokio::spawn(async move {
         let mut last_bytes = 0;
@@ -1199,6 +1211,14 @@ async fn run_download_loop(
             } else {
                 format!("{} KB/s", speed_kb)
             };
+
+            // Update DB progress
+            if let Ok(c) = conn_progress.lock() {
+                let _ = c.execute(
+                    "UPDATE downloads SET progress = ?1, speed = ?2, updated_at = ?3 WHERE id = ?4",
+                    params![progress, speed_str, chrono::Utc::now().timestamp(), task_id_clone],
+                );
+            }
 
             let _ = app_clone.emit(
                 "download-progress",
@@ -1389,7 +1409,7 @@ async fn run_download_loop(
             let fallback_path = downloads_dir.join(&fallback_filename);
             let _ = std::fs::rename(&ts_file_path, &fallback_path);
             let _ = std::fs::remove_file(&final_file_path);
-            conn.lock().unwrap().execute(
+            conn_for_progress.lock().unwrap().execute(
                 "UPDATE downloads SET status = 'completed', progress = 100.0, speed = NULL, file_path = ?1, updated_at = ?2 WHERE id = ?3",
                 params![fallback_filename, chrono::Utc::now().timestamp(), task.id],
             )?;
@@ -1416,7 +1436,7 @@ async fn run_download_loop(
             let fallback_path = downloads_dir.join(&fallback_filename);
             let _ = std::fs::rename(&ts_file_path, &fallback_path);
             let _ = std::fs::remove_file(&final_file_path);
-            conn.lock().unwrap().execute(
+            conn_for_progress.lock().unwrap().execute(
                 "UPDATE downloads SET status = 'completed', progress = 100.0, speed = NULL, file_path = ?1, updated_at = ?2 WHERE id = ?3",
                 params![fallback_filename, chrono::Utc::now().timestamp(), task.id],
             )?;
@@ -1438,7 +1458,7 @@ async fn run_download_loop(
     // 7. Cleanup temp files and update DB status to completed
     let _ = std::fs::remove_dir_all(&temp_dir);
 
-    conn.lock().unwrap().execute(
+    conn_for_progress.lock().unwrap().execute(
         "UPDATE downloads SET status = 'completed', progress = 100.0, speed = NULL, file_path = ?1, updated_at = ?2 WHERE id = ?3",
         params![final_filename, chrono::Utc::now().timestamp(), task.id],
     )?;
