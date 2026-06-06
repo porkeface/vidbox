@@ -107,6 +107,7 @@ const DOWNLOAD_COLUMNS: &str =
     "id, url, title, episode_name, status, progress, speed, error_message, file_path, quality, created_at, updated_at";
 
 #[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct CreateDownloadRequest {
     pub url: String,
     pub title: String,

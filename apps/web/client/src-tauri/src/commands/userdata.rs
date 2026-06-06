@@ -111,6 +111,7 @@ pub struct HistoryResponse {
 }
 
 #[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct UpsertHistoryRequest {
     pub source_id: String,
     pub video_id: String,
