@@ -13,6 +13,7 @@ export function SearchBar({
   className,
 }: SearchBarProps) {
   const [value, setValue] = useState('');
+  const [isFocused, setIsFocused] = useState(false);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const debouncedSearch = useCallback(
@@ -43,20 +44,23 @@ export function SearchBar({
   }
 
   return (
-    <div className={cn('relative', className)}>
+    <div className={cn('relative w-full transition-all duration-300', className)}>
       {/* Search icon */}
-      <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
+      <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4">
         <svg
           xmlns="http://www.w3.org/2000/svg"
-          width="16"
-          height="16"
+          width="18"
+          height="18"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
           strokeWidth="2"
           strokeLinecap="round"
           strokeLinejoin="round"
-          className="text-gray-500"
+          className={cn(
+            'transition-colors duration-300',
+            isFocused || value.length > 0 ? 'text-brand-400' : 'text-gray-500',
+          )}
         >
           <circle cx="11" cy="11" r="8" />
           <path d="m21 21-4.3-4.3" />
@@ -67,25 +71,32 @@ export function SearchBar({
         type="text"
         value={value}
         onChange={handleChange}
+        onFocus={() => setIsFocused(true)}
+        onBlur={() => setIsFocused(false)}
         placeholder={placeholder}
-        className="w-full rounded-md border border-gray-800 bg-surface-3 py-2 pl-10 pr-10 text-sm text-gray-100 placeholder-gray-600 outline-none transition-colors focus:border-brand-500 focus:ring-1 focus:ring-brand-500/30"
+        className={cn(
+          'w-full rounded-2xl border bg-surface-2/40 py-3 pl-12 pr-10 text-sm text-gray-100 placeholder-gray-500 outline-none transition-all duration-300 backdrop-blur-sm',
+          isFocused
+            ? 'border-brand-500 bg-surface-3/60 shadow-[0_0_20px_rgba(99,102,241,0.15)] ring-1 ring-brand-500/20'
+            : 'border-white/[0.04] hover:border-white/[0.1] hover:bg-surface-2/60',
+        )}
       />
 
       {/* Clear button */}
       {value.length > 0 && (
         <button
           onClick={handleClear}
-          className="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-500 hover:text-gray-300 transition-colors"
+          className="absolute inset-y-0 right-0 flex items-center pr-4 text-gray-500 hover:text-gray-300 transition-colors transform active:scale-90"
           aria-label="Clear search"
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"
-            width="14"
-            height="14"
+            width="16"
+            height="16"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
-            strokeWidth="2"
+            strokeWidth="2.5"
             strokeLinecap="round"
             strokeLinejoin="round"
           >

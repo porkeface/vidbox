@@ -89,7 +89,29 @@ export function BrowsePage() {
   }, []);
 
   return (
-    <main className="mx-auto max-w-7xl px-4 py-6 space-y-5">
+    <main className="mx-auto max-w-6xl px-6 py-8 space-y-7">
+      {/* Hero Banner - hidden during search */}
+      {!isSearching && (
+        <section className="relative overflow-hidden rounded-3xl bg-gradient-to-tr from-brand-950/40 via-purple-950/20 to-surface-1 border border-white/[0.03] p-8 md:p-12 shadow-2xl shadow-brand-500/5">
+          <div className="absolute right-0 top-0 -mr-20 -mt-20 h-80 w-80 rounded-full bg-brand-500/10 blur-3xl animate-pulse-glow" />
+          <div className="absolute left-1/3 bottom-0 -mb-20 h-60 w-60 rounded-full bg-purple-500/10 blur-3xl" />
+          <div className="relative z-10 max-w-2xl space-y-4">
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-brand-500/10 px-3 py-1 text-xs font-semibold text-brand-300 border border-brand-500/20">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-3.5 h-3.5 text-brand-400">
+                <path fillRule="evenodd" d="M12.969 8.97a.75.75 0 0 1 1.06 0l3 3a.75.75 0 0 1 0 1.06l-3 3a.75.75 0 1 1-1.06-1.06l1.72-1.72H9a3.75 3.75 0 0 0-3.75 3.75a.75.75 0 0 1-1.5 0A5.25 5.25 0 0 1 9 8.25h5.69l-1.72-1.72a.75.75 0 0 1 0-1.06Z" clipRule="evenodd" />
+              </svg>
+              <span>Unified Media Hub</span>
+            </div>
+            <h1 className="text-3xl md:text-5xl font-extrabold tracking-tight text-white">
+              Discover <span className="bg-gradient-to-r from-brand-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">Endless</span> Videos
+            </h1>
+            <p className="text-sm md:text-base text-gray-400 max-w-lg leading-relaxed">
+              Browse, search, and stream from multiple MacCMS, Emby, and cloud sources in one sleek, unified cinema interface.
+            </p>
+          </div>
+        </section>
+      )}
+
       {/* Source selector */}
       <section>
         <SourceSelector />

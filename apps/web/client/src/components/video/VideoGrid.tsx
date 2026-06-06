@@ -16,30 +16,38 @@ export function VideoGrid({
   emptyMessage = 'No videos found.',
 }: VideoGridProps) {
   if (loading && videos.length === 0) {
-    return <Spinner className="py-16" />;
+    return (
+      <div className="flex flex-col items-center justify-center py-24">
+        <Spinner className="h-8 w-8 text-brand-500" />
+        <span className="mt-3 text-sm text-gray-500 animate-pulse">Scanning video files...</span>
+      </div>
+    );
   }
 
   if (!loading && videos.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center gap-2 py-16 text-gray-500">
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          width="40"
-          height="40"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className="text-gray-600"
-        >
-          <circle cx="11" cy="11" r="8" />
-          <path d="m21 21-4.3-4.3" />
-          <path d="M11 8v6" />
-          <path d="M8 11h6" />
-        </svg>
-        <p className="text-sm">{emptyMessage}</p>
+      <div className="flex flex-col items-center justify-center gap-3 py-20 px-4 rounded-3xl border border-white/[0.02] bg-surface-2/20 backdrop-blur-sm text-gray-500 max-w-lg mx-auto shadow-inner">
+        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/[0.02] text-gray-400 border border-white/[0.04]">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="text-gray-500"
+          >
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+            <path d="M11 8v6" />
+            <path d="M8 11h6" />
+          </svg>
+        </div>
+        <p className="text-sm font-semibold text-gray-300 text-glow">{emptyMessage}</p>
+        <p className="text-xs text-gray-500 text-center max-w-[280px]">Try searching for other keywords, checking your connection, or selecting another active source.</p>
       </div>
     );
   }
