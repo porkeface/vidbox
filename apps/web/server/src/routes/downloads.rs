@@ -323,6 +323,23 @@ fn resolve_url(base: &url::Url, relative: &str) -> String {
     }
 }
 
+// Helper to build a GET request with standard headers and an automatic Referer based on the target URL domain
+fn build_get_request(client: &reqwest::Client, url: &str) -> reqwest::RequestBuilder {
+    let mut req = client.get(url)
+        .header("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36")
+        .header("Accept", "*/*")
+        .header("Accept-Language", "zh-CN,zh;q=0.9,en;q=0.8");
+        
+    if let Ok(parsed) = url::Url::parse(url) {
+        if let Some(host) = parsed.host_str() {
+            let origin = format!("{}://{}", parsed.scheme(), host);
+            req = req.header("Referer", format!("{}/", origin));
+        }
+    }
+    
+    req
+}
+
 // Downloader loop implementation
 async fn run_download_loop(
     pool: SqlitePool,
@@ -369,8 +386,7 @@ async fn run_download_loop(
         let final_filename = format!("{}_{}.mp4", safe_title, safe_episode);
         let final_file_path = downloads_dir.join(&final_filename);
         
-        let resp = client.get(&task.url)
-            .header("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36")
+        let resp = build_get_request(&client, &task.url)
             .send()
             .await?;
             
@@ -452,8 +468,7 @@ async fn run_download_loop(
     }
 
     // 3. Fetch M3U8 content
-    let resp = client.get(&task.url)
-        .header("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36")
+    let resp = build_get_request(&client, &task.url)
         .send()
         .await?;
 
@@ -664,8 +679,7 @@ async fn download_segment(
     dest: &std::path::Path,
     bytes_counter: &Arc<std::sync::atomic::AtomicU64>,
 ) -> anyhow::Result<()> {
-    let resp = client.get(url)
-        .header("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36")
+    let resp = build_get_request(client, url)
         .send()
         .await?;
 
