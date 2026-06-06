@@ -86,10 +86,12 @@ export function PlayerPage() {
       const ep = currentEpisodes[idx];
       try {
         await tauriInvoke('start_download', {
-          url: ep.url,
-          title: detail.title,
-          episode_name: ep.name,
-          quality,
+          req: {
+            url: ep.url,
+            title: detail.title,
+            episodeName: ep.name,
+            quality,
+          },
         });
         successCount++;
       } catch (err) {

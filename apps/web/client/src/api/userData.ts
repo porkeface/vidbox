@@ -34,7 +34,13 @@ export async function addFavorite(data: {
   cover_url?: string;
   video_type?: string;
 }): Promise<FavoriteItem> {
-  return tauriInvoke<FavoriteItem>('add_favorite', data);
+  return tauriInvoke<FavoriteItem>('add_favorite', {
+    sourceId: data.source_id,
+    videoId: data.video_id,
+    title: data.title,
+    coverUrl: data.cover_url,
+    videoType: data.video_type,
+  });
 }
 
 export async function removeFavorite(id: string): Promise<void> {
@@ -55,7 +61,18 @@ export async function upsertHistory(data: {
   play_position: number;
   duration?: number;
 }): Promise<HistoryItem> {
-  return tauriInvoke<HistoryItem>('upsert_history', data);
+  return tauriInvoke<HistoryItem>('upsert_history', {
+    req: {
+      sourceId: data.source_id,
+      videoId: data.video_id,
+      title: data.title,
+      coverUrl: data.cover_url,
+      episodeName: data.episode_name,
+      episodeIndex: data.episode_index,
+      playPosition: data.play_position,
+      duration: data.duration,
+    },
+  });
 }
 
 export async function deleteHistory(id: string): Promise<void> {

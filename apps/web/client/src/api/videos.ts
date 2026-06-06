@@ -45,7 +45,7 @@ export interface PaginatedResult<T> {
 }
 
 export async function getCategories(sourceId: string): Promise<Category[]> {
-  return tauriInvoke<Category[]>('get_video_categories', { source_id: sourceId });
+  return tauriInvoke<Category[]>('get_video_categories', { sourceId });
 }
 
 export async function getVideoList(
@@ -54,7 +54,7 @@ export async function getVideoList(
   page?: number,
 ): Promise<PaginatedResult<VideoItem>> {
   return tauriInvoke<PaginatedResult<VideoItem>>('get_video_list', {
-    source_id: sourceId,
+    sourceId,
     cat: catId,
     page,
   });
@@ -66,7 +66,7 @@ export async function searchVideos(
   page?: number,
 ): Promise<PaginatedResult<VideoItem>> {
   return tauriInvoke<PaginatedResult<VideoItem>>('search_videos', {
-    source_id: sourceId,
+    sourceId,
     q,
     page,
   });
@@ -77,7 +77,7 @@ export async function getVideoDetail(
   videoId: string,
 ): Promise<VideoDetail> {
   return tauriInvoke<VideoDetail>('get_video_detail', {
-    source_id: sourceId,
-    video_id: videoId,
+    sourceId,
+    videoId,
   });
 }

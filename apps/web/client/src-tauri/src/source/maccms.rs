@@ -70,7 +70,6 @@ impl MacCMSAdapter {
         base_url: &str,
         params: &[(&str, &str)],
     ) -> Result<MacCMSResponse, SourceError> {
-        // base_url is the full API endpoint (e.g. https://example.com/api.php/provide/vod/)
         let url = if base_url.ends_with('/') {
             base_url.to_string()
         } else {
