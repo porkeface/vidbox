@@ -90,7 +90,7 @@ export function DownloadsPage() {
       const path = await tauriInvoke<string>('open_download_folder');
       setAlertState({
         open: true,
-        message: `下载保存位置：\n${path}\n\n请用文件管理器打开 "Download/vidbox" 文件夹。`,
+        message: `下载保存位置：\n${path}\n\n用文件管理器（如 Solid Explorer、MiXplorer）打开此路径。部分手机自带文件管理器可能无法访问。`,
       });
     } catch (err) {
       setAlertState({ open: true, message: '获取下载路径失败' });

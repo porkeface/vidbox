@@ -147,14 +147,15 @@ fn get_active_tasks() -> &'static Arc<RwLock<HashMap<String, Arc<AtomicBool>>>> 
 }
 
 /// Get the downloads directory.
-/// On Android, use public Downloads folder so file managers can access it.
+/// On Android, use app's external files dir (no permission needed, accessible by file managers
+/// with "All files access" permission like Solid Explorer, MiXplorer, etc.)
 /// On desktop, use app_data_dir/downloads.
 fn get_downloads_dir(_app_handle: &tauri::AppHandle) -> PathBuf {
     #[cfg(target_os = "android")]
     {
-        // Public Downloads folder - accessible by all file managers
-        // /storage/emulated/0/Download/vidbox/
-        PathBuf::from("/storage/emulated/0/Download/vidbox")
+        // App external files dir - no permission needed
+        // /storage/emulated/0/Android/data/com.vidbox.app/files/vidbox/downloads
+        PathBuf::from("/storage/emulated/0/Android/data/com.vidbox.app/files/vidbox/downloads")
     }
     #[cfg(not(target_os = "android"))]
     {
