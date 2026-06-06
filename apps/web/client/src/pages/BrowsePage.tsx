@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSources } from '../hooks/useSources';
 import { useCategories, useVideoList, useSearchVideos } from '../hooks/useVideos';
@@ -135,6 +135,32 @@ export function BrowsePage() {
       fetchNextVideoPage();
     }
   }, [isSearching, fetchNextSearchPage, fetchNextVideoPage]);
+
+  const sentinelRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!hasNextPage || isFetchingNextPage) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting) {
+          handleLoadMore();
+        }
+      },
+      { rootMargin: '250px' }
+    );
+
+    const currentSentinel = sentinelRef.current;
+    if (currentSentinel) {
+      observer.observe(currentSentinel);
+    }
+
+    return () => {
+      if (currentSentinel) {
+        observer.unobserve(currentSentinel);
+      }
+    };
+  }, [hasNextPage, isFetchingNextPage, handleLoadMore]);
 
   const handleVideoClick = useCallback(
     (video: VideoItem) => {
@@ -364,23 +390,13 @@ export function BrowsePage() {
         )}
       </section>
 
-      {/* Load more */}
+      {/* Sentinel for infinite scroll */}
       {hasNextPage && (
-        <div className="flex justify-center py-4">
-          <button
-            onClick={handleLoadMore}
-            disabled={isFetchingNextPage}
-            className="rounded-lg border border-gray-700 bg-surface-2 px-6 py-2 text-sm font-medium text-gray-300 transition-colors hover:border-brand-500/50 hover:text-brand-300 disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            {isFetchingNextPage ? (
-              <span className="flex items-center gap-2">
-                <Spinner className="h-4 w-4" />
-                Loading...
-              </span>
-            ) : (
-              'Load More'
-            )}
-          </button>
+        <div ref={sentinelRef} className="flex justify-center py-8">
+          <div className="flex items-center gap-2 text-sm text-gray-400 bg-surface-2/40 border border-white/[0.03] px-4 py-2.5 rounded-2xl backdrop-blur-sm shadow-sm animate-pulse">
+            <Spinner className="h-4 w-4 text-brand-500 animate-spin" />
+            <span>Loading more videos...</span>
+          </div>
         </div>
       )}
     </main>
