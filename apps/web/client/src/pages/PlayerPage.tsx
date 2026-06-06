@@ -6,6 +6,7 @@ import { EpisodeList } from '../components/video/EpisodeList';
 import { useVideoDetail } from '../hooks/useVideos';
 import { useHistory, useUpsertHistory, useFavorites, useAddFavorite, useRemoveFavorite } from '../hooks/useUserData';
 import { cn } from '../lib/utils';
+import { ConfirmDialog, AlertDialog } from '../components/ui/ConfirmDialog';
 
 export function PlayerPage() {
   const { sourceId, videoId } = useParams<{ sourceId: string; videoId: string }>();
@@ -47,6 +48,10 @@ export function PlayerPage() {
   const [qualityVariants, setQualityVariants] = useState<Array<{ bandwidth: number; resolution: string | null; label: string; url: string }>>([]);
   const [qualityProbing, setQualityProbing] = useState(false);
   const [pendingDownloadIndices, setPendingDownloadIndices] = useState<number[]>([]);
+
+  // Dialog state
+  const [confirmState, setConfirmState] = useState<{ open: boolean; message: string; onConfirm: () => void }>({ open: false, message: '', onConfirm: () => {} });
+  const [alertState, setAlertState] = useState<{ open: boolean; message: string }>({ open: false, message: '' });
 
   useEffect(() => {
     setIsDownloadUnlocked(!!localStorage.getItem('download_key'));
@@ -92,12 +97,17 @@ export function PlayerPage() {
       }
     }
     if (successCount > 0) {
-      if (confirm(`已成功将 ${successCount} 个任务加入后台下载队列！\n是否立即去"下载管理"查看进度？`)) {
-        navigate('/downloads');
-      }
+      setConfirmState({
+        open: true,
+        message: `已成功将 ${successCount} 个任务加入后台下载队列！是否立即去"下载管理"查看进度？`,
+        onConfirm: () => {
+          setConfirmState({ open: false, message: '', onConfirm: () => {} });
+          navigate('/downloads');
+        },
+      });
       setSelectedEpisodes([]);
     } else {
-      alert('添加下载任务失败，请检查后端服务是否正常。');
+      setAlertState({ open: true, message: '添加下载任务失败，请检查后端服务是否正常。' });
     }
   };
 
@@ -453,8 +463,8 @@ export function PlayerPage() {
                     </button>
                     <button
                       onClick={handleDirectDownload}
-                      disabled={selectedEpisodes.length === 0}
-                      className="px-3 py-1.5 rounded-xl bg-brand-500 hover:bg-brand-400 disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-bold shadow-md shadow-brand-500/10 transition-all duration-200 transform active:scale-95 cursor-pointer"
+                      disabled={selectedEpisodes.length === 0 || qualityProbing}
+                      className="px-3 py-1.5 rounded-xl bg-brand-500 hover:bg-brand-400 disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-bold shadow-md shadow-brand-500/10 transition-all duration-200 transform active:scale-95 cursor-pointer touch-target"
                     >
                       Download ({selectedEpisodes.length})
                     </button>
@@ -519,7 +529,7 @@ export function PlayerPage() {
 
       {/* Quality Picker Modal */}
       {qualityPickerOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-md animate-fade-in">
+        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/60 backdrop-blur-md animate-fade-in">
           <div className="relative w-full max-w-md overflow-hidden rounded-3xl border border-white/[0.04] bg-surface-1/90 p-6 shadow-2xl backdrop-blur-xl animate-zoom-in space-y-4">
             <div className="flex items-center justify-between border-b border-white/[0.04] pb-3">
               <h3 className="text-base font-bold text-white flex items-center gap-2">
@@ -527,7 +537,7 @@ export function PlayerPage() {
               </h3>
               <button
                 onClick={() => { setQualityPickerOpen(false); setPendingDownloadIndices([]); }}
-                className="rounded-lg p-1 text-gray-400 hover:bg-white/5 hover:text-white transition-colors cursor-pointer"
+                className="rounded-lg p-2 text-gray-400 hover:bg-white/5 hover:text-white transition-colors cursor-pointer touch-target"
               >
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -591,13 +601,32 @@ export function PlayerPage() {
 
       {/* Probing indicator */}
       {qualityProbing && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
+        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
           <div className="flex items-center gap-3 rounded-2xl border border-white/[0.04] bg-surface-1/90 px-6 py-4 shadow-2xl backdrop-blur-xl">
             <div className="h-5 w-5 animate-spin rounded-full border-2 border-brand-500 border-t-transparent" />
             <span className="text-sm text-gray-300 font-medium">正在检测可用画质...</span>
           </div>
         </div>
       )}
+
+      {/* Confirm dialog */}
+      <ConfirmDialog
+        open={confirmState.open}
+        title="下载任务已添加"
+        message={confirmState.message}
+        confirmLabel="去下载管理"
+        cancelLabel="留在当前页"
+        onConfirm={confirmState.onConfirm}
+        onCancel={() => setConfirmState({ open: false, message: '', onConfirm: () => {} })}
+      />
+
+      {/* Alert dialog */}
+      <AlertDialog
+        open={alertState.open}
+        title="提示"
+        message={alertState.message}
+        onClose={() => setAlertState({ open: false, message: '' })}
+      />
     </main>
   );
 }

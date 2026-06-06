@@ -1,12 +1,15 @@
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useHistory, useDeleteHistory, useClearHistory } from '../hooks/useUserData';
 import { Spinner } from '../components/ui/Spinner';
+import { ConfirmDialog } from '../components/ui/ConfirmDialog';
 
 export function HistoryPage() {
   const { data: history, isLoading, isError, error } = useHistory();
   const deleteMutation = useDeleteHistory();
   const clearMutation = useClearHistory();
   const navigate = useNavigate();
+  const [confirmClear, setConfirmClear] = useState(false);
 
   function formatTime(seconds: number): string {
     const h = Math.floor(seconds / 3600);
@@ -44,10 +47,8 @@ export function HistoryPage() {
                 {history.length} entries
               </span>
               <button
-                onClick={() => {
-                  if (confirm('Clear all watch history?')) clearMutation.mutate();
-                }}
-                className="rounded-xl border border-red-500/20 px-4 py-2 text-xs font-bold text-red-400 hover:bg-red-500/10 hover:border-red-500/30 transition-all duration-300 transform active:scale-95 cursor-pointer"
+                onClick={() => setConfirmClear(true)}
+                className="rounded-xl border border-red-500/20 px-4 py-2 text-xs font-bold text-red-400 hover:bg-red-500/10 hover:border-red-500/30 transition-all duration-300 transform active:scale-95 cursor-pointer touch-target"
               >
                 Clear All
               </button>
@@ -144,7 +145,7 @@ export function HistoryPage() {
                     e.stopPropagation();
                     deleteMutation.mutate(item.id);
                   }}
-                  className="shrink-0 rounded-xl bg-transparent hover:bg-red-500/10 border border-transparent hover:border-red-500/20 p-2 text-gray-600 hover:text-red-400 transition-all duration-300 transform active:scale-90 cursor-pointer"
+                  className="shrink-0 rounded-xl bg-transparent hover:bg-red-500/10 border border-transparent hover:border-red-500/20 p-2.5 text-gray-600 hover:text-red-400 transition-all duration-300 transform active:scale-90 cursor-pointer touch-target"
                   aria-label="Remove from history"
                 >
                   <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -156,6 +157,17 @@ export function HistoryPage() {
           })}
         </div>
       )}
+
+      <ConfirmDialog
+        open={confirmClear}
+        title="Clear Watch History"
+        message="Are you sure you want to clear all watch history? This action cannot be undone."
+        confirmLabel="Clear All"
+        cancelLabel="Cancel"
+        variant="danger"
+        onConfirm={() => { setConfirmClear(false); clearMutation.mutate(); }}
+        onCancel={() => setConfirmClear(false)}
+      />
     </main>
   );
 }

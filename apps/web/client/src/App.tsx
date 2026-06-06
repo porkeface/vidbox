@@ -165,9 +165,7 @@ function Layout({ children }: { children: React.ReactNode }) {
 
       {/* ── Mobile bottom tab bar ── */}
       {!isImmersive && (
-        <nav className="md:hidden fixed bottom-0 inset-x-0 z-50 glass-panel border-t border-white/[0.06]"
-          style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
-        >
+        <nav className="md:hidden fixed bottom-0 inset-x-0 z-[100] glass-panel border-t border-white/[0.06] pb-safe-b">
           <div className="flex items-stretch h-16">
             <TabItem to="/" icon={IconBrowse} label="Browse" />
             <TabItem to="/favorites" icon={IconHeart} label="Favorites" />

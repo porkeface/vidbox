@@ -90,7 +90,7 @@ export function FavoritesPage() {
                   e.stopPropagation();
                   removeMutation.mutate(fav.id);
                 }}
-                className="absolute right-2.5 top-2.5 z-10 rounded-xl bg-black/60 border border-white/10 p-2 text-gray-400 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 hover:bg-red-500/20 hover:text-red-400 hover:border-red-500/30 backdrop-blur-md transition-all duration-300 transform active:scale-90 cursor-pointer"
+                className="absolute right-2 top-2 z-10 rounded-xl bg-black/60 border border-white/10 p-2.5 text-gray-400 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 hover:bg-red-500/20 hover:text-red-400 hover:border-red-500/30 backdrop-blur-md transition-all duration-300 transform active:scale-90 cursor-pointer touch-target"
                 aria-label="Remove favorite"
               >
                 <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor">

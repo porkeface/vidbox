@@ -101,7 +101,7 @@ export function EpisodeList({
                 key={`${ep.url}-${idx}`}
                 onClick={() => onEpisodeChange(activeSourceIndex, idx)}
                 className={clsx(
-                  'rounded-xl px-2 py-2.5 text-xs font-semibold transition-all duration-200 truncate border cursor-pointer',
+                  'rounded-xl px-2 py-2.5 text-xs font-semibold transition-all duration-200 truncate border cursor-pointer touch-target',
                   idx === activeEpisodeIndex
                     ? 'bg-gradient-to-r from-brand-600 to-indigo-600 text-white shadow-md shadow-brand-500/25 border-brand-500'
                     : 'bg-surface-3/30 border-white/[0.02] text-gray-400 hover:border-white/[0.08] hover:bg-surface-3/60 hover:text-white',

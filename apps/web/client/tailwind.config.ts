@@ -46,6 +46,7 @@ const config: Config = {
         'fade-in': 'fadeIn 0.4s ease-out forwards',
         'pulse-glow': 'pulseGlow 2s infinite ease-in-out',
         'float': 'float 6s ease-in-out infinite',
+        'shake': 'shake 0.5s ease-in-out',
         'zoom-in': 'zoomIn 0.25s ease-out forwards',
       },
       keyframes: {
@@ -64,6 +65,11 @@ const config: Config = {
         zoomIn: {
           '0%': { opacity: '0', transform: 'scale(0.95)' },
           '100%': { opacity: '1', transform: 'scale(1)' },
+        },
+        shake: {
+          '0%, 100%': { transform: 'translateX(0)' },
+          '10%, 50%, 90%': { transform: 'translateX(-4px)' },
+          '30%, 70%': { transform: 'translateX(4px)' },
         },
       },
     },

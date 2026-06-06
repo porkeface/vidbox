@@ -123,7 +123,7 @@ export function FeaturedCarousel({
                 </h2>
 
                 {video.description && (
-                  <p className="hidden md:line-clamp-2 text-xs sm:text-sm text-gray-300 leading-relaxed drop-shadow max-w-lg">
+                  <p className="hidden md:block md:line-clamp-2 text-xs sm:text-sm text-gray-300 leading-relaxed drop-shadow max-w-lg">
                     {video.description}
                   </p>
                 )}
@@ -155,7 +155,7 @@ export function FeaturedCarousel({
                 setActiveIndex(index);
               }}
               className={cn(
-                "h-2 rounded-full transition-all duration-300 cursor-pointer touch-target",
+                "relative h-2 rounded-full transition-all duration-300 cursor-pointer after:absolute after:inset-[-14px] after:content-['']",
                 index === activeIndex
                   ? "w-7 bg-brand-500 shadow-md shadow-brand-500/30"
                   : "w-2 bg-white/30 hover:bg-white/60"

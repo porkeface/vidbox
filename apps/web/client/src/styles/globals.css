@@ -5,10 +5,13 @@
 @layer base {
   body {
     @apply bg-[#07070a] text-gray-100 min-h-screen relative overflow-x-hidden selection:bg-brand-500/30 selection:text-brand-200;
-    /* Safe area padding for devices with notches */
+    /* Safe area: top only (bottom handled by tab bar, horizontal by pages) */
     padding-top: env(safe-area-inset-top, 0px);
-    padding-left: env(safe-area-inset-left, 0px);
-    padding-right: env(safe-area-inset-right, 0px);
+    /* CSS variables for safe area insets (available to all children) */
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-left: env(safe-area-inset-left, 0px);
+    --safe-right: env(safe-area-inset-right, 0px);
     /* Dynamic viewport height for mobile browsers */
     min-height: 100dvh;
   }
