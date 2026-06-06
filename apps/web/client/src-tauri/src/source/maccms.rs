@@ -48,8 +48,9 @@ pub struct MacCMSAdapter {
 impl MacCMSAdapter {
     pub fn new() -> Self {
         let client = Client::builder()
-            .user_agent("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36")
+            .user_agent("Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36")
             .timeout(std::time::Duration::from_secs(15))
+            .danger_accept_invalid_certs(true)
             .build()
             .expect("Failed to build HTTP client");
         Self { client }

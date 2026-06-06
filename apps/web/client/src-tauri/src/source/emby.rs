@@ -12,6 +12,7 @@ impl EmbyAdapter {
     pub fn new() -> Self {
         let client = Client::builder()
             .timeout(std::time::Duration::from_secs(15))
+            .danger_accept_invalid_certs(true)
             .build()
             .expect("Failed to build HTTP client");
         Self { client }
