@@ -71,14 +71,20 @@ export function PlayerPage() {
 
   const handleCopyLinks = () => {
     if (selectedEpisodes.length === 0) return;
-    const urls = selectedEpisodes.map((idx) => currentEpisodes[idx].url);
+    const urls = selectedEpisodes.map((idx) => {
+      const ep = currentEpisodes[idx];
+      return `${window.location.origin}/api/proxy?url=${encodeURIComponent(ep.url)}`;
+    });
     navigator.clipboard.writeText(urls.join('\n'));
-    alert(`Successfully copied ${selectedEpisodes.length} video links to clipboard!`);
+    alert(`成功复制 ${selectedEpisodes.length} 个视频下载链接到剪贴板！`);
   };
 
   const handleExportTxt = () => {
     if (selectedEpisodes.length === 0 || !detail) return;
-    const urls = selectedEpisodes.map((idx) => currentEpisodes[idx].url);
+    const urls = selectedEpisodes.map((idx) => {
+      const ep = currentEpisodes[idx];
+      return `${window.location.origin}/api/proxy?url=${encodeURIComponent(ep.url)}`;
+    });
     const content = urls.join('\r\n');
     const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
     const url = URL.createObjectURL(blob);
@@ -105,8 +111,14 @@ export function PlayerPage() {
       const safeTitle = detail.title.replace(/[\/\\?%*:|"<>\s]/g, '_');
       const safeEpName = ep.name.replace(/[\/\\?%*:|"<>\s]/g, '_');
       const filename = `${safeTitle}_${safeEpName}.mp4`;
+      
+      // Proxied URL to bypass referer/CORS blocks. We add download=true so it gets saved properly if opened in browser,
+      // and we must replace '%' with '%%' in the bat script so that cmd doesn't strip it.
+      const rawProxiedUrl = `${window.location.origin}/api/proxy?url=${encodeURIComponent(ep.url)}&download=true&filename=${encodeURIComponent(filename)}`;
+      const escapedUrl = rawProxiedUrl.replace(/%/g, '%%');
+      
       lines.push(`echo Downloading ${ep.name}...`);
-      lines.push(`curl -L -o "${filename}" "${ep.url}"`);
+      lines.push(`curl -L -o "${filename}" "${escapedUrl}"`);
       lines.push('');
     });
     lines.push('echo Batch download completed.');
@@ -130,12 +142,14 @@ export function PlayerPage() {
     if (mp4Episodes.length > 0) {
       mp4Episodes.forEach((idx) => {
         const ep = currentEpisodes[idx];
-        const link = document.createElement('a');
-        link.href = ep.url;
         const safeTitle = detail?.title.replace(/[\/\\?%*:|"<>\s]/g, '_') ?? 'video';
         const safeEpName = ep.name.replace(/[\/\\?%*:|"<>\s]/g, '_');
-        link.download = `${safeTitle}_${safeEpName}.mp4`;
-        link.target = '_blank';
+        const filename = `${safeTitle}_${safeEpName}.mp4`;
+        
+        const link = document.createElement('a');
+        // Use proxy to bypass CORS and force download dialog
+        link.href = `/api/proxy?url=${encodeURIComponent(ep.url)}&download=true&filename=${encodeURIComponent(filename)}`;
+        link.download = filename;
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
@@ -599,9 +613,11 @@ export function PlayerPage() {
               <button
                 type="button"
                 onClick={() => {
-                  const urls = selectedEpisodes.filter(idx => currentEpisodes[idx].url.includes('.m3u8')).map((idx) => currentEpisodes[idx].url);
+                  const urls = selectedEpisodes
+                    .filter((idx) => currentEpisodes[idx].url.includes('.m3u8'))
+                    .map((idx) => `${window.location.origin}/api/proxy?url=${encodeURIComponent(currentEpisodes[idx].url)}`);
                   navigator.clipboard.writeText(urls.join('\n'));
-                  alert("HLS 链接已成功复制到剪贴板！");
+                  alert("HLS 代理下载链接已成功复制到剪贴板！");
                 }}
                 className="rounded-xl bg-surface-2 px-4 py-2.5 text-xs font-semibold text-gray-300 hover:text-gray-100 transition-colors cursor-pointer"
               >
@@ -610,7 +626,9 @@ export function PlayerPage() {
               <button
                 type="button"
                 onClick={() => {
-                  const urls = selectedEpisodes.filter(idx => currentEpisodes[idx].url.includes('.m3u8')).map((idx) => currentEpisodes[idx].url);
+                  const urls = selectedEpisodes
+                    .filter((idx) => currentEpisodes[idx].url.includes('.m3u8'))
+                    .map((idx) => `${window.location.origin}/api/proxy?url=${encodeURIComponent(currentEpisodes[idx].url)}`);
                   navigator.clipboard.writeText(urls.join('\n'));
                   window.open('https://blog.luckly-mjw.cn/tool-show/m3u8-downloader/index.html', '_blank');
                   setIsHlsHelpOpen(false);

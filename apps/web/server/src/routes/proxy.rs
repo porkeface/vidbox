@@ -9,9 +9,11 @@ use serde::Deserialize;
 pub struct ProxyQuery {
     pub url: String,
     pub referer: Option<String>,
+    pub download: Option<bool>,
+    pub filename: Option<String>,
 }
 
-/// GET /proxy?url=<video_url>&referer=<optional_referer>
+/// GET /proxy?url=<video_url>&referer=<optional_referer>&download=<optional_bool>&filename=<optional_filename>
 /// Proxies video streams from CDNs that require specific headers.
 /// For .m3u8 files, rewrites segment URLs to also go through the proxy.
 pub async fn proxy_stream(
@@ -81,6 +83,19 @@ pub async fn proxy_stream(
     response_headers.insert("access-control-allow-origin", "*".parse().unwrap());
     response_headers.insert("access-control-allow-headers", "*".parse().unwrap());
     response_headers.insert("access-control-expose-headers", "*".parse().unwrap());
+
+    // Force attachment download if requested
+    if query.download.unwrap_or(false) {
+        if let Some(ref filename) = query.filename {
+            let encoded_filename = urlencoding::encode(filename);
+            let content_disp = format!("attachment; filename*=UTF-8''{}", encoded_filename);
+            if let Ok(hdr_val) = content_disp.parse() {
+                response_headers.insert("content-disposition", hdr_val);
+            }
+        } else {
+            response_headers.insert("content-disposition", "attachment".parse().unwrap());
+        }
+    }
 
     // Forward Range-related response headers back to client
     if let Some(cr) = upstream_headers.get("content-range") {
