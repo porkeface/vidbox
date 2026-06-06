@@ -1,0 +1,683 @@
+use axum::{
+    extract::{Path, State},
+    http::StatusCode,
+    response::IntoResponse,
+    routing::{delete, get, post},
+    Json, Router,
+};
+use serde::{Deserialize, Serialize};
+use sqlx::SqlitePool;
+use std::collections::HashMap;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, OnceLock};
+use std::path::PathBuf;
+use tokio::sync::RwLock;
+use uuid::Uuid;
+use crate::error::AppError;
+
+#[derive(Debug, Serialize, Deserialize, sqlx::FromRow, Clone)]
+pub struct DownloadTask {
+    pub id: String,
+    pub url: String,
+    pub title: String,
+    pub episode_name: String,
+    pub status: String,
+    pub progress: f64,
+    pub speed: Option<String>,
+    pub error_message: Option<String>,
+    pub file_path: Option<String>,
+    pub created_at: i64,
+    pub updated_at: i64,
+}
+
+#[derive(Debug, Deserialize)]
+pub struct CreateDownloadRequest {
+    pub url: String,
+    pub title: String,
+    pub episode_name: String,
+}
+
+// Global map to keep track of active download cancellation flags
+static ACTIVE_TASKS: OnceLock<Arc<RwLock<HashMap<String, Arc<AtomicBool>>>>> = OnceLock::new();
+
+fn get_active_tasks() -> &'static Arc<RwLock<HashMap<String, Arc<AtomicBool>>>> {
+    ACTIVE_TASKS.get_or_init(|| Arc::new(RwLock::new(HashMap::new())))
+}
+
+pub fn get_downloads_dir() -> PathBuf {
+    PathBuf::from("downloads")
+}
+
+// Axum routes builder
+pub fn downloads_router(pool: SqlitePool) -> Router<SqlitePool> {
+    Router::new()
+        .route("/", get(list_downloads).post(start_download_handler))
+        .route("/{id}/pause", post(pause_download_handler))
+        .route("/{id}/resume", post(resume_download_handler))
+        .route("/{id}", delete(delete_download_handler))
+        .with_state(pool)
+}
+
+// GET /api/download/list
+async fn list_downloads(
+    State(pool): State<SqlitePool>,
+) -> Result<Json<Vec<DownloadTask>>, AppError> {
+    let tasks = sqlx::query_as::<_, DownloadTask>(
+        "SELECT id, url, title, episode_name, status, progress, speed, error_message, file_path, created_at, updated_at FROM downloads ORDER BY created_at DESC"
+    )
+    .fetch_all(&pool)
+    .await?;
+    
+    Ok(Json(tasks))
+}
+
+// POST /api/download/start
+async fn start_download_handler(
+    State(pool): State<SqlitePool>,
+    Json(req): Json<CreateDownloadRequest>,
+) -> Result<Json<DownloadTask>, AppError> {
+    // Validate request parameters
+    if req.url.is_empty() || req.title.is_empty() || req.episode_name.is_empty() {
+        return Err(AppError::BadRequest("URL, Title, and Episode Name cannot be empty".to_string()));
+    }
+
+    // Check if task already exists
+    let existing = sqlx::query_as::<_, DownloadTask>(
+        "SELECT id, url, title, episode_name, status, progress, speed, error_message, file_path, created_at, updated_at FROM downloads WHERE url = ? AND title = ? AND episode_name = ?"
+    )
+    .bind(&req.url)
+    .bind(&req.title)
+    .bind(&req.episode_name)
+    .fetch_optional(&pool)
+    .await?;
+
+    if let Some(task) = existing {
+        if task.status == "downloading" || task.status == "pending" {
+            return Ok(Json(task));
+        }
+        
+        // If it was paused, failed, or completed but file got deleted, restart/resume
+        let mut updated_task = task.clone();
+        updated_task.status = "pending".to_string();
+        updated_task.error_message = None;
+        updated_task.updated_at = chrono::Utc::now().timestamp();
+        
+        sqlx::query("UPDATE downloads SET status = 'pending', error_message = NULL, updated_at = ? WHERE id = ?")
+            .bind(updated_task.updated_at)
+            .bind(&task.id)
+            .execute(&pool)
+            .await?;
+            
+        spawn_download_thread(pool, updated_task.clone());
+        return Ok(Json(updated_task));
+    }
+
+    // Create a new task
+    let now = chrono::Utc::now().timestamp();
+    let task = DownloadTask {
+        id: Uuid::new_v4().to_string(),
+        url: req.url,
+        title: req.title,
+        episode_name: req.episode_name,
+        status: "pending".to_string(),
+        progress: 0.0,
+        speed: None,
+        error_message: None,
+        file_path: None,
+        created_at: now,
+        updated_at: now,
+    };
+
+    sqlx::query(
+        "INSERT INTO downloads (id, url, title, episode_name, status, progress, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
+    )
+    .bind(&task.id)
+    .bind(&task.url)
+    .bind(&task.title)
+    .bind(&task.episode_name)
+    .bind(&task.status)
+    .bind(task.progress)
+    .bind(task.created_at)
+    .bind(task.updated_at)
+    .execute(&pool)
+    .await?;
+
+    spawn_download_thread(pool, task.clone());
+    
+    Ok(Json(task))
+}
+
+// POST /api/download/:id/pause
+async fn pause_download_handler(
+    State(pool): State<SqlitePool>,
+    Path(id): Path<String>,
+) -> Result<Json<serde_json::Value>, AppError> {
+    // Check if task exists
+    let existing = sqlx::query_as::<_, DownloadTask>(
+        "SELECT id, url, title, episode_name, status, progress, speed, error_message, file_path, created_at, updated_at FROM downloads WHERE id = ?"
+    )
+    .bind(&id)
+    .fetch_optional(&pool)
+    .await?;
+
+    let task = match existing {
+        Some(t) => t,
+        None => return Err(AppError::NotFound(format!("Download task {} not found", id))),
+    };
+
+    if task.status != "downloading" && task.status != "pending" {
+        return Ok(Json(serde_json::json!({ "status": task.status, "message": "Task is not running" })));
+    }
+
+    // Set cancellation flag
+    {
+        let active = get_active_tasks().read().await;
+        if let Some(cancel_flag) = active.get(&id) {
+            cancel_flag.store(true, Ordering::SeqCst);
+        }
+    }
+
+    // Update status to paused in DB
+    sqlx::query("UPDATE downloads SET status = 'paused', speed = NULL, updated_at = ? WHERE id = ?")
+        .bind(chrono::Utc::now().timestamp())
+        .bind(&id)
+        .execute(&pool)
+        .await?;
+
+    Ok(Json(serde_json::json!({ "status": "paused", "message": "Task paused successfully" })))
+}
+
+// POST /api/download/:id/resume
+async fn resume_download_handler(
+    State(pool): State<SqlitePool>,
+    Path(id): Path<String>,
+) -> Result<Json<DownloadTask>, AppError> {
+    let existing = sqlx::query_as::<_, DownloadTask>(
+        "SELECT id, url, title, episode_name, status, progress, speed, error_message, file_path, created_at, updated_at FROM downloads WHERE id = ?"
+    )
+    .bind(&id)
+    .fetch_optional(&pool)
+    .await?;
+
+    let mut task = match existing {
+        Some(t) => t,
+        None => return Err(AppError::NotFound(format!("Download task {} not found", id))),
+    };
+
+    if task.status == "downloading" || task.status == "pending" {
+        return Ok(Json(task));
+    }
+
+    task.status = "pending".to_string();
+    task.error_message = None;
+    task.updated_at = chrono::Utc::now().timestamp();
+
+    sqlx::query("UPDATE downloads SET status = 'pending', error_message = NULL, updated_at = ? WHERE id = ?")
+        .bind(task.updated_at)
+        .bind(&id)
+        .execute(&pool)
+        .await?;
+
+    spawn_download_thread(pool, task.clone());
+
+    Ok(Json(task))
+}
+
+// DELETE /api/download/:id
+async fn delete_download_handler(
+    State(pool): State<SqlitePool>,
+    Path(id): Path<String>,
+) -> Result<Json<serde_json::Value>, AppError> {
+    // 1. Cancel if running
+    {
+        let active = get_active_tasks().read().await;
+        if let Some(cancel_flag) = active.get(&id) {
+            cancel_flag.store(true, Ordering::SeqCst);
+        }
+    }
+
+    // 2. Get task details to delete files
+    let existing = sqlx::query_as::<_, DownloadTask>(
+        "SELECT id, url, title, episode_name, status, progress, speed, error_message, file_path, created_at, updated_at FROM downloads WHERE id = ?"
+    )
+    .bind(&id)
+    .fetch_optional(&pool)
+    .await?;
+
+    if let Some(task) = existing {
+        let downloads_dir = get_downloads_dir();
+        
+        // Delete temp folder
+        let temp_dir = downloads_dir.join(format!("temp_{}", id));
+        if temp_dir.exists() {
+            let _ = std::fs::remove_dir_all(&temp_dir);
+        }
+        
+        // Delete final file if exists
+        if let Some(ref file_name) = task.file_path {
+            let file_path = downloads_dir.join(file_name);
+            if file_path.exists() {
+                let _ = std::fs::remove_file(&file_path);
+            }
+        }
+    }
+
+    // 3. Delete from DB
+    sqlx::query("DELETE FROM downloads WHERE id = ?")
+        .bind(&id)
+        .execute(&pool)
+        .await?;
+
+    Ok(Json(serde_json::json!({ "id": id, "deleted": true })))
+}
+
+// Background task spawning
+fn spawn_download_thread(pool: SqlitePool, task: DownloadTask) {
+    let task_id = task.id.clone();
+    let cancel_flag = Arc::new(AtomicBool::new(false));
+
+    tokio::spawn(async move {
+        // Add to active tasks
+        {
+            let mut active = get_active_tasks().write().await;
+            active.insert(task_id.clone(), cancel_flag.clone());
+        }
+
+        // Run the main downloader loop
+        let res = run_download_loop(pool.clone(), task.clone(), cancel_flag.clone()).await;
+
+        // Remove from active tasks
+        {
+            let mut active = get_active_tasks().write().await;
+            active.remove(&task_id);
+        }
+
+        // Handle error results
+        if let Err(e) = res {
+            let err_msg = e.to_string();
+            let is_cancelled = cancel_flag.load(Ordering::SeqCst) || err_msg.contains("Paused");
+            
+            let final_status = if is_cancelled { "paused" } else { "failed" };
+            
+            let _ = sqlx::query(
+                "UPDATE downloads SET status = ?, error_message = ?, speed = NULL, updated_at = ? WHERE id = ?"
+            )
+            .bind(final_status)
+            .bind(if is_cancelled { None } else { Some(err_msg) })
+            .bind(chrono::Utc::now().timestamp())
+            .bind(&task.id)
+            .execute(&pool)
+            .await;
+        }
+    });
+}
+
+// Helper to resolve URLs
+fn resolve_url(base: &url::Url, relative: &str) -> String {
+    if relative.starts_with("http://") || relative.starts_with("https://") {
+        relative.to_string()
+    } else if let Ok(resolved) = base.join(relative) {
+        resolved.to_string()
+    } else {
+        relative.to_string()
+    }
+}
+
+// Downloader loop implementation
+async fn run_download_loop(
+    pool: SqlitePool,
+    task: DownloadTask,
+    cancel_flag: Arc<AtomicBool>,
+) -> anyhow::Result<()> {
+    // 1. Update status to downloading in DB
+    sqlx::query("UPDATE downloads SET status = 'downloading', error_message = NULL, updated_at = ? WHERE id = ?")
+        .bind(chrono::Utc::now().timestamp())
+        .bind(&task.id)
+        .execute(&pool)
+        .await?;
+
+    // 2. Setup directory paths
+    let downloads_dir = get_downloads_dir();
+    if !downloads_dir.exists() {
+        std::fs::create_dir_all(&downloads_dir)?;
+    }
+    let temp_dir = downloads_dir.join(format!("temp_{}", task.id));
+    std::fs::create_dir_all(&temp_dir)?;
+
+    if cancel_flag.load(Ordering::SeqCst) {
+        return Err(anyhow::anyhow!("Paused"));
+    }
+
+    // 3. Fetch content
+    let client = reqwest::Client::builder()
+        .timeout(std::time::Duration::from_secs(15))
+        .build()?;
+
+    let is_m3u8 = task.url.contains(".m3u8") || {
+        let decoded = urlencoding::decode(&task.url).unwrap_or_default();
+        decoded.contains(".m3u8")
+    };
+
+    if !is_m3u8 {
+        // Stream the MP4 directly
+        let safe_title: String = task.title.chars()
+            .map(|c| if matches!(c, '/' | '\\' | '?' | '%' | '*' | ':' | '|' | '"' | '<' | '>' | ' ' | '\t' | '\n' | '\r') { '_' } else { c })
+            .collect();
+        let safe_episode: String = task.episode_name.chars()
+            .map(|c| if matches!(c, '/' | '\\' | '?' | '%' | '*' | ':' | '|' | '"' | '<' | '>' | ' ' | '\t' | '\n' | '\r') { '_' } else { c })
+            .collect();
+        let final_filename = format!("{}_{}.mp4", safe_title, safe_episode);
+        let final_file_path = downloads_dir.join(&final_filename);
+        
+        let resp = client.get(&task.url)
+            .header("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36")
+            .send()
+            .await?;
+            
+        if !resp.status().is_success() {
+            return Err(anyhow::anyhow!("Failed to download file. Status: {}", resp.status()));
+        }
+        
+        let total_size = resp.content_length().unwrap_or(0);
+        let mut file = std::fs::File::create(&final_file_path)?;
+        let mut downloaded: u64 = 0;
+        
+        // Spawn progress reporter
+        let pool_clone = pool.clone();
+        let task_id_clone = task.id.clone();
+        let cancel_flag_clone = cancel_flag.clone();
+        let downloaded_bytes = Arc::new(std::sync::atomic::AtomicU64::new(0));
+        let downloaded_bytes_clone = downloaded_bytes.clone();
+        
+        let progress_reporter = tokio::spawn(async move {
+            let mut last_bytes = 0;
+            loop {
+                tokio::time::sleep(tokio::time::Duration::from_secs(2)).await;
+                if cancel_flag_clone.load(Ordering::SeqCst) {
+                    break;
+                }
+                let current_bytes = downloaded_bytes_clone.load(Ordering::SeqCst);
+                let progress = if total_size > 0 {
+                    (current_bytes as f64 / total_size as f64) * 100.0
+                } else {
+                    0.0
+                };
+                
+                let bytes_in_2s = current_bytes.saturating_sub(last_bytes);
+                last_bytes = current_bytes;
+                
+                let speed_kb = (bytes_in_2s as f64 / 2048.0) as u64; // KB/s
+                let speed_str = if speed_kb > 1024 {
+                    format!("{:.2} MB/s", speed_kb as f64 / 1024.0)
+                } else {
+                    format!("{} KB/s", speed_kb)
+                };
+                
+                let _ = sqlx::query(
+                    "UPDATE downloads SET progress = ?, speed = ?, updated_at = ? WHERE id = ?"
+                )
+                .bind(progress)
+                .bind(speed_str)
+                .bind(chrono::Utc::now().timestamp())
+                .bind(&task_id_clone)
+                .execute(&pool_clone)
+                .await;
+            }
+        });
+        
+        let mut response = resp;
+        while let Some(chunk) = response.chunk().await? {
+            if cancel_flag.load(Ordering::SeqCst) {
+                progress_reporter.abort();
+                return Err(anyhow::anyhow!("Paused"));
+            }
+            std::io::Write::write_all(&mut file, &chunk)?;
+            downloaded += chunk.len() as u64;
+            downloaded_bytes.store(downloaded, Ordering::SeqCst);
+        }
+        
+        progress_reporter.abort();
+        
+        // Clean up temp folder since it wasn't used for segments
+        let _ = std::fs::remove_dir_all(&temp_dir);
+        
+        sqlx::query("UPDATE downloads SET status = 'completed', progress = 100.0, speed = NULL, file_path = ?, updated_at = ? WHERE id = ?")
+            .bind(final_filename)
+            .bind(chrono::Utc::now().timestamp())
+            .bind(&task.id)
+            .execute(&pool)
+            .await?;
+            
+        return Ok(());
+    }
+
+    // 3. Fetch M3U8 content
+    let resp = client.get(&task.url)
+        .header("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36")
+        .send()
+        .await?;
+
+    if !resp.status().is_success() {
+        return Err(anyhow::anyhow!("Failed to fetch M3U8. HTTP Status: {}", resp.status()));
+    }
+
+    let final_m3u8_url = resp.url().clone();
+    let body = resp.text().await?;
+
+    // Parse playlist segments
+    let mut segment_urls = Vec::new();
+    for line in body.lines() {
+        let line = line.trim();
+        if line.is_empty() || line.starts_with("#") {
+            continue;
+        }
+        segment_urls.push(resolve_url(&final_m3u8_url, line));
+    }
+
+    let total_segments = segment_urls.len();
+    if total_segments == 0 {
+        return Err(anyhow::anyhow!("No playable segments found in M3U8 playlist"));
+    }
+
+    // 4. Initial progress calculation for resumption
+    let downloaded_count = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+    let downloaded_bytes = Arc::new(std::sync::atomic::AtomicU64::new(0));
+
+    for idx in 0..total_segments {
+        let segment_file = temp_dir.join(format!("{:06}.ts", idx));
+        if segment_file.exists() && segment_file.metadata()?.len() > 0 {
+            downloaded_count.fetch_add(1, Ordering::SeqCst);
+        }
+    }
+
+    let initial_count = downloaded_count.load(Ordering::SeqCst);
+    let initial_progress = (initial_count as f64 / total_segments as f64) * 100.0;
+    sqlx::query("UPDATE downloads SET progress = ?, updated_at = ? WHERE id = ?")
+        .bind(initial_progress)
+        .bind(chrono::Utc::now().timestamp())
+        .bind(&task.id)
+        .execute(&pool)
+        .await?;
+
+    if cancel_flag.load(Ordering::SeqCst) {
+        return Err(anyhow::anyhow!("Paused"));
+    }
+
+    // Progress reporter thread (updates progress and download speed every 2 seconds)
+    let pool_clone = pool.clone();
+    let task_id_clone = task.id.clone();
+    let downloaded_count_clone = downloaded_count.clone();
+    let downloaded_bytes_clone = downloaded_bytes.clone();
+    let cancel_flag_clone = cancel_flag.clone();
+
+    let progress_reporter = tokio::spawn(async move {
+        let mut last_bytes = 0;
+        loop {
+            tokio::time::sleep(tokio::time::Duration::from_secs(2)).await;
+
+            if cancel_flag_clone.load(Ordering::SeqCst) {
+                break;
+            }
+
+            let current_count = downloaded_count_clone.load(Ordering::SeqCst);
+            let progress = (current_count as f64 / total_segments as f64) * 100.0;
+
+            let current_bytes = downloaded_bytes_clone.load(Ordering::SeqCst);
+            let bytes_in_2s = current_bytes.saturating_sub(last_bytes);
+            last_bytes = current_bytes;
+
+            let speed_kb = (bytes_in_2s as f64 / 2048.0) as u64; // KB/s
+            let speed_str = if speed_kb > 1024 {
+                format!("{:.2} MB/s", speed_kb as f64 / 1024.0)
+            } else {
+                format!("{} KB/s", speed_kb)
+            };
+
+            let _ = sqlx::query(
+                "UPDATE downloads SET progress = ?, speed = ?, updated_at = ? WHERE id = ?"
+            )
+            .bind(progress)
+            .bind(speed_str)
+            .bind(chrono::Utc::now().timestamp())
+            .bind(&task_id_clone)
+            .execute(&pool_clone)
+            .await;
+
+            if current_count >= total_segments {
+                break;
+            }
+        }
+    });
+
+    // 5. Download queue with a concurrency semaphore (max 4 parallel connections)
+    let semaphore = Arc::new(tokio::sync::Semaphore::new(4));
+    let mut join_handles = Vec::new();
+
+    for (idx, segment_url) in segment_urls.into_iter().enumerate() {
+        if cancel_flag.load(Ordering::SeqCst) {
+            break;
+        }
+
+        let segment_file = temp_dir.join(format!("{:06}.ts", idx));
+        if segment_file.exists() && segment_file.metadata()?.len() > 0 {
+            continue; // Skip already downloaded segments
+        }
+
+        let sem = semaphore.clone();
+        let client_clone = client.clone();
+        let downloaded_count_clone = downloaded_count.clone();
+        let downloaded_bytes_clone = downloaded_bytes.clone();
+        let cancel_flag_clone = cancel_flag.clone();
+
+        let handle = tokio::spawn(async move {
+            let _permit = sem.acquire().await.unwrap();
+
+            let mut retries = 3;
+            while retries > 0 {
+                if cancel_flag_clone.load(Ordering::SeqCst) {
+                    return Err(anyhow::anyhow!("Paused"));
+                }
+
+                match download_segment(&client_clone, &segment_url, &segment_file, &downloaded_bytes_clone).await {
+                    Ok(_) => {
+                        downloaded_count_clone.fetch_add(1, Ordering::SeqCst);
+                        return Ok(());
+                    }
+                    Err(_) => {
+                        retries -= 1;
+                        if retries > 0 {
+                            tokio::time::sleep(tokio::time::Duration::from_millis(1000)).await;
+                        }
+                    }
+                }
+            }
+            Err(anyhow::anyhow!("Failed to download segment after 3 retries: {}", segment_url))
+        });
+
+        join_handles.push(handle);
+    }
+
+    // Wait for all download tasks to complete
+    let mut download_error = None;
+    for handle in join_handles {
+        match handle.await {
+            Ok(Ok(())) => {}
+            Ok(Err(e)) => {
+                download_error = Some(e);
+            }
+            Err(_) => {
+                download_error = Some(anyhow::anyhow!("Worker thread join failed"));
+            }
+        }
+    }
+
+    // Stop reporter thread
+    progress_reporter.abort();
+
+    if cancel_flag.load(Ordering::SeqCst) {
+        return Err(anyhow::anyhow!("Paused"));
+    }
+
+    if let Some(err) = download_error {
+        return Err(err);
+    }
+
+    // Double check segment count matches
+    let final_count = downloaded_count.load(Ordering::SeqCst);
+    if final_count < total_segments {
+        return Err(anyhow::anyhow!("Downloaded segments count mismatch"));
+    }
+
+    // 6. Concatenate segment TS files into a single output file
+    let safe_title: String = task.title.chars()
+        .map(|c| if matches!(c, '/' | '\\' | '?' | '%' | '*' | ':' | '|' | '"' | '<' | '>' | ' ' | '\t' | '\n' | '\r') { '_' } else { c })
+        .collect();
+    let safe_episode: String = task.episode_name.chars()
+        .map(|c| if matches!(c, '/' | '\\' | '?' | '%' | '*' | ':' | '|' | '"' | '<' | '>' | ' ' | '\t' | '\n' | '\r') { '_' } else { c })
+        .collect();
+    let final_filename = format!("{}_{}.mp4", safe_title, safe_episode);
+    let final_file_path = downloads_dir.join(&final_filename);
+
+    let mut output_file = std::fs::File::create(&final_file_path)?;
+    for idx in 0..total_segments {
+        let segment_file = temp_dir.join(format!("{:06}.ts", idx));
+        let mut input_file = std::fs::File::open(&segment_file)?;
+        std::io::copy(&mut input_file, &mut output_file)?;
+    }
+
+    // 7. Cleanup temp files and update DB status to completed
+    let _ = std::fs::remove_dir_all(&temp_dir);
+
+    sqlx::query("UPDATE downloads SET status = 'completed', progress = 100.0, speed = NULL, file_path = ?, updated_at = ? WHERE id = ?")
+        .bind(final_filename)
+        .bind(chrono::Utc::now().timestamp())
+        .bind(&task.id)
+        .execute(&pool)
+        .await?;
+
+    Ok(())
+}
+
+async fn download_segment(
+    client: &reqwest::Client,
+    url: &str,
+    dest: &std::path::Path,
+    bytes_counter: &Arc<std::sync::atomic::AtomicU64>,
+) -> anyhow::Result<()> {
+    let resp = client.get(url)
+        .header("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36")
+        .send()
+        .await?;
+
+    if !resp.status().is_success() {
+        return Err(anyhow::anyhow!("Segment download error. Status: {}", resp.status()));
+    }
+
+    let bytes = resp.bytes().await?;
+    let len = bytes.len() as u64;
+
+    std::fs::write(dest, bytes)?;
+    bytes_counter.fetch_add(len, Ordering::SeqCst);
+
+    Ok(())
+}

@@ -133,31 +133,37 @@ export function PlayerPage() {
     URL.revokeObjectURL(url);
   };
 
-  const handleDirectDownload = () => {
-    if (selectedEpisodes.length === 0) return;
+  const handleDirectDownload = async () => {
+    if (selectedEpisodes.length === 0 || !detail) return;
     
-    const hlsEpisodes = selectedEpisodes.filter(idx => currentEpisodes[idx].url.includes('.m3u8'));
-    const mp4Episodes = selectedEpisodes.filter(idx => !currentEpisodes[idx].url.includes('.m3u8'));
-    
-    if (mp4Episodes.length > 0) {
-      mp4Episodes.forEach((idx) => {
-        const ep = currentEpisodes[idx];
-        const safeTitle = detail?.title.replace(/[\/\\?%*:|"<>\s]/g, '_') ?? 'video';
-        const safeEpName = ep.name.replace(/[\/\\?%*:|"<>\s]/g, '_');
-        const filename = `${safeTitle}_${safeEpName}.mp4`;
-        
-        const link = document.createElement('a');
-        // Use proxy to bypass CORS and force download dialog
-        link.href = `/api/proxy?url=${encodeURIComponent(ep.url)}&download=true&filename=${encodeURIComponent(filename)}`;
-        link.download = filename;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-      });
+    let successCount = 0;
+    for (const idx of selectedEpisodes) {
+      const ep = currentEpisodes[idx];
+      try {
+        const resp = await fetch('/api/downloads', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            url: ep.url,
+            title: detail.title,
+            episode_name: ep.name,
+          }),
+        });
+        if (resp.ok) {
+          successCount++;
+        }
+      } catch (err) {
+        console.error('Failed to submit download task:', err);
+      }
     }
-
-    if (hlsEpisodes.length > 0) {
-      setIsHlsHelpOpen(true);
+    
+    if (successCount > 0) {
+      if (confirm(`已成功将 ${successCount} 个任务加入后台下载队列！\n是否立即去“下载管理”查看进度？`)) {
+        navigate('/downloads');
+      }
+      setSelectedEpisodes([]);
+    } else {
+      alert('添加下载任务失败，请检查后端服务是否正常。');
     }
   };
 

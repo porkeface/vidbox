@@ -25,11 +25,15 @@ async fn main() -> anyhow::Result<()> {
 
     let cors = CorsLayer::permissive();
 
+    // Ensure downloads directory exists
+    let _ = std::fs::create_dir_all("downloads");
+
     let api = routes::api_router(pool.clone());
     let app = Router::new()
         .route("/api/health", get(health_check))
         .with_state(pool.clone())
         .nest("/api", api)
+        .nest_service("/api/downloads/file", tower_http::services::ServeDir::new("downloads"))
         .layer(cors);
 
     tracing::info!("VidBox server listening on {}", config.listen_addr);

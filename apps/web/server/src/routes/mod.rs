@@ -1,3 +1,4 @@
+pub mod downloads;
 pub mod proxy;
 pub mod sources;
 pub mod userdata;
@@ -60,5 +61,7 @@ pub fn api_router(pool: SqlitePool) -> Router {
         .route("/history/{id}", delete(userdata::delete_history))
         // Proxy
         .route("/proxy", get(proxy::proxy_stream))
+        // Downloads
+        .nest("/downloads", downloads::downloads_router(pool.clone()))
         .with_state(pool)
 }

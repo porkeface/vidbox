@@ -1,10 +1,11 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useState, useEffect } from 'react';
 import { Routes, Route, Link, useLocation } from 'react-router-dom';
 
 import { BrowsePage } from './pages/BrowsePage';
 import { HistoryPage } from './pages/HistoryPage';
 import { FavoritesPage } from './pages/FavoritesPage';
 import { SettingsPage } from './pages/SettingsPage';
+import { DownloadsPage } from './pages/DownloadsPage';
 import { Spinner } from './components/ui/Spinner';
 import { cn } from './lib/utils';
 
@@ -33,6 +34,18 @@ function NavLink({ to, children }: { to: string; children: React.ReactNode }) {
 }
 
 function Layout({ children }: { children: React.ReactNode }) {
+  const [isUnlocked, setIsUnlocked] = useState(false);
+  const location = useLocation();
+
+  useEffect(() => {
+    const checkKey = () => {
+      setIsUnlocked(!!localStorage.getItem('download_key'));
+    };
+    checkKey();
+    window.addEventListener('storage', checkKey);
+    return () => window.removeEventListener('storage', checkKey);
+  }, [location.pathname]);
+
   return (
     <div className="min-h-screen bg-[#07070a] bg-ambient-glow text-gray-100 flex flex-col">
       <header className="sticky top-0 z-50 glass-panel border-b border-white/[0.02]">
@@ -62,6 +75,7 @@ function Layout({ children }: { children: React.ReactNode }) {
             <NavLink to="/">Browse</NavLink>
             <NavLink to="/favorites">Favorites</NavLink>
             <NavLink to="/history">History</NavLink>
+            {isUnlocked && <NavLink to="/downloads">Downloads</NavLink>}
             <NavLink to="/settings">Settings</NavLink>
           </div>
         </nav>
@@ -85,6 +99,7 @@ export function App() {
         } />
         <Route path="/favorites" element={<FavoritesPage />} />
         <Route path="/history" element={<HistoryPage />} />
+        <Route path="/downloads" element={<DownloadsPage />} />
         <Route path="/settings" element={<SettingsPage />} />
       </Routes>
     </Layout>
