@@ -736,7 +736,8 @@ fn build_get_request(client: &reqwest::Client, url: &str) -> reqwest::RequestBui
 fn build_reqwest_client() -> anyhow::Result<reqwest::Client> {
     let mut builder = reqwest::Client::builder()
         .redirect(reqwest::redirect::Policy::limited(5))
-        .timeout(std::time::Duration::from_secs(30));
+        .timeout(std::time::Duration::from_secs(30))
+        .danger_accept_invalid_certs(true);
 
     if std::env::var("VIDBOX_PROXY_STREAMS").unwrap_or_default() != "true" {
         builder = builder.no_proxy();
