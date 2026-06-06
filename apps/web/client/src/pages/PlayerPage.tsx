@@ -40,7 +40,6 @@ export function PlayerPage() {
   const [activeEpisodeIndex, setActiveEpisodeIndex] = useState(0);
 
   const [isDownloadUnlocked, setIsDownloadUnlocked] = useState(false);
-  const [isHlsHelpOpen, setIsHlsHelpOpen] = useState(false);
   const [selectedEpisodes, setSelectedEpisodes] = useState<number[]>([]);
 
   // Quality picker state
@@ -73,70 +72,6 @@ export function PlayerPage() {
     } else {
       setSelectedEpisodes(currentEpisodes.map((_, i) => i));
     }
-  };
-
-  const handleCopyLinks = () => {
-    if (selectedEpisodes.length === 0) return;
-    const urls = selectedEpisodes.map((idx) => {
-      const ep = currentEpisodes[idx];
-      return `${window.location.origin}/api/proxy?url=${encodeURIComponent(ep.url)}`;
-    });
-    navigator.clipboard.writeText(urls.join('\n'));
-    alert(`成功复制 ${selectedEpisodes.length} 个视频下载链接到剪贴板！`);
-  };
-
-  const handleExportTxt = () => {
-    if (selectedEpisodes.length === 0 || !detail) return;
-    const urls = selectedEpisodes.map((idx) => {
-      const ep = currentEpisodes[idx];
-      return `${window.location.origin}/api/proxy?url=${encodeURIComponent(ep.url)}`;
-    });
-    const content = urls.join('\r\n');
-    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    const safeTitle = detail.title.replace(/[\/\\?%*:|"<>\s]/g, '_');
-    const sourceName = detail.play_sources[activeSourceIndex]?.name ?? 'source';
-    const safeSourceName = sourceName.replace(/[\/\\?%*:|"<>\s]/g, '_');
-    link.download = `${safeTitle}_${safeSourceName}_links.txt`;
-    link.click();
-    URL.revokeObjectURL(url);
-  };
-
-  const handleExportBat = () => {
-    if (selectedEpisodes.length === 0 || !detail) return;
-    const lines = [
-      '@echo off',
-      'title VidBox Batch Downloader',
-      `echo Starting download for: ${detail.title}`,
-      '',
-    ];
-    selectedEpisodes.forEach((idx) => {
-      const ep = currentEpisodes[idx];
-      const safeTitle = detail.title.replace(/[\/\\?%*:|"<>\s]/g, '_');
-      const safeEpName = ep.name.replace(/[\/\\?%*:|"<>\s]/g, '_');
-      const filename = `${safeTitle}_${safeEpName}.mp4`;
-      
-      // Proxied URL to bypass referer/CORS blocks. We add download=true so it gets saved properly if opened in browser,
-      // and we must replace '%' with '%%' in the bat script so that cmd doesn't strip it.
-      const rawProxiedUrl = `${window.location.origin}/api/proxy?url=${encodeURIComponent(ep.url)}&download=true&filename=${encodeURIComponent(filename)}`;
-      const escapedUrl = rawProxiedUrl.replace(/%/g, '%%');
-      
-      lines.push(`echo Downloading ${ep.name}...`);
-      lines.push(`curl -L -o "${filename}" "${escapedUrl}"`);
-      lines.push('');
-    });
-    lines.push('echo Batch download completed.');
-    lines.push('pause');
-    const blob = new Blob([lines.join('\r\n')], { type: 'application/bat;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    const safeTitle = detail.title.replace(/[\/\\?%*:|"<>\s]/g, '_');
-    link.download = `${safeTitle}_download.bat`;
-    link.click();
-    URL.revokeObjectURL(url);
   };
 
   const startDownloadsWithQuality = async (quality: string, indices: number[]) => {
@@ -508,13 +443,13 @@ export function PlayerPage() {
               </div>
             )}
 
-            {/* Download and Batch Export Panel (Only visible when unlocked) */}
+            {/* Download Panel (Only visible when unlocked) */}
             {isDownloadUnlocked && currentEpisodes.length > 0 && (
               <div className="mt-6 rounded-2xl border border-white/[0.03] bg-surface-2/15 p-5 backdrop-blur-sm shadow-md space-y-4 animate-fade-in">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/[0.04] pb-3">
                   <div>
                     <h3 className="text-sm font-bold text-white flex items-center gap-1.5">
-                      📥 下载与批量导出 (Download & Batch Export)
+                      📥 下载
                     </h3>
                     <p className="text-xs text-gray-400 mt-0.5">
                       当前视频源：<span className="text-brand-300 font-semibold">{detail.play_sources[activeSourceIndex].name}</span>
@@ -534,35 +469,7 @@ export function PlayerPage() {
                     >
                       Download ({selectedEpisodes.length})
                     </button>
-                    <button
-                      onClick={handleCopyLinks}
-                      disabled={selectedEpisodes.length === 0}
-                      className="px-3 py-1.5 rounded-xl bg-surface-3 hover:bg-surface-4 disabled:opacity-50 disabled:cursor-not-allowed text-gray-300 border border-white/5 text-xs font-bold transition-all duration-200 transform active:scale-95 cursor-pointer"
-                    >
-                      Copy URLs
-                    </button>
-                    <button
-                      onClick={handleExportTxt}
-                      disabled={selectedEpisodes.length === 0}
-                      className="px-3 py-1.5 rounded-xl bg-surface-3 hover:bg-surface-4 disabled:opacity-50 disabled:cursor-not-allowed text-gray-300 border border-white/5 text-xs font-bold transition-all duration-200 transform active:scale-95 cursor-pointer"
-                    >
-                      Export TXT
-                    </button>
-                    <button
-                      onClick={handleExportBat}
-                      disabled={selectedEpisodes.length === 0}
-                      className="px-3 py-1.5 rounded-xl bg-surface-3 hover:bg-surface-4 disabled:opacity-50 disabled:cursor-not-allowed text-gray-300 border border-white/5 text-xs font-bold transition-all duration-200 transform active:scale-95 cursor-pointer"
-                    >
-                      Export .BAT
-                    </button>
                   </div>
-                </div>
-
-                {/* Info Tip */}
-                <div className="text-xs text-gray-400 bg-white/[0.01] border border-white/[0.03] p-3 rounded-xl leading-relaxed">
-                  💡 <span className="font-semibold text-gray-300">下载小提示：</span>
-                  如遇 <code className="text-brand-300 font-mono">.m3u8</code> 切片流资源，使用浏览器直接下载会得到文本播放列表。
-                  建议使用 <span className="text-brand-300 font-semibold">"Copy URLs"</span> 复制链接或 <span className="text-brand-300 font-semibold">"Export TXT"</span> 导出文本列表，并拖入 <span className="text-brand-300 font-semibold">IDM</span>、<span className="text-brand-300 font-semibold">NDM</span> 或 <span className="text-brand-300 font-semibold">Aria2</span> 等专业下载工具中进行批量多线程合并下载。
                 </div>
 
                 {/* Episodes grid with checkboxes */}
@@ -620,78 +527,6 @@ export function PlayerPage() {
           />
         </div>
       </div>
-
-      {/* HLS Download Help Modal */}
-      {isHlsHelpOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-md animate-fade-in">
-          <div className="relative w-full max-w-lg overflow-hidden rounded-3xl border border-white/[0.04] bg-surface-1/90 p-6 shadow-2xl backdrop-blur-xl animate-zoom-in space-y-4">
-            <div className="flex items-center justify-between border-b border-white/[0.04] pb-3">
-              <h3 className="text-base font-bold text-white flex items-center gap-2">
-                <span>⚠️ HLS (.m3u8) 视频下载提示</span>
-              </h3>
-              <button
-                onClick={() => setIsHlsHelpOpen(false)}
-                className="rounded-lg p-1 text-gray-400 hover:bg-white/5 hover:text-white transition-colors cursor-pointer"
-              >
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              </button>
-            </div>
-
-            <div className="space-y-3.5 text-sm text-gray-300 leading-relaxed">
-              <p>
-                您选中的资源中包含 <span className="text-brand-300 font-semibold">{selectedEpisodes.filter(idx => currentEpisodes[idx].url.includes('.m3u8')).length} 个 M3U8 流媒体切片源</span>。
-                由于这类资源由数百个小切片文件组成，浏览器无法直接将其作为单个视频文件下载。
-              </p>
-              
-              <div className="border-l-2 border-brand-500 bg-brand-500/5 p-3 rounded-r-xl space-y-1">
-                <h4 className="font-semibold text-white text-xs uppercase tracking-wider">方法一：使用在线工具下载（推荐，无需安装）</h4>
-                <p className="text-xs text-gray-400">
-                  我们推荐使用免费网页版 M3U8 下载器，可直接在浏览器内将切片流合并转换为 MP4。
-                </p>
-              </div>
-
-              <div className="border-l-2 border-emerald-500 bg-emerald-500/5 p-3 rounded-r-xl space-y-1">
-                <h4 className="font-semibold text-white text-xs uppercase tracking-wider">方法二：使用下载器软件（适合大批量下载）</h4>
-                <p className="text-xs text-gray-400">
-                  一键复制链接后，导入 <span className="text-brand-300 font-semibold">IDM (Internet Download Manager)</span>、<span className="text-brand-300 font-semibold">NDM</span> 或 <span className="text-brand-300 font-semibold">Aria2</span> 等专业下载器。
-                </p>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap justify-end gap-2.5 pt-3 border-t border-white/[0.04]">
-              <button
-                type="button"
-                onClick={() => {
-                  const urls = selectedEpisodes
-                    .filter((idx) => currentEpisodes[idx].url.includes('.m3u8'))
-                    .map((idx) => `${window.location.origin}/api/proxy?url=${encodeURIComponent(currentEpisodes[idx].url)}`);
-                  navigator.clipboard.writeText(urls.join('\n'));
-                  alert("HLS 代理下载链接已成功复制到剪贴板！");
-                }}
-                className="rounded-xl bg-surface-2 px-4 py-2.5 text-xs font-semibold text-gray-300 hover:text-gray-100 transition-colors cursor-pointer"
-              >
-                仅复制链接
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  const urls = selectedEpisodes
-                    .filter((idx) => currentEpisodes[idx].url.includes('.m3u8'))
-                    .map((idx) => `${window.location.origin}/api/proxy?url=${encodeURIComponent(currentEpisodes[idx].url)}`);
-                  navigator.clipboard.writeText(urls.join('\n'));
-                  window.open('https://blog.luckly-mjw.cn/tool-show/m3u8-downloader/index.html', '_blank');
-                  setIsHlsHelpOpen(false);
-                }}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-brand-500 hover:bg-brand-400 px-4 py-2.5 text-xs font-bold text-white shadow-lg shadow-brand-500/10 transition-all duration-300 cursor-pointer"
-              >
-                复制并打开在线下载器
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* Quality Picker Modal */}
       {qualityPickerOpen && (
