@@ -46,6 +46,7 @@ export function OfflinePlayerPage() {
             key={fileUrl}
             src={fileUrl}
             autoPlay
+            localFile
           />
         </div>
       </div>

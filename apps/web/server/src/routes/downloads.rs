@@ -1111,7 +1111,7 @@ async fn run_download_loop(
         return Err(anyhow::anyhow!("Downloaded segments count mismatch: {}/{}", final_count, total_segments));
     }
 
-    // 6. Concatenate segment TS files into a single output file
+    // 6. Concatenate segment TS files into a single TS file, then remux to MP4
     let safe_title: String = task.title.chars()
         .map(|c| if matches!(c, '/' | '\\' | '?' | '%' | '*' | ':' | '|' | '"' | '<' | '>' | ' ' | '\t' | '\n' | '\r') { '_' } else { c })
         .collect();
@@ -1121,18 +1121,76 @@ async fn run_download_loop(
     let final_filename = format!("{}_{}.mp4", safe_title, safe_episode);
     let final_file_path = downloads_dir.join(&final_filename);
 
-    let mut output_file = std::fs::File::create(&final_file_path)?;
-    let mut total_bytes_written: u64 = 0;
-    for idx in 0..total_segments {
-        let segment_file = temp_dir.join(format!("{:06}.ts", idx));
-        let mut input_file = std::fs::File::open(&segment_file)?;
-        let copied = std::io::copy(&mut input_file, &mut output_file)?;
-        if idx < 3 || idx == total_segments - 1 {
-            tracing::info!("[Download {}] Merged segment {:06}: {} bytes (total so far: {} bytes)", task.id, idx, copied, total_bytes_written + copied);
+    // 6a. Concatenate all .ts segments into one temp TS file
+    let ts_file_path = temp_dir.join("merged.ts");
+    {
+        let mut ts_file = std::fs::File::create(&ts_file_path)?;
+        let mut total_bytes_written: u64 = 0;
+        for idx in 0..total_segments {
+            let segment_file = temp_dir.join(format!("{:06}.ts", idx));
+            let mut input_file = std::fs::File::open(&segment_file)?;
+            let copied = std::io::copy(&mut input_file, &mut ts_file)?;
+            if idx < 3 || idx == total_segments - 1 {
+                tracing::info!("[Download {}] Merged segment {:06}: {} bytes (total so far: {} bytes)", task.id, idx, copied, total_bytes_written + copied);
+            }
+            total_bytes_written += copied;
         }
-        total_bytes_written += copied;
+        tracing::info!("[Download {}] TS merge complete: {} total bytes", task.id, total_bytes_written);
     }
-    tracing::info!("[Download {}] Merge complete: {} total bytes written to {}", task.id, total_bytes_written, final_filename);
+
+    // 6b. Remux TS → MP4 using ffmpeg (copy codec, no re-encoding)
+    tracing::info!("[Download {}] Remuxing TS → MP4 with ffmpeg...", task.id);
+    let ffmpeg_output = tokio::process::Command::new("ffmpeg")
+        .args([
+            "-y",                    // overwrite output
+            "-i", ts_file_path.to_str().unwrap(),
+            "-c", "copy",            // copy streams, no re-encoding
+            "-movflags", "+faststart", // move moov atom to front for fast seeking
+            final_file_path.to_str().unwrap(),
+        ])
+        .output()
+        .await;
+
+    match ffmpeg_output {
+        Ok(output) if output.status.success() => {
+            tracing::info!("[Download {}] ffmpeg remux successful: {}", task.id, final_filename);
+            // Clean up temp TS file
+            let _ = std::fs::remove_file(&ts_file_path);
+        }
+        Ok(output) => {
+            let stderr = String::from_utf8_lossy(&output.stderr);
+            tracing::warn!("[Download {}] ffmpeg remux failed ({}), falling back to raw TS: {}", task.id, output.status, stderr);
+            // Fallback: rename the TS file as .ts and serve that
+            let fallback_filename = format!("{}_{}.ts", safe_title, safe_episode);
+            let fallback_path = downloads_dir.join(&fallback_filename);
+            let _ = std::fs::rename(&ts_file_path, &fallback_path);
+            // Update final_filename to the .ts version
+            let _ = std::fs::remove_file(&final_file_path); // remove empty/broken mp4
+            sqlx::query("UPDATE downloads SET status = 'completed', progress = 100.0, speed = NULL, file_path = ?, updated_at = ? WHERE id = ?")
+                .bind(&fallback_filename)
+                .bind(chrono::Utc::now().timestamp())
+                .bind(&task.id)
+                .execute(&pool)
+                .await?;
+            let _ = std::fs::remove_dir_all(&temp_dir);
+            return Ok(());
+        }
+        Err(e) => {
+            tracing::error!("[Download {}] Failed to run ffmpeg: {}. Falling back to raw TS.", task.id, e);
+            let fallback_filename = format!("{}_{}.ts", safe_title, safe_episode);
+            let fallback_path = downloads_dir.join(&fallback_filename);
+            let _ = std::fs::rename(&ts_file_path, &fallback_path);
+            let _ = std::fs::remove_file(&final_file_path);
+            sqlx::query("UPDATE downloads SET status = 'completed', progress = 100.0, speed = NULL, file_path = ?, updated_at = ? WHERE id = ?")
+                .bind(&fallback_filename)
+                .bind(chrono::Utc::now().timestamp())
+                .bind(&task.id)
+                .execute(&pool)
+                .await?;
+            let _ = std::fs::remove_dir_all(&temp_dir);
+            return Ok(());
+        }
+    }
 
     // 7. Cleanup temp files and update DB status to completed
     let _ = std::fs::remove_dir_all(&temp_dir);

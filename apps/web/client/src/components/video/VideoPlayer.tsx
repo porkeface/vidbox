@@ -5,6 +5,8 @@ interface VideoPlayerProps {
   src: string;
   poster?: string;
   autoPlay?: boolean;
+  /** If true, omit crossOrigin attribute (for local file playback) */
+  localFile?: boolean;
   onTimeUpdate?: (currentTime: number, duration: number) => void;
   onEnded?: () => void;
 }
@@ -15,6 +17,7 @@ export function VideoPlayer({
   src,
   poster,
   autoPlay = true,
+  localFile = false,
   onTimeUpdate,
   onEnded,
 }: VideoPlayerProps) {
@@ -123,10 +126,11 @@ export function VideoPlayer({
     setState('loading');
     setErrorMsg('');
 
+    console.log('[VideoPlayer] Loading src:', src);
     const isHls = src.toLowerCase().includes('.m3u8')
       || src.includes('/share/')
       || src.includes('/play/')
-      || (!src.toLowerCase().includes('.mp4') && !src.toLowerCase().includes('.mkv') && !src.toLowerCase().includes('.webm'));
+      || (!src.toLowerCase().includes('.mp4') && !src.toLowerCase().includes('.mkv') && !src.toLowerCase().includes('.webm') && !src.toLowerCase().includes('.ts'));
 
     // Route all remote streams through the proxy to bypass CORS/referer blocks and handle seeking
     const proxiedSrc = src.startsWith('http://') || src.startsWith('https://')
@@ -135,6 +139,8 @@ export function VideoPlayer({
 
     const handlePlaying = () => setState('playing');
     const handleError = () => {
+      const err = video.error;
+      console.error('[VideoPlayer] Video error:', err?.code, err?.message, 'src:', video.src);
       setState('error');
       setErrorMsg('Failed to load video. The source may be unavailable.');
     };
@@ -212,7 +218,7 @@ export function VideoPlayer({
         poster={poster}
         controls
         playsInline
-        crossOrigin="anonymous"
+        {...(localFile ? {} : { crossOrigin: 'anonymous' as const })}
       />
 
       {/* Centered play/pause animate overlay */}
