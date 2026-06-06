@@ -73,8 +73,9 @@ export function FeaturedCarousel({
           return (
             <div
               key={video.id}
+              onClick={() => onVideoClick(video)}
               className={cn(
-                "absolute inset-0 w-full h-full transition-all duration-1000 ease-in-out",
+                "absolute inset-0 w-full h-full transition-all duration-1000 ease-in-out cursor-pointer",
                 isActive ? "opacity-100 z-10 scale-100" : "opacity-0 z-0 pointer-events-none scale-105"
               )}
             >
@@ -136,17 +137,7 @@ export function FeaturedCarousel({
                   </div>
                 )}
 
-                <div className="flex items-center gap-3 pt-2">
-                  <button
-                    onClick={() => onVideoClick(video)}
-                    className="inline-flex items-center gap-2 rounded-xl bg-brand-500 hover:bg-brand-400 px-5 py-2.5 text-xs sm:text-sm font-semibold text-white shadow-lg shadow-brand-500/20 transition-all duration-300 transform active:scale-95 cursor-pointer hover:shadow-brand-500/40"
-                  >
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-4 h-4">
-                      <path fillRule="evenodd" d="M4.5 5.653c0-1.427 1.529-2.33 2.779-1.643l11.54 6.347c1.295.712 1.295 2.573 0 3.286L7.28 19.99c-1.25.687-2.779-.217-2.779-1.643V5.653Z" clipRule="evenodd" />
-                    </svg>
-                    Play Now
-                  </button>
-                </div>
+
               </div>
             </div>
           );
@@ -159,7 +150,10 @@ export function FeaturedCarousel({
           {slides.map((_, index) => (
             <button
               key={index}
-              onClick={() => setActiveIndex(index)}
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveIndex(index);
+              }}
               className={cn(
                 "h-1.5 rounded-full transition-all duration-300 cursor-pointer",
                 index === activeIndex
@@ -176,7 +170,10 @@ export function FeaturedCarousel({
       {slides.length > 1 && (
         <>
           <button
-            onClick={() => setActiveIndex((prev) => (prev - 1 + slides.length) % slides.length)}
+            onClick={(e) => {
+              e.stopPropagation();
+              setActiveIndex((prev) => (prev - 1 + slides.length) % slides.length);
+            }}
             className="absolute left-4 top-1/2 -translate-y-1/2 z-30 flex h-8 w-8 items-center justify-center rounded-full bg-black/30 border border-white/5 text-white opacity-0 group-hover:opacity-100 hover:bg-black/50 transition-all duration-300 cursor-pointer"
             aria-label="Previous slide"
           >
@@ -185,7 +182,10 @@ export function FeaturedCarousel({
             </svg>
           </button>
           <button
-            onClick={() => setActiveIndex((prev) => (prev + 1) % slides.length)}
+            onClick={(e) => {
+              e.stopPropagation();
+              setActiveIndex((prev) => (prev + 1) % slides.length);
+            }}
             className="absolute right-4 top-1/2 -translate-y-1/2 z-30 flex h-8 w-8 items-center justify-center rounded-full bg-black/30 border border-white/5 text-white opacity-0 group-hover:opacity-100 hover:bg-black/50 transition-all duration-300 cursor-pointer"
             aria-label="Next slide"
           >
