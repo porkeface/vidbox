@@ -81,6 +81,14 @@ export function PlayerPage() {
 
   const startDownloadsWithQuality = async (quality: string, indices: number[]) => {
     if (!detail || indices.length === 0) return;
+
+    // Request storage permission on Android
+    try {
+      await tauriInvoke('request_storage_permission');
+    } catch {
+      // Permission request opened settings page, user needs to grant manually
+    }
+
     let successCount = 0;
     for (const idx of indices) {
       const ep = currentEpisodes[idx];

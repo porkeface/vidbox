@@ -53,6 +53,7 @@ pub fn run() {
             resume_download,
             delete_download,
             open_download_folder,
+            request_storage_permission,
             probe_download,
             // Proxy
             proxy_fetch,

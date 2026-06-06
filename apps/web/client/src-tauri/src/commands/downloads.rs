@@ -147,15 +147,13 @@ fn get_active_tasks() -> &'static Arc<RwLock<HashMap<String, Arc<AtomicBool>>>> 
 }
 
 /// Get the downloads directory.
-/// On Android, use app's external files dir (no permission needed, accessible by file managers
-/// with "All files access" permission like Solid Explorer, MiXplorer, etc.)
+/// On Android, use public Downloads folder (requires MANAGE_EXTERNAL_STORAGE permission).
 /// On desktop, use app_data_dir/downloads.
 fn get_downloads_dir(_app_handle: &tauri::AppHandle) -> PathBuf {
     #[cfg(target_os = "android")]
     {
-        // App external files dir - no permission needed
-        // /storage/emulated/0/Android/data/com.vidbox.app/files/vidbox/downloads
-        PathBuf::from("/storage/emulated/0/Android/data/com.vidbox.app/files/vidbox/downloads")
+        // Public Downloads folder - needs MANAGE_EXTERNAL_STORAGE on Android 11+
+        PathBuf::from("/storage/emulated/0/Download/vidbox")
     }
     #[cfg(not(target_os = "android"))]
     {
@@ -164,6 +162,36 @@ fn get_downloads_dir(_app_handle: &tauri::AppHandle) -> PathBuf {
             .app_data_dir()
             .expect("failed to get app data dir");
         base.join("downloads")
+    }
+}
+
+/// Request storage permission on Android. Returns true if already granted.
+#[tauri::command]
+pub async fn request_storage_permission(app: tauri::AppHandle) -> Result<bool, CommandError> {
+    #[cfg(target_os = "android")]
+    {
+        use tauri_plugin_shell::ShellExt;
+        let shell = app.shell();
+        // Open app's "All files access" settings page
+        let result = shell
+            .command("am")
+            .args([
+                "start",
+                "-a",
+                "android.settings.MANAGE_APP_ALL_FILES_ACCESS_PERMISSION",
+                "-d",
+                "package:com.vidbox.app",
+            ])
+            .output()
+            .await;
+        match result {
+            Ok(_) => Ok(true),
+            Err(e) => Err(CommandError::Internal(e.to_string())),
+        }
+    }
+    #[cfg(not(target_os = "android"))]
+    {
+        Ok(true)
     }
 }
 
