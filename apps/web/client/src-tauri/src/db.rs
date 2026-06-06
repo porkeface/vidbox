@@ -87,22 +87,46 @@ fn seed_default_sources(conn: &rusqlite::Connection) -> Result<(), rusqlite::Err
 
     let defaults: Vec<(&str, &str, &str, i32)> = vec![
         (
-            "default-vidhub3",
-            "VidHub3 影视",
-            r#"{"type":"maccms","base_url":"https://vidhub3.top/api.php/provide/vod/"}"#,
+            "default-bfzy",
+            "暴风采集",
+            r#"{"type":"maccms","base_url":"https://bfzyapi.com/api.php/provide/vod/"}"#,
             0,
         ),
         (
-            "default-vidhub2",
-            "VidHub2 影视",
-            r#"{"type":"maccms","base_url":"https://vidhub2.top/api.php/provide/vod/"}"#,
+            "default-lziapi",
+            "量子采集",
+            r#"{"type":"maccms","base_url":"https://cj.lziapi.com/api.php/provide/vod/"}"#,
             1,
         ),
         (
-            "default-vidhub4",
-            "VidHub4 影视",
-            r#"{"type":"maccms","base_url":"https://vidhub4.cc/api.php/provide/vod/"}"#,
+            "default-ffzyapi",
+            "非凡采集",
+            r#"{"type":"maccms","base_url":"https://api.ffzyapi.com/api.php/provide/vod/"}"#,
             2,
+        ),
+        (
+            "default-hnzyapi",
+            "红牛采集",
+            r#"{"type":"maccms","base_url":"https://www.hnzyapi.com/api.php/provide/vod/"}"#,
+            3,
+        ),
+        (
+            "default-kczyapi",
+            "快车采集",
+            r#"{"type":"maccms","base_url":"https://caiji.kczyapi.com/api.php/provide/vod/"}"#,
+            4,
+        ),
+        (
+            "default-jyzyapi",
+            "金鹰采集",
+            r#"{"type":"maccms","base_url":"https://jyzyapi.com/api.php/provide/vod/"}"#,
+            5,
+        ),
+        (
+            "default-wolongzyw",
+            "卧龙采集",
+            r#"{"type":"maccms","base_url":"https://collect.wolongzyw.com/api.php/provide/vod/"}"#,
+            6,
         ),
     ];
 
