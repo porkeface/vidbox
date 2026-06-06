@@ -77,6 +77,18 @@ export function DownloadsPage() {
     }
   };
 
+  const handleOpenFolder = async (id: String) => {
+    try {
+      const resp = await fetch(`/api/downloads/${id}/open`, { method: 'POST' });
+      if (!resp.ok) {
+        const errData = await resp.json();
+        alert(`打开失败: ${errData.error || '未知错误'}`);
+      }
+    } catch (err) {
+      alert('无法连接后端服务');
+    }
+  };
+
   const startPlaying = (task: DownloadTask) => {
     if (!task.file_path) return;
     const url = `/api/downloads/file/${encodeURIComponent(task.file_path)}`;
@@ -105,6 +117,16 @@ export function DownloadsPage() {
             管理您离线缓存的视频。合并后的 MP4 视频将保存在服务端的 <code className="text-brand-300 font-mono">downloads/</code> 文件夹下。
           </p>
         </div>
+        <button
+          onClick={() => handleOpenFolder('default')}
+          title="在系统资源管理器中打开下载文件夹"
+          className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-gray-300 hover:text-white border border-white/5 text-xs font-semibold transition-all cursor-pointer"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="2" stroke="currentColor" className="w-4 h-4">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 12.75V12A2.25 2.25 0 0 1 4.5 9.75h15A2.25 2.25 0 0 1 21.75 12v.75m-8.625-1.875a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0ZM3 16.125s0-1.125 1.5-1.125h15c1.5 0 1.5 1.125 1.5 1.125M3 16.125v1.875A3.375 3.375 0 0 0 6.375 21h11.25A3.375 3.375 0 0 0 21 18v-1.875M3 16.125h18" />
+          </svg>
+          打开下载文件夹
+        </button>
       </div>
 
       {error && (
@@ -221,15 +243,42 @@ export function DownloadsPage() {
                   )}
 
                   {isCompleted && task.file_path && (
-                    <button
-                      onClick={() => startPlaying(task)}
-                      className="flex items-center gap-1 px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white text-xs font-bold shadow-md shadow-emerald-500/10 transition-all cursor-pointer"
-                    >
-                      <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24" className="w-3.5 h-3.5">
-                        <path fillRule="evenodd" d="M4.5 5.653c0-1.426 1.529-2.33 2.779-1.643l11.54 6.348c1.295.712 1.295 2.573 0 3.285L7.28 19.991c-1.25.687-2.779-.217-2.779-1.643V5.653z" clipRule="evenodd" />
-                      </svg>
-                      离线播放
-                    </button>
+                    <>
+                      <button
+                        onClick={() => startPlaying(task)}
+                        className="flex items-center gap-1 px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white text-xs font-bold shadow-md shadow-emerald-500/10 transition-all cursor-pointer"
+                      >
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24" className="w-3.5 h-3.5">
+                          <path fillRule="evenodd" d="M4.5 5.653c0-1.426 1.529-2.33 2.779-1.643l11.54 6.348c1.295.712 1.295 2.573 0 3.285L7.28 19.991c-1.25.687-2.779-.217-2.779-1.643V5.653z" clipRule="evenodd" />
+                        </svg>
+                        离线播放
+                      </button>
+
+                      <a
+                        href={`/api/downloads/file/${encodeURIComponent(task.file_path)}`}
+                        download={task.file_path}
+                        target="_blank"
+                        rel="noreferrer"
+                        title="保存到浏览器默认下载目录"
+                        className="flex items-center gap-1 px-3 py-2 rounded-xl bg-blue-500 hover:bg-blue-400 text-white text-xs font-bold shadow-md shadow-blue-500/10 transition-all cursor-pointer"
+                      >
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="2.5" stroke="currentColor" className="w-3.5 h-3.5">
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
+                        </svg>
+                        保存到电脑
+                      </a>
+
+                      <button
+                        onClick={() => handleOpenFolder(task.id)}
+                        title="在系统资源管理器中定位文件"
+                        className="flex items-center gap-1 px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-gray-300 hover:text-white border border-white/5 transition-all cursor-pointer text-xs"
+                      >
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="2" stroke="currentColor" className="w-3.5 h-3.5">
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 12.75V12A2.25 2.25 0 0 1 4.5 9.75h15A2.25 2.25 0 0 1 21.75 12v.75m-8.625-1.875a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0ZM3 16.125s0-1.125 1.5-1.125h15c1.5 0 1.5 1.125 1.5 1.125M3 16.125v1.875A3.375 3.375 0 0 0 6.375 21h11.25A3.375 3.375 0 0 0 21 18v-1.875M3 16.125h18" />
+                        </svg>
+                        定位文件
+                      </button>
+                    </>
                   )}
 
                   <button

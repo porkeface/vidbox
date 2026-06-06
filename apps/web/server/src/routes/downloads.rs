@@ -54,6 +54,7 @@ pub fn downloads_router(pool: SqlitePool) -> Router<SqlitePool> {
         .route("/", get(list_downloads).post(start_download_handler))
         .route("/{id}/pause", post(pause_download_handler))
         .route("/{id}/resume", post(resume_download_handler))
+        .route("/{id}/open", post(open_download_folder_handler))
         .route("/{id}", delete(delete_download_handler))
         .with_state(pool)
 }
@@ -271,6 +272,80 @@ async fn delete_download_handler(
     Ok(Json(serde_json::json!({ "id": id, "deleted": true })))
 }
 
+// POST /api/downloads/:id/open
+async fn open_download_folder_handler(
+    State(pool): State<SqlitePool>,
+    Path(id): Path<String>,
+) -> Result<Json<serde_json::Value>, AppError> {
+    let base_dir = std::env::current_dir().map_err(|e| AppError::Internal(format!("Failed to get current dir: {}", e)))?;
+    let downloads_dir = base_dir.join(get_downloads_dir());
+
+    if id == "default" {
+        #[cfg(target_os = "windows")]
+        {
+            use std::process::Command;
+            if downloads_dir.exists() {
+                Command::new("explorer")
+                    .arg(&downloads_dir)
+                    .spawn()
+                    .map_err(|e| AppError::Internal(format!("Failed to open Explorer: {}", e)))?;
+                return Ok(Json(serde_json::json!({ "success": true, "message": "Explorer opened to downloads folder" })));
+            } else {
+                return Err(AppError::Internal("Downloads directory does not exist".to_string()));
+            }
+        }
+        #[cfg(not(target_os = "windows"))]
+        {
+            return Ok(Json(serde_json::json!({ "success": false, "message": "Opening file explorer is only supported on Windows" })));
+        }
+    }
+
+    let existing = sqlx::query_as::<_, DownloadTask>(
+        "SELECT id, url, title, episode_name, status, progress, speed, error_message, file_path, created_at, updated_at FROM downloads WHERE id = ?"
+    )
+    .bind(&id)
+    .fetch_optional(&pool)
+    .await?;
+
+    let task = match existing {
+        Some(t) => t,
+        None => return Err(AppError::NotFound(format!("Download task {} not found", id))),
+    };
+
+    #[cfg(target_os = "windows")]
+    {
+        use std::process::Command;
+        if let Some(ref file_name) = task.file_path {
+            let file_path = downloads_dir.join(file_name);
+            if file_path.exists() {
+                // Open Explorer and select/highlight the file
+                Command::new("explorer")
+                    .arg("/select,")
+                    .arg(&file_path)
+                    .spawn()
+                    .map_err(|e| AppError::Internal(format!("Failed to open Explorer: {}", e)))?;
+                return Ok(Json(serde_json::json!({ "success": true, "message": "Explorer opened and file selected" })));
+            }
+        }
+        
+        // Fallback or default: open the downloads folder itself
+        if downloads_dir.exists() {
+            Command::new("explorer")
+                .arg(&downloads_dir)
+                .spawn()
+                .map_err(|e| AppError::Internal(format!("Failed to open Explorer: {}", e)))?;
+            Ok(Json(serde_json::json!({ "success": true, "message": "Explorer opened to downloads folder" })))
+        } else {
+            Err(AppError::Internal("Downloads directory does not exist".to_string()))
+        }
+    }
+
+    #[cfg(not(target_os = "windows"))]
+    {
+        Ok(Json(serde_json::json!({ "success": false, "message": "Opening file explorer is only supported on Windows" })))
+    }
+}
+
 // Background task spawning
 fn spawn_download_thread(pool: SqlitePool, task: DownloadTask) {
     let task_id = task.id.clone();
@@ -454,7 +529,42 @@ async fn run_download_loop(
             return Err(anyhow::anyhow!("The link is a webpage, but no video stream was found inside it."));
         }
     } else {
-        (final_url, None)
+        // Read the response body and sniff for m3u8 content
+        let body_bytes = resp.bytes().await?;
+        let body_is_m3u8 = {
+            let sniff = std::str::from_utf8(&body_bytes[..body_bytes.len().min(20)])
+                .unwrap_or("")
+                .trim_start();
+            sniff.starts_with("#EXTM3U") || sniff.starts_with("#EXT")
+        };
+        if body_is_m3u8 {
+            tracing::info!("Sniffed m3u8 content from non-HTML response for URL: {}", final_url);
+            (final_url, Some(String::from_utf8_lossy(&body_bytes).to_string()))
+        } else {
+            // Not m3u8, not HTML — treat as direct video file.
+            // Write body to file now and return early.
+            let safe_title: String = task.title.chars()
+                .map(|c| if matches!(c, '/' | '\\' | '?' | '%' | '*' | ':' | '|' | '"' | '<' | '>' | ' ' | '\t' | '\n' | '\r') { '_' } else { c })
+                .collect();
+            let safe_episode: String = task.episode_name.chars()
+                .map(|c| if matches!(c, '/' | '\\' | '?' | '%' | '*' | ':' | '|' | '"' | '<' | '>' | ' ' | '\t' | '\n' | '\r') { '_' } else { c })
+                .collect();
+            let final_filename = format!("{}_{}.mp4", safe_title, safe_episode);
+            let final_file_path = downloads_dir.join(&final_filename);
+
+            std::fs::write(&final_file_path, &body_bytes)?;
+
+            let _ = std::fs::remove_dir_all(&temp_dir);
+
+            sqlx::query("UPDATE downloads SET status = 'completed', progress = 100.0, speed = NULL, file_path = ?, updated_at = ? WHERE id = ?")
+                .bind(final_filename)
+                .bind(chrono::Utc::now().timestamp())
+                .bind(&task.id)
+                .execute(&pool)
+                .await?;
+
+            return Ok(());
+        }
     };
 
     if cancel_flag.load(Ordering::SeqCst) {
@@ -463,9 +573,9 @@ async fn run_download_loop(
 
     // Determine if it is M3U8 or direct file
     let video_url_str = video_url.as_str().to_lowercase();
-    let is_m3u8 = m3u8_body.is_some() 
-        || video_url_str.contains(".m3u8") 
-        || content_type_lower.contains("mpegurl") 
+    let is_m3u8 = m3u8_body.is_some()
+        || video_url_str.contains(".m3u8")
+        || content_type_lower.contains("mpegurl")
         || content_type_lower.contains("x-mpegurl");
 
     if !is_m3u8 {
@@ -573,11 +683,61 @@ async fn run_download_loop(
         }
     };
 
-    let final_m3u8_url = video_url;
+    let mut final_m3u8_url = video_url;
 
-    // Parse playlist segments
+    // Check if this is a master playlist (contains EXT-X-STREAM-INF)
+    // If so, recursively fetch the actual media playlist
+    let media_body = if body.contains("#EXT-X-STREAM-INF") {
+        tracing::info!("[Download {}] Detected master playlist, selecting best quality variant", task.id);
+        // Parse variant URLs (lines after EXT-X-STREAM-INF that don't start with #)
+        let mut variants: Vec<(u64, String)> = Vec::new();
+        let mut pending_bandwidth: u64 = 0;
+        for line in body.lines() {
+            let trimmed = line.trim();
+            if trimmed.starts_with("#EXT-X-STREAM-INF:") {
+                // Extract BANDWIDTH value
+                if let Some(bw_start) = trimmed.find("BANDWIDTH=") {
+                    let bw_str = &trimmed[bw_start + 10..];
+                    let bw_end = bw_str.find(|c: char| !c.is_ascii_digit()).unwrap_or(bw_str.len());
+                    pending_bandwidth = bw_str[..bw_end].parse().unwrap_or(0);
+                }
+            } else if !trimmed.starts_with("#") && !trimmed.is_empty() && pending_bandwidth > 0 {
+                let abs_url = resolve_url(&final_m3u8_url, trimmed);
+                variants.push((pending_bandwidth, abs_url));
+                pending_bandwidth = 0;
+            }
+        }
+
+        if variants.is_empty() {
+            tracing::error!("[Download {}] Master playlist has no variants. Body: {}", task.id, &body[..body.len().min(500)]);
+            return Err(anyhow::anyhow!("Master playlist has no variant streams"));
+        }
+
+        // Select highest bandwidth variant
+        variants.sort_by(|a, b| b.0.cmp(&a.0));
+        let selected_url = &variants[0].1;
+        tracing::info!("[Download {}] Selected variant ({} kbps): {}", task.id, variants[0].0 / 1000, selected_url);
+
+        // Fetch the actual media playlist
+        let variant_resp = build_get_request(&client, selected_url)
+            .send()
+            .await?;
+        if !variant_resp.status().is_success() {
+            return Err(anyhow::anyhow!("Failed to fetch variant m3u8. HTTP Status: {}", variant_resp.status()));
+        }
+        let variant_url = variant_resp.url().clone();
+        let variant_text = variant_resp.text().await?;
+        tracing::info!("[Download {}] Variant m3u8 fetched from {}, {} bytes", task.id, variant_url, variant_text.len());
+        // Update final_m3u8_url so segment relative URLs resolve correctly
+        final_m3u8_url = variant_url;
+        variant_text
+    } else {
+        body
+    };
+
+    // Parse playlist segments from the media playlist
     let mut segment_urls = Vec::new();
-    for line in body.lines() {
+    for line in media_body.lines() {
         let line = line.trim();
         if line.is_empty() || line.starts_with("#") {
             continue;
@@ -586,7 +746,13 @@ async fn run_download_loop(
     }
 
     let total_segments = segment_urls.len();
+    tracing::info!("[Download {}] Parsed {} segments from m3u8. Base URL: {}", task.id, total_segments, final_m3u8_url);
+    if total_segments > 0 {
+        tracing::info!("[Download {}] First segment: {}", task.id, segment_urls[0]);
+        tracing::info!("[Download {}] Last segment: {}", task.id, segment_urls[total_segments - 1]);
+    }
     if total_segments == 0 {
+        tracing::error!("[Download {}] M3U8 body (first 500 chars): {}", task.id, &media_body[..media_body.len().min(500)]);
         return Err(anyhow::anyhow!("No playable segments found in M3U8 playlist"));
     }
 
@@ -735,8 +901,10 @@ async fn run_download_loop(
 
     // Double check segment count matches
     let final_count = downloaded_count.load(Ordering::SeqCst);
+    tracing::info!("[Download {}] Segment download complete: {}/{} segments downloaded", task.id, final_count, total_segments);
     if final_count < total_segments {
-        return Err(anyhow::anyhow!("Downloaded segments count mismatch"));
+        tracing::error!("[Download {}] Segment count mismatch: expected {}, got {}", task.id, total_segments, final_count);
+        return Err(anyhow::anyhow!("Downloaded segments count mismatch: {}/{}", final_count, total_segments));
     }
 
     // 6. Concatenate segment TS files into a single output file
@@ -750,11 +918,17 @@ async fn run_download_loop(
     let final_file_path = downloads_dir.join(&final_filename);
 
     let mut output_file = std::fs::File::create(&final_file_path)?;
+    let mut total_bytes_written: u64 = 0;
     for idx in 0..total_segments {
         let segment_file = temp_dir.join(format!("{:06}.ts", idx));
         let mut input_file = std::fs::File::open(&segment_file)?;
-        std::io::copy(&mut input_file, &mut output_file)?;
+        let copied = std::io::copy(&mut input_file, &mut output_file)?;
+        if idx < 3 || idx == total_segments - 1 {
+            tracing::info!("[Download {}] Merged segment {:06}: {} bytes (total so far: {} bytes)", task.id, idx, copied, total_bytes_written + copied);
+        }
+        total_bytes_written += copied;
     }
+    tracing::info!("[Download {}] Merge complete: {} total bytes written to {}", task.id, total_bytes_written, final_filename);
 
     // 7. Cleanup temp files and update DB status to completed
     let _ = std::fs::remove_dir_all(&temp_dir);
@@ -780,10 +954,23 @@ async fn download_segment(
         .await?;
 
     if !resp.status().is_success() {
-        return Err(anyhow::anyhow!("Segment download error. Status: {}", resp.status()));
+        return Err(anyhow::anyhow!("Segment download error. Status: {} URL: {}", resp.status(), url));
     }
 
     let bytes = resp.bytes().await?;
+
+    // Validate: reject if content looks like HTML error page or is suspiciously small
+    if bytes.len() < 16 {
+        tracing::warn!("[Segment] Too small ({} bytes). URL: {}", bytes.len(), url);
+        return Err(anyhow::anyhow!("Segment too small ({} bytes), likely error page. URL: {}", bytes.len(), url));
+    }
+    let head = &bytes[..bytes.len().min(32)];
+    let looks_like_html = head.starts_with(b"<!DOCTYPE") || head.starts_with(b"<!doctype") || head.starts_with(b"<html");
+    if looks_like_html {
+        tracing::warn!("[Segment] HTML content detected. URL: {}", url);
+        return Err(anyhow::anyhow!("Segment is HTML (likely error/expired page). URL: {}", url));
+    }
+
     let len = bytes.len() as u64;
 
     std::fs::write(dest, bytes)?;
