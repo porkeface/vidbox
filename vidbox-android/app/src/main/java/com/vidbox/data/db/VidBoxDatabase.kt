@@ -11,7 +11,7 @@ import com.vidbox.data.db.entity.*
 @Database(
     entities = [SourceEntity::class, FavoriteEntity::class, HistoryEntity::class, DownloadEntity::class],
     version = 1,
-    exportSchema = false
+    exportSchema = true
 )
 @TypeConverters(Converters::class)
 abstract class VidBoxDatabase : RoomDatabase() {

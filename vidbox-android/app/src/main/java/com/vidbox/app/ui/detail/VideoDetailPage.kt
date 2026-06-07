@@ -26,6 +26,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
@@ -50,9 +51,10 @@ fun VideoDetailPage(
     navController: NavController
 ) {
     val context = LocalContext.current
-    val db = VidBoxDatabase.getInstance(context)
-    val sourceRepository = SourceRepository(db.sourceDao())
-    val userDataRepository = UserDataRepository(db.favoriteDao(), db.historyDao())
+    val db = remember { VidBoxDatabase.getInstance(context) }
+    val sourceRepository = remember { SourceRepository(db.sourceDao()) }
+    val userDataRepository = remember { UserDataRepository(db.favoriteDao(), db.historyDao()) }
+    val downloadManager = remember { com.vidbox.app.download.DownloadManager(context) }
     val viewModel: VideoDetailViewModel = viewModel(
         factory = VideoDetailViewModelFactory(sourceRepository, userDataRepository)
     )
@@ -124,7 +126,7 @@ fun VideoDetailPage(
                             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
                         )
                     }
-                    items(video!!.episodes) { episode ->
+                    items(video!!.episodes, key = { it.id }) { episode ->
                         ListItem(
                             headlineContent = { Text(episode.name) },
                             leadingContent = {
@@ -144,7 +146,6 @@ fun VideoDetailPage(
                                 }
                             },
                             trailingContent = {
-                                val downloadManager = com.vidbox.app.download.DownloadManager(context)
                                 IconButton(onClick = { viewModel.downloadEpisode(episode, downloadManager) }) {
                                     Icon(Icons.Default.Download, contentDescription = "下载")
                                 }

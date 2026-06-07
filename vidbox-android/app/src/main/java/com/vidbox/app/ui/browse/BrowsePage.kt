@@ -17,12 +17,15 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -50,8 +53,8 @@ class BrowseViewModelFactory(
 @Composable
 fun BrowsePage(navController: NavController) {
     val context = LocalContext.current
-    val db = VidBoxDatabase.getInstance(context)
-    val sourceRepository = SourceRepository(db.sourceDao())
+    val db = remember { VidBoxDatabase.getInstance(context) }
+    val sourceRepository = remember { SourceRepository(db.sourceDao()) }
     val viewModel: BrowseViewModel = viewModel(factory = BrowseViewModelFactory(sourceRepository))
 
     val sources by viewModel.sources.collectAsState()
@@ -81,6 +84,10 @@ fun BrowsePage(navController: NavController) {
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 8.dp),
                 singleLine = true,
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                keyboardActions = KeyboardActions(onSearch = {
+                    if (searchQuery.isNotBlank()) viewModel.search(searchQuery)
+                }),
             )
 
             when {
@@ -99,7 +106,7 @@ fun BrowsePage(navController: NavController) {
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        items(videos) { video ->
+                        items(videos, key = { it.id }) { video ->
                             VideoCard(
                                 video = video,
                                 onClick = {

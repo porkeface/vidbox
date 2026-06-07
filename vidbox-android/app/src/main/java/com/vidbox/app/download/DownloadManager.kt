@@ -14,8 +14,8 @@ class DownloadManager(private val context: Context) {
     private val db = VidBoxDatabase.getInstance(context)
     private val repository = DownloadRepository(db.downloadDao())
 
-    fun enqueueDownload(download: DownloadEntity): Long {
-        val downloadId = kotlinx.coroutines.runBlocking { repository.insert(download) }
+    suspend fun enqueueDownload(download: DownloadEntity): Long {
+        val downloadId = repository.insert(download)
 
         val workRequest = OneTimeWorkRequestBuilder<DownloadWorker>()
             .setInputData(DownloadWorker.createInputData(downloadId))
@@ -30,11 +30,14 @@ class DownloadManager(private val context: Context) {
 
     fun pauseDownload(downloadId: Long) {
         workManager.cancelAllWorkByTag("download_$downloadId")
-        kotlinx.coroutines.runBlocking { repository.updateStatus(downloadId, DownloadStatus.PAUSED) }
     }
 
-    fun resumeDownload(downloadId: Long) {
-        val download = kotlinx.coroutines.runBlocking { repository.getById(downloadId) } ?: return
+    suspend fun updateStatusPaused(downloadId: Long) {
+        repository.updateStatus(downloadId, DownloadStatus.PAUSED)
+    }
+
+    suspend fun resumeDownload(downloadId: Long) {
+        val download = repository.getById(downloadId) ?: return
         val workRequest = OneTimeWorkRequestBuilder<DownloadWorker>()
             .setInputData(DownloadWorker.createInputData(downloadId))
             .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
@@ -43,12 +46,10 @@ class DownloadManager(private val context: Context) {
         workManager.enqueue(workRequest)
     }
 
-    fun deleteDownload(downloadId: Long) {
+    suspend fun deleteDownload(downloadId: Long) {
         workManager.cancelAllWorkByTag("download_$downloadId")
-        kotlinx.coroutines.runBlocking {
-            val download = repository.getById(downloadId)
-            download?.filePath?.let { File(it).delete() }
-            repository.delete(downloadId)
-        }
+        val download = repository.getById(downloadId)
+        download?.filePath?.let { File(it).delete() }
+        repository.delete(downloadId)
     }
 }

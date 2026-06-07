@@ -32,20 +32,22 @@ fun PlayerPage(
     val player = remember { VidBoxPlayer(context) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
 
+    // Initialize player during composition so AndroidView can access it
+    val exoPlayer = remember { player.initialize() }
+
     DisposableEffect(Unit) {
         val window = (context as? Activity)?.window
         window?.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        val exoPlayer = player.initialize()
         player.onError = { errorMessage = it }
+
+        // Start playback after initialization
+        if (isLocal) player.playLocal(url, savedPosition)
+        else player.playHls(url, savedPosition)
+
         onDispose {
             window?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
             player.release()
         }
-    }
-
-    LaunchedEffect(url) {
-        if (isLocal) player.playLocal(url, savedPosition)
-        else player.playHls(url, savedPosition)
     }
 
     Column(modifier = Modifier.fillMaxSize().background(Color.Black)) {
@@ -86,11 +88,11 @@ fun PlayerPage(
             AndroidView(
                 factory = { ctx ->
                     PlayerView(ctx).apply {
-                        this.player = player.player
                         useController = true
                         setShowBuffering(PlayerView.SHOW_BUFFERING_WHEN_PLAYING)
                     }
                 },
+                update = { view -> view.player = exoPlayer },
                 modifier = Modifier.fillMaxSize()
             )
         }

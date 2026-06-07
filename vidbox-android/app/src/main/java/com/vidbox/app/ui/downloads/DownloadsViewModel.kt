@@ -10,6 +10,7 @@ import com.vidbox.data.repository.DownloadRepository
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 class DownloadsViewModel(application: Application) : AndroidViewModel(application) {
     private val db = VidBoxDatabase.getInstance(application)
@@ -19,7 +20,16 @@ class DownloadsViewModel(application: Application) : AndroidViewModel(applicatio
     val downloads: StateFlow<List<DownloadEntity>> = repository.getAll()
         .stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
 
-    fun pauseDownload(downloadId: Long) = downloadManager.pauseDownload(downloadId)
-    fun resumeDownload(downloadId: Long) = downloadManager.resumeDownload(downloadId)
-    fun deleteDownload(downloadId: Long) = downloadManager.deleteDownload(downloadId)
+    fun pauseDownload(downloadId: Long) {
+        downloadManager.pauseDownload(downloadId)
+        viewModelScope.launch { downloadManager.updateStatusPaused(downloadId) }
+    }
+
+    fun resumeDownload(downloadId: Long) {
+        viewModelScope.launch { downloadManager.resumeDownload(downloadId) }
+    }
+
+    fun deleteDownload(downloadId: Long) {
+        viewModelScope.launch { downloadManager.deleteDownload(downloadId) }
+    }
 }

@@ -77,7 +77,7 @@ fun DownloadsPage(navController: NavController) {
                 contentPadding = PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                items(downloads) { download ->
+                items(downloads, key = { it.id }) { download ->
                     DownloadItem(
                         download = download,
                         onPlay = {

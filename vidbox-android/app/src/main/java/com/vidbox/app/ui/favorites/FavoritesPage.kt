@@ -30,7 +30,7 @@ fun FavoritesPage(navController: NavController) {
             }
         } else {
             LazyColumn(modifier = Modifier.padding(padding), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(favorites) { fav ->
+                items(favorites, key = { it.id }) { fav ->
                     Card(modifier = Modifier.fillMaxWidth().clickable { navController.navigate(Screen.VideoDetail.createRoute(fav.sourceId, fav.videoId)) }) {
                         Row(modifier = Modifier.padding(12.dp)) {
                             AsyncImage(model = fav.coverUrl, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.size(80.dp))

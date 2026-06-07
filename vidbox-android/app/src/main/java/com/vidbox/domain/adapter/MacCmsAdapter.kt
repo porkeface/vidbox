@@ -10,13 +10,16 @@ class MacCmsAdapter : SourceAdapter {
     override val sourceType = SourceType.MAC_CMS
     private val api = HttpClient.macCmsApi
 
+    private fun apiUrl(source: SourceEntity, path: String): String =
+        source.apiUrl.trimEnd('/') + "/$path"
+
     override suspend fun getCategories(source: SourceEntity): List<Category> {
-        val response = api.getTypes("${source.apiUrl}/types")
+        val response = api.getTypes(apiUrl(source, "types"))
         return response.list.map { Category(it.typeId, it.typeName) }
     }
 
     override suspend fun getVideoList(source: SourceEntity, categoryId: String?, page: Int): VideoListResult {
-        val response = api.getVideos("${source.apiUrl}/video", categoryId, page)
+        val response = api.getVideos(apiUrl(source, "video"), categoryId, page)
         return VideoListResult(
             items = response.list.map { it.toMovieVideo() },
             hasMore = response.page < response.pagecount,
@@ -25,7 +28,7 @@ class MacCmsAdapter : SourceAdapter {
     }
 
     override suspend fun search(source: SourceEntity, query: String, page: Int): VideoListResult {
-        val response = api.search("${source.apiUrl}/video", query, page)
+        val response = api.search(apiUrl(source, "video"), query, page)
         return VideoListResult(
             items = response.list.map { it.toMovieVideo() },
             hasMore = response.page < response.pagecount,
@@ -34,7 +37,7 @@ class MacCmsAdapter : SourceAdapter {
     }
 
     override suspend fun getVideoDetail(source: SourceEntity, videoId: String): MovieVideo {
-        val response = api.getVideoDetail("${source.apiUrl}/video", videoId)
+        val response = api.getVideoDetail(apiUrl(source, "video"), videoId)
         val detail = response.list.firstOrNull()
             ?: throw IllegalStateException("Video not found: $videoId")
         return detail.toMovieVideo()

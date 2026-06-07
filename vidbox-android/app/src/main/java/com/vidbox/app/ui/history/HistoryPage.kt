@@ -41,7 +41,7 @@ fun HistoryPage(navController: NavController) {
             }
         } else {
             LazyColumn(modifier = Modifier.padding(padding), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(history) { entry ->
+                items(history, key = { it.id }) { entry ->
                     Card(modifier = Modifier.fillMaxWidth().clickable { navController.navigate(Screen.VideoDetail.createRoute(entry.sourceId, entry.videoId)) }) {
                         Row(modifier = Modifier.padding(12.dp)) {
                             AsyncImage(model = entry.coverUrl, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.size(80.dp))

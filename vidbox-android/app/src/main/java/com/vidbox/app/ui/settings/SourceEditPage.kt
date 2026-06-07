@@ -40,6 +40,7 @@ fun SourceEditPage(sourceId: Long?, navController: NavController) {
     var apiUrl by remember { mutableStateOf("") }
     var apiKey by remember { mutableStateOf("") }
     var isEditing by remember { mutableStateOf(false) }
+    var createdAt by remember { mutableStateOf(System.currentTimeMillis()) }
 
     LaunchedEffect(sourceId) {
         if (sourceId != null) {
@@ -48,6 +49,7 @@ fun SourceEditPage(sourceId: Long?, navController: NavController) {
                 type = source.type
                 apiUrl = source.apiUrl
                 apiKey = source.apiKey ?: ""
+                createdAt = source.createdAt
                 isEditing = true
             }
         }
@@ -145,7 +147,8 @@ fun SourceEditPage(sourceId: Long?, navController: NavController) {
                                 name = name,
                                 type = type,
                                 apiUrl = apiUrl,
-                                apiKey = apiKey.ifBlank { null }
+                                apiKey = apiKey.ifBlank { null },
+                                createdAt = createdAt
                             )
                         )
                     } else {

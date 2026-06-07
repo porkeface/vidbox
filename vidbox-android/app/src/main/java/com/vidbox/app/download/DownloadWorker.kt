@@ -1,6 +1,7 @@
 package com.vidbox.app.download
 
 import android.content.Context
+import android.util.Log
 import androidx.work.*
 import com.vidbox.data.db.VidBoxDatabase
 import com.vidbox.data.repository.DownloadRepository
@@ -9,7 +10,6 @@ import com.vidbox.data.network.HttpClient
 import kotlinx.coroutines.*
 import okhttp3.Request
 import java.io.File
-import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 
 class DownloadWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
@@ -42,12 +42,14 @@ class DownloadWorker(context: Context, params: WorkerParameters) : CoroutineWork
             mergeSegments(tempDir, tsFile, segments.size)
 
             repository.updateStatus(downloadId, DownloadStatus.CONVERTING)
-            val outputFile = convertToMp4(tsFile, downloadId)
+            val outputFile = convertToMp4(tsFile)
 
             val downloadsDir = File(applicationContext.getExternalFilesDir(null), "downloads")
             downloadsDir.mkdirs()
             val extension = if (outputFile.name.endsWith(".mp4")) "mp4" else "ts"
-            val finalFile = File(downloadsDir, "${download.title}_${download.episodeName}.$extension")
+            val safeTitle = sanitizeFilename(download.title)
+            val safeEpisode = sanitizeFilename(download.episodeName)
+            val finalFile = File(downloadsDir, "${safeTitle}_${safeEpisode}.$extension")
             outputFile.copyTo(finalFile, overwrite = true)
 
             tempDir.deleteRecursively()
@@ -84,7 +86,7 @@ class DownloadWorker(context: Context, params: WorkerParameters) : CoroutineWork
                         val body = response.body?.bytes() ?: throw IllegalStateException("Empty segment")
                         File(tempDir, "seg_%05d.ts".format(index)).writeBytes(body)
                         val count = downloaded.incrementAndGet()
-                        withContext(Dispatchers.Main) { onProgress(count, segments.size) }
+                        onProgress(count, segments.size)
                     } finally {
                         semaphore.release()
                     }
@@ -105,31 +107,24 @@ class DownloadWorker(context: Context, params: WorkerParameters) : CoroutineWork
         }
     }
 
-    private fun convertToMp4(tsFile: File, downloadId: Long): File {
-        // 1. Try MediaExtractor + MediaMuxer
-        try {
+    private fun convertToMp4(tsFile: File): File {
+        return try {
             val mp4File = File(tsFile.parentFile, "output.mp4")
             MediaConverter.convert(tsFile, mp4File)
             tsFile.delete()
-            return mp4File
-        } catch (_: Exception) {}
-
-        // 2. Try ffmpeg-kit JNI
-        try {
-            val mp4File = File(tsFile.parentFile, "output.mp4")
-            val cmd = "-y -i ${tsFile.absolutePath} -c copy -movflags +faststart ${mp4File.absolutePath}"
-            val session = com.arthenica.ffmpegkit.FFmpegKit.execute(cmd)
-            if (session.returnCode.isValueSuccess && mp4File.exists()) {
-                tsFile.delete()
-                return mp4File
-            }
-        } catch (_: Exception) {}
-
-        // 3. Both failed, keep TS
-        return tsFile
+            mp4File
+        } catch (e: Exception) {
+            Log.e(TAG, "MediaConverter failed, keeping TS", e)
+            tsFile
+        }
     }
 
     companion object {
+        private const val TAG = "DownloadWorker"
+
         fun createInputData(downloadId: Long): Data = workDataOf("download_id" to downloadId)
+
+        private fun sanitizeFilename(name: String): String =
+            name.replace(Regex("[/\\\\:*?\"<>|\\s]+"), "_").take(100)
     }
 }

@@ -1,12 +1,14 @@
 package com.vidbox.app.download
 
 import com.vidbox.data.network.HttpClient
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import okhttp3.Request
 
 data class Segment(val url: String, val duration: Double)
 
 object M3u8Parser {
-    suspend fun parse(m3u8Url: String): List<Segment> {
+    suspend fun parse(m3u8Url: String): List<Segment> = withContext(Dispatchers.IO) {
         val client = HttpClient.downloadClient
         val request = Request.Builder().url(m3u8Url).build()
         val response = client.newCall(request).execute()
@@ -29,6 +31,6 @@ object M3u8Parser {
                 }
             }
         }
-        return segments
+        segments
     }
 }
