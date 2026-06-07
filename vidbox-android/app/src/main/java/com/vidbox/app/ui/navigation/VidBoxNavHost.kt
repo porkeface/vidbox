@@ -13,6 +13,8 @@ import com.vidbox.app.ui.favorites.FavoritesPage
 import com.vidbox.app.ui.history.HistoryPage
 import com.vidbox.app.ui.home.HomePage
 import com.vidbox.app.ui.player.PlayerPage
+import com.vidbox.app.ui.settings.SettingsPage
+import com.vidbox.app.ui.settings.SourceEditPage
 
 @Composable
 fun VidBoxNavHost(navController: NavHostController) {
@@ -50,6 +52,22 @@ fun VidBoxNavHost(navController: NavHostController) {
                 isLocal = isLocal,
                 onBack = { navController.popBackStack() }
             )
+        }
+        composable(Screen.Settings.route) {
+            SettingsPage(navController = navController)
+        }
+        composable(
+            "source/edit/{sourceId?}",
+            arguments = listOf(
+                navArgument("sourceId") {
+                    type = NavType.StringType
+                    nullable = true
+                    defaultValue = null
+                }
+            )
+        ) { backStackEntry ->
+            val sourceId = backStackEntry.arguments?.getString("sourceId")?.toLongOrNull()
+            SourceEditPage(sourceId = sourceId, navController = navController)
         }
     }
 }
