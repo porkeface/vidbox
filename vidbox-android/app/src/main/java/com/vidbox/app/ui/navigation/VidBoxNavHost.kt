@@ -2,14 +2,17 @@ package com.vidbox.app.ui.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.navArgument
 import com.vidbox.app.ui.browse.BrowsePage
 import com.vidbox.app.ui.detail.VideoDetailPage
 import com.vidbox.app.ui.downloads.DownloadsPage
 import com.vidbox.app.ui.favorites.FavoritesPage
 import com.vidbox.app.ui.history.HistoryPage
 import com.vidbox.app.ui.home.HomePage
+import com.vidbox.app.ui.player.PlayerPage
 
 @Composable
 fun VidBoxNavHost(navController: NavHostController) {
@@ -25,6 +28,28 @@ fun VidBoxNavHost(navController: NavHostController) {
             val videoId = backStackEntry.arguments?.getString("videoId")
                 ?: return@composable
             VideoDetailPage(sourceId = sourceId, videoId = videoId, navController = navController)
+        }
+        composable(
+            Screen.Player.route,
+            arguments = listOf(
+                navArgument("url") { type = NavType.StringType },
+                navArgument("title") { type = NavType.StringType; defaultValue = "" },
+                navArgument("isLocal") { type = NavType.BoolType; defaultValue = false }
+            )
+        ) { backStackEntry ->
+            val url = java.net.URLDecoder.decode(
+                backStackEntry.arguments?.getString("url") ?: "", "UTF-8"
+            )
+            val title = java.net.URLDecoder.decode(
+                backStackEntry.arguments?.getString("title") ?: "", "UTF-8"
+            )
+            val isLocal = backStackEntry.arguments?.getBoolean("isLocal") ?: false
+            PlayerPage(
+                url = url,
+                title = title,
+                isLocal = isLocal,
+                onBack = { navController.popBackStack() }
+            )
         }
     }
 }
