@@ -3,6 +3,8 @@ package com.vidbox.app.ui.detail
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.vidbox.app.download.DownloadManager
+import com.vidbox.data.db.entity.DownloadEntity
 import com.vidbox.data.db.entity.FavoriteEntity
 import com.vidbox.data.db.entity.SourceEntity
 import com.vidbox.data.repository.SourceRepository
@@ -78,6 +80,23 @@ class VideoDetailViewModel(
         val source = _source.value ?: throw IllegalStateException("Source not loaded")
         val adapter = SourceAdapterFactory.create(source.type)
         return adapter.resolvePlayUrl(source, episode)
+    }
+
+    fun downloadEpisode(episode: Episode, downloadManager: DownloadManager) {
+        val video = _video.value ?: return
+        val source = _source.value ?: return
+        viewModelScope.launch {
+            val playUrl = resolvePlayUrl(episode)
+            val download = DownloadEntity(
+                sourceId = source.id,
+                videoId = video.id,
+                title = video.title,
+                episodeName = episode.name,
+                coverUrl = video.coverUrl,
+                m3u8Url = playUrl
+            )
+            downloadManager.enqueueDownload(download)
+        }
     }
 }
 

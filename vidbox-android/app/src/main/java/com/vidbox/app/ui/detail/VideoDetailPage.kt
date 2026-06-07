@@ -1,6 +1,5 @@
 package com.vidbox.app.ui.detail
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
@@ -13,6 +12,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -128,18 +128,25 @@ fun VideoDetailPage(
                         ListItem(
                             headlineContent = { Text(episode.name) },
                             leadingContent = {
-                                Icon(Icons.Default.PlayArrow, contentDescription = null)
-                            },
-                            modifier = Modifier.clickable {
-                                scope.launch {
-                                    val playUrl = viewModel.resolvePlayUrl(episode)
-                                    navController.navigate(
-                                        Screen.Player.createRoute(
-                                            url = playUrl,
-                                            title = "${video!!.title} - ${episode.name}",
-                                            isLocal = false
+                                IconButton(onClick = {
+                                    scope.launch {
+                                        val playUrl = viewModel.resolvePlayUrl(episode)
+                                        navController.navigate(
+                                            Screen.Player.createRoute(
+                                                url = playUrl,
+                                                title = "${video!!.title} - ${episode.name}",
+                                                isLocal = false
+                                            )
                                         )
-                                    )
+                                    }
+                                }) {
+                                    Icon(Icons.Default.PlayArrow, contentDescription = "播放")
+                                }
+                            },
+                            trailingContent = {
+                                val downloadManager = com.vidbox.app.download.DownloadManager(context)
+                                IconButton(onClick = { viewModel.downloadEpisode(episode, downloadManager) }) {
+                                    Icon(Icons.Default.Download, contentDescription = "下载")
                                 }
                             }
                         )
