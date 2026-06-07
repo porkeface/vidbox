@@ -93,11 +93,12 @@ fun VideoDetailPage(
             isLoading -> LoadingSpinner(modifier = Modifier.padding(padding))
             error != null -> ErrorView(message = error!!, modifier = Modifier.padding(padding))
             video != null -> {
+                val v = video!!
                 LazyColumn(modifier = Modifier.padding(padding)) {
                     item {
                         AsyncImage(
-                            model = video!!.coverUrl,
-                            contentDescription = video!!.title,
+                            model = v.coverUrl,
+                            contentDescription = v.title,
                             contentScale = ContentScale.Crop,
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -107,13 +108,13 @@ fun VideoDetailPage(
                     item {
                         Column(modifier = Modifier.padding(16.dp)) {
                             Text(
-                                text = video!!.title,
+                                text = v.title,
                                 style = MaterialTheme.typography.headlineSmall
                             )
-                            if (!video!!.description.isNullOrBlank()) {
+                            if (!v.description.isNullOrBlank()) {
                                 Spacer(modifier = Modifier.height(8.dp))
                                 Text(
-                                    text = video!!.description!!,
+                                    text = v.description!!,
                                     style = MaterialTheme.typography.bodyMedium
                                 )
                             }
@@ -126,7 +127,7 @@ fun VideoDetailPage(
                             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
                         )
                     }
-                    items(video!!.episodes, key = { it.id }) { episode ->
+                    items(v.episodes, key = { it.id }) { episode ->
                         ListItem(
                             headlineContent = { Text(episode.name) },
                             leadingContent = {
@@ -136,7 +137,7 @@ fun VideoDetailPage(
                                         navController.navigate(
                                             Screen.Player.createRoute(
                                                 url = playUrl,
-                                                title = "${video!!.title} - ${episode.name}",
+                                                title = "${v.title} - ${episode.name}",
                                                 isLocal = false
                                             )
                                         )

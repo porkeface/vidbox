@@ -66,7 +66,7 @@ fun SettingsPage(navController: NavController) {
                     modifier = Modifier.padding(vertical = 8.dp)
                 )
             }
-            items(sources) { source ->
+            items(sources, key = { it.id }) { source ->
                 Card(
                     modifier = Modifier
                         .fillMaxWidth()

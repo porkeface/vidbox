@@ -12,6 +12,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material3.MenuAnchorType
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
@@ -106,7 +107,7 @@ fun SourceEditPage(sourceId: Long?, navController: NavController) {
                     label = { Text("类型") },
                     trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = typeExpanded) },
                     modifier = Modifier
-                        .menuAnchor()
+                        .menuAnchor(MenuAnchorType.PrimaryNotEditable)
                         .fillMaxWidth()
                 )
                 ExposedDropdownMenu(
@@ -157,7 +158,8 @@ fun SourceEditPage(sourceId: Long?, navController: NavController) {
                     navController.popBackStack()
                 },
                 modifier = Modifier.fillMaxWidth(),
-                enabled = name.isNotBlank() && apiUrl.isNotBlank()
+                enabled = name.isNotBlank() && apiUrl.isNotBlank() &&
+                    (apiUrl.startsWith("http://") || apiUrl.startsWith("https://"))
             ) {
                 Text(if (isEditing) "保存" else "添加")
             }

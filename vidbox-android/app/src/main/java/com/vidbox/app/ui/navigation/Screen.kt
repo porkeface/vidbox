@@ -3,9 +3,6 @@ package com.vidbox.app.ui.navigation
 sealed class Screen(val route: String) {
     object Home : Screen("home")
     object Browse : Screen("browse")
-    object Search : Screen("search/{query}") {
-        fun createRoute(query: String) = "search/$query"
-    }
     object VideoDetail : Screen("video/{sourceId}/{videoId}") {
         fun createRoute(sourceId: Long, videoId: String) = "video/$sourceId/$videoId"
     }

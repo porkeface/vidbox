@@ -1,6 +1,9 @@
 package com.vidbox.app.ui.navigation
 
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -17,8 +20,12 @@ import com.vidbox.app.ui.settings.SettingsPage
 import com.vidbox.app.ui.settings.SourceEditPage
 
 @Composable
-fun VidBoxNavHost(navController: NavHostController) {
-    NavHost(navController = navController, startDestination = Screen.Home.route) {
+fun VidBoxNavHost(navController: NavHostController, padding: PaddingValues = PaddingValues()) {
+    NavHost(
+        navController = navController,
+        startDestination = Screen.Home.route,
+        modifier = Modifier.padding(padding)
+    ) {
         composable(Screen.Home.route) { HomePage(navController) }
         composable(Screen.Browse.route) { BrowsePage(navController) }
         composable(Screen.Downloads.route) { DownloadsPage(navController) }

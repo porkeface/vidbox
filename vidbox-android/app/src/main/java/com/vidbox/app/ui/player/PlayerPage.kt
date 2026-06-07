@@ -10,12 +10,14 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.media3.common.Player
 import androidx.media3.ui.PlayerView
 import com.vidbox.app.player.VidBoxPlayer
 
@@ -31,16 +33,22 @@ fun PlayerPage(
     val context = LocalContext.current
     val player = remember { VidBoxPlayer(context) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
+    var isBuffering by remember { mutableStateOf(true) }
 
     // Initialize player during composition so AndroidView can access it
     val exoPlayer = remember { player.initialize() }
 
+    // Set callbacks BEFORE starting playback
     DisposableEffect(Unit) {
         val window = (context as? Activity)?.window
         window?.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        player.onError = { errorMessage = it }
 
-        // Start playback after initialization
+        player.onError = { errorMessage = it }
+        player.onPlaybackStateChanged = { state ->
+            isBuffering = state == Player.STATE_BUFFERING
+        }
+
+        // Start playback after callbacks are set
         if (isLocal) player.playLocal(url, savedPosition)
         else player.playHls(url, savedPosition)
 
@@ -83,7 +91,8 @@ fun PlayerPage(
                         val seekMs = (dragAmount * 100).toLong()
                         p.seekTo(p.currentPosition + seekMs)
                     }
-                }
+                },
+            contentAlignment = Alignment.Center
         ) {
             AndroidView(
                 factory = { ctx ->
@@ -95,6 +104,10 @@ fun PlayerPage(
                 update = { view -> view.player = exoPlayer },
                 modifier = Modifier.fillMaxSize()
             )
+
+            if (isBuffering) {
+                CircularProgressIndicator(color = Color.White)
+            }
         }
 
         errorMessage?.let { error ->

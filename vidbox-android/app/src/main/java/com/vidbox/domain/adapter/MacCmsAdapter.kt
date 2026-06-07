@@ -10,6 +10,11 @@ class MacCmsAdapter : SourceAdapter {
     override val sourceType = SourceType.MAC_CMS
     private val api = HttpClient.macCmsApi
 
+    companion object {
+        private val SOURCE_SEPARATOR = "\\$\\$\\$".toRegex()
+        private val EPISODE_SEPARATOR = "\\$".toRegex()
+    }
+
     private fun apiUrl(source: SourceEntity, path: String): String =
         source.apiUrl.trimEnd('/') + "/$path"
 
@@ -68,9 +73,9 @@ class MacCmsAdapter : SourceAdapter {
     private fun parsePlayUrl(playUrl: String?): List<Episode> {
         if (playUrl.isNullOrBlank()) return emptyList()
         // MacCMS format: "Episode1$url1#Episode2$url2$$$Episode1$url1#Episode2$url2"
-        val source = playUrl.split("\\$\\$\\$".toRegex()).firstOrNull() ?: return emptyList()
+        val source = playUrl.split(SOURCE_SEPARATOR).firstOrNull() ?: return emptyList()
         return source.split("#").mapIndexed { index, segment ->
-            val parts = segment.split("\\$".toRegex(), limit = 2)
+            val parts = segment.split(EPISODE_SEPARATOR, limit = 2)
             Episode(
                 id = index.toString(),
                 name = parts.getOrElse(0) { "Episode ${index + 1}" },

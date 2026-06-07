@@ -38,7 +38,7 @@ class MainActivity : ComponentActivity() {
                         }
                     }
                 ) { padding ->
-                    VidBoxNavHost(navController = navController)
+                    VidBoxNavHost(navController = navController, padding = padding)
                 }
             }
         }
