@@ -44,5 +44,6 @@ docs/
 openspec/
 downloads/
 **/downloads/
+!vidbox-android/app/src/main/java/com/vidbox/app/ui/downloads/
 vs_buildtools.exe
 *.apk
