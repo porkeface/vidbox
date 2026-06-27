@@ -1,6 +1,7 @@
 use axum::{
+    body::Body,
     extract::Query,
-    http::{HeaderMap, StatusCode},
+    http::{HeaderMap, HeaderValue, StatusCode},
     response::{IntoResponse, Response},
 };
 use serde::Deserialize;
@@ -42,8 +43,14 @@ pub async fn proxy_stream(
         .redirect(reqwest::redirect::Policy::limited(5))
         .timeout(std::time::Duration::from_secs(30));
 
-    if std::env::var("VIDBOX_PROXY_STREAMS").unwrap_or_default() != "true" {
+    // If VIDBOX_NO_PROXY is set, disable proxy for streaming
+    if std::env::var("VIDBOX_NO_PROXY").unwrap_or_default() == "true" {
         builder = builder.no_proxy();
+    } else if let Ok(proxy_url) = std::env::var("VIDBOX_HTTP_PROXY") {
+        // Use explicit proxy if set
+        if let Ok(proxy) = reqwest::Proxy::all(&proxy_url) {
+            builder = builder.proxy(proxy);
+        }
     }
 
     let client = builder.build().map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
@@ -105,6 +112,63 @@ pub async fn proxy_stream(
         response_headers.insert("accept-ranges", ar.clone());
     }
 
+    // For non-m3u8 content, stream directly without buffering
+    // First, check if this is an m3u8 by looking at content-type or URL
+    let content_type_str = upstream_headers
+        .get("content-type")
+        .and_then(|h| h.to_str().ok())
+        .unwrap_or("")
+        .to_string();
+
+    let is_likely_m3u8 = is_m3u8
+        || content_type_str.contains("mpegurl")
+        || content_type_str.contains("m3u8")
+        || content_type_str.contains("text/plain");
+
+    if !is_likely_m3u8 {
+        // Stream TS segments, MP4, etc. directly without buffering
+        let mut response_headers = HeaderMap::new();
+
+        // CORS headers
+        response_headers.insert("access-control-allow-origin", "*".parse().unwrap());
+        response_headers.insert("access-control-allow-headers", "*".parse().unwrap());
+        response_headers.insert("access-control-expose-headers", "*".parse().unwrap());
+
+        // Forward Range-related response headers
+        if let Some(cr) = upstream_headers.get("content-range") {
+            response_headers.insert("content-range", cr.clone());
+        }
+        if let Some(ar) = upstream_headers.get("accept-ranges") {
+            response_headers.insert("accept-ranges", ar.clone());
+        }
+        if let Some(cl) = upstream_headers.get("content-length") {
+            response_headers.insert("content-length", cl.clone());
+        }
+        if let Some(ct) = upstream_headers.get("content-type") {
+            response_headers.insert("content-type", ct.clone());
+        } else {
+            response_headers.insert("content-type", "application/octet-stream".parse().unwrap());
+        }
+
+        // Force attachment download if requested
+        if query.download.unwrap_or(false) {
+            if let Some(ref filename) = query.filename {
+                let encoded_filename = urlencoding::encode(filename);
+                let content_disp = format!("attachment; filename*=UTF-8''{}", encoded_filename);
+                if let Ok(hdr_val) = content_disp.parse() {
+                    response_headers.insert("content-disposition", hdr_val);
+                }
+            } else {
+                response_headers.insert("content-disposition", "attachment".parse().unwrap());
+            }
+        }
+
+        // Stream the response body directly
+        let stream = resp.bytes_stream();
+        return Ok((upstream_status, response_headers, Body::from_stream(stream)).into_response());
+    }
+
+    // For m3u8, we need to buffer and rewrite URLs
     let mut body_bytes = resp
         .bytes()
         .await
@@ -158,11 +222,23 @@ pub async fn proxy_stream(
 
     // Double-check: sniff the content to see if it's actually m3u8
     // (even if URL didn't look like m3u8, the content might be)
-    let content_is_m3u8 = is_m3u8 || {
-        let sniff = std::str::from_utf8(&body_bytes[..body_bytes.len().min(20)])
-            .unwrap_or("")
-            .trim_start();
-        sniff.starts_with("#EXTM3U") || sniff.starts_with("#EXT")
+    // IMPORTANT: If the URL looks like m3u8 but the response is HTML (e.g. 404 page),
+    // treat it as an error, not as m3u8 content.
+    let content_is_html = body_bytes.starts_with(b"<!DOCTYPE")
+        || body_bytes.starts_with(b"<!doctype")
+        || body_bytes.starts_with(b"<html")
+        || body_bytes.starts_with(b"<HTML");
+
+    let content_is_m3u8 = if content_is_html && is_m3u8 {
+        // URL looks like m3u8 but response is HTML - this is an error (e.g. 404)
+        false
+    } else {
+        is_m3u8 || {
+            let sniff = std::str::from_utf8(&body_bytes[..body_bytes.len().min(20)])
+                .unwrap_or("")
+                .trim_start();
+            sniff.starts_with("#EXTM3U") || sniff.starts_with("#EXT")
+        }
     };
 
     if content_is_m3u8 {
@@ -188,46 +264,16 @@ pub async fn proxy_stream(
 
         Ok((upstream_status, response_headers, rewritten.into_bytes()).into_response())
     } else {
-        // Not m3u8 — serve as-is (TS segments, MP4, etc.)
-        let mut final_status = upstream_status;
-        let mut final_body = body_bytes;
-
-        if upstream_status == StatusCode::OK {
-            if let Some(range_header) = headers.get("range") {
-                if let Ok(range_str) = range_header.to_str() {
-                    let total_length = final_body.len();
-                    if let Some((start, end)) = parse_range(range_str, total_length) {
-                        final_status = StatusCode::PARTIAL_CONTENT;
-                        response_headers.insert(
-                            "content-range",
-                            format!("bytes {}-{}/{}", start, end - 1, total_length).parse().unwrap(),
-                        );
-                        response_headers.insert("accept-ranges", "bytes".parse().unwrap());
-                        response_headers.insert("content-length", (end - start).to_string().parse().unwrap());
-                        final_body = final_body.slice(start..end);
-                    }
-                }
-            }
-        }
-
-        // If not sliced in-memory, and not sliced by upstream (i.e. not 206), forward content-length
-        if final_status != StatusCode::PARTIAL_CONTENT {
-            if let Some(cl) = upstream_headers.get("content-length") {
-                response_headers.insert("content-length", cl.clone());
-            }
-        }
-
-        if let Some(ct) = upstream_headers.get("content-type") {
-            response_headers.insert("content-type", ct.clone());
-        } else if check_url.ends_with(".ts") || check_url.contains(".ts?") {
-            response_headers.insert("content-type", "video/mp2t".parse().unwrap());
-        } else {
-            response_headers.insert(
-                "content-type",
-                "application/octet-stream".parse().unwrap(),
-            );
-        }
-        Ok((final_status, response_headers, final_body).into_response())
+        // Should not reach here - non-m3u8 should have been streamed above
+        // But as a fallback, serve as-is
+        response_headers.insert(
+            "content-type",
+            upstream_headers
+                .get("content-type")
+                .cloned()
+                .unwrap_or_else(|| "application/octet-stream".parse().unwrap()),
+        );
+        Ok((upstream_status, response_headers, body_bytes).into_response())
     }
 }
 
@@ -387,6 +433,60 @@ fn parse_range(range_str: &str, total_length: usize) -> Option<(usize, usize)> {
         }
         Some((start, end + 1))
     }
+}
+
+/// GET /image-proxy?url=<image_url>
+/// Proxies cover images to avoid CORS issues in the browser.
+pub async fn image_proxy(
+    Query(query): Query<ProxyQuery>,
+) -> Result<Response, StatusCode> {
+    let url = &query.url;
+
+    validate_external_url(url).map_err(|_| StatusCode::BAD_REQUEST)?;
+
+    let mut builder = reqwest::Client::builder()
+        .timeout(std::time::Duration::from_secs(10));
+
+    // Use proxy if configured
+    if let Ok(proxy_url) = std::env::var("VIDBOX_HTTP_PROXY") {
+        if let Ok(proxy) = reqwest::Proxy::all(&proxy_url) {
+            builder = builder.proxy(proxy);
+        }
+    }
+
+    let client = builder.build().map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
+
+    let resp = client
+        .get(url)
+        .header(
+            "User-Agent",
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+        )
+        .header("Accept", "image/webp,image/apng,image/*,*/*;q=0.8")
+        .send()
+        .await
+        .map_err(|_| StatusCode::BAD_GATEWAY)?;
+
+    let status = resp.status();
+    if !status.is_success() {
+        return Err(StatusCode::from_u16(status.as_u16()).unwrap_or(StatusCode::BAD_GATEWAY));
+    }
+
+    let content_type = resp
+        .headers()
+        .get("content-type")
+        .and_then(|h| h.to_str().ok())
+        .unwrap_or("image/jpeg")
+        .to_string();
+
+    let body = resp.bytes().await.map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
+
+    let mut headers = HeaderMap::new();
+    headers.insert("content-type", content_type.parse().unwrap_or(HeaderValue::from_static("image/jpeg")));
+    headers.insert("access-control-allow-origin", "*".parse().unwrap());
+    headers.insert("cache-control", "public, max-age=86400".parse().unwrap());
+
+    Ok((StatusCode::OK, headers, body).into_response())
 }
 
 #[cfg(test)]

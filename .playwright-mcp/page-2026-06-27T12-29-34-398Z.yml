@@ -1,0 +1,34 @@
+- generic [ref=e3]:
+  - banner [ref=e4]:
+    - navigation [ref=e5]:
+      - link "VidBox" [ref=e6] [cursor=pointer]:
+        - /url: /
+        - img [ref=e8]
+        - generic [ref=e11]: VidBox
+      - generic [ref=e12]:
+        - link "Browse" [ref=e13] [cursor=pointer]:
+          - /url: /
+          - text: Browse
+        - link "Favorites" [ref=e15] [cursor=pointer]:
+          - /url: /favorites
+        - link "History" [ref=e16] [cursor=pointer]:
+          - /url: /history
+        - link "Settings" [ref=e17] [cursor=pointer]:
+          - /url: /settings
+  - main [ref=e19]:
+    - generic [ref=e24]:
+      - generic [ref=e26]:
+        - generic:
+          - img
+        - textbox "Search across all active video sources..." [ref=e27]
+      - generic [ref=e28]:
+        - generic [ref=e29]:
+          - generic [ref=e30]: 全局搜索
+          - switch [checked] [ref=e31] [cursor=pointer]
+        - generic [ref=e32]:
+          - generic [ref=e33]: 去重合并
+          - switch [checked] [ref=e34] [cursor=pointer]
+    - generic [ref=e36]:
+      - img [ref=e38]
+      - paragraph [ref=e41]: No videos available for this source.
+      - paragraph [ref=e42]: Try searching for other keywords, checking your connection, or selecting another active source.

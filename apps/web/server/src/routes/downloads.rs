@@ -591,8 +591,14 @@ fn build_reqwest_client() -> anyhow::Result<reqwest::Client> {
         .redirect(reqwest::redirect::Policy::limited(5))
         .timeout(std::time::Duration::from_secs(30));
 
-    if std::env::var("VIDBOX_PROXY_STREAMS").unwrap_or_default() != "true" {
+    // If VIDBOX_NO_PROXY is set, disable proxy for streaming
+    if std::env::var("VIDBOX_NO_PROXY").unwrap_or_default() == "true" {
         builder = builder.no_proxy();
+    } else if let Ok(proxy_url) = std::env::var("VIDBOX_HTTP_PROXY") {
+        // Use explicit proxy if set
+        if let Ok(proxy) = reqwest::Proxy::all(&proxy_url) {
+            builder = builder.proxy(proxy);
+        }
     }
 
     Ok(builder.build()?)

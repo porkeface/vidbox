@@ -1,0 +1,371 @@
+- generic [ref=e3]:
+  - banner [ref=e4]:
+    - navigation [ref=e5]:
+      - link "VidBox" [ref=e6] [cursor=pointer]:
+        - /url: /
+        - img [ref=e8]
+        - generic [ref=e11]: VidBox
+      - generic [ref=e12]:
+        - link "Browse" [ref=e13] [cursor=pointer]:
+          - /url: /
+          - text: Browse
+        - link "Favorites" [ref=e15] [cursor=pointer]:
+          - /url: /favorites
+        - link "History" [ref=e16] [cursor=pointer]:
+          - /url: /history
+        - link "Settings" [ref=e17] [cursor=pointer]:
+          - /url: /settings
+  - main [ref=e19]:
+    - generic [ref=e44]:
+      - generic [ref=e45]:
+        - generic [ref=e405] [cursor=pointer]:
+          - generic [ref=e406]:
+            - generic [ref=e407]: ★ Featured Recommendation
+            - generic [ref=e408]: 中国动漫
+            - generic [ref=e409]: "2025"
+          - heading "光阴之外" [level=2] [ref=e410]
+          - paragraph [ref=e411]: 天地是万物众生的客舍，光阴是古往今来的过客。苍天残面张开诡异之眼，所视之处生灵涂炭，化为永恒的禁区。末世之中，因果随行，死地后生。
+        - generic:
+          - generic:
+            - generic:
+              - generic: ★ Featured Recommendation
+              - generic: 科幻片
+              - generic: "2026"
+            - heading "超级少女(2026)" [level=2]
+            - paragraph: 当一位冷酷无情、突如其来的劲敌突袭家园，卡拉·佐-艾尔（米莉·阿尔柯克 饰）——也就是“超级少女”——不得不与一位意想不到的同伴结盟，横跨星际，踏上一段交织复仇与正义的壮阔征途。 影片改编自DC漫画《超级少女：明日之女》。
+            - generic:
+              - generic: "Actors:"
+              - generic: 米莉·阿尔柯克 / 伊芙·雷德利
+        - generic:
+          - generic:
+            - generic:
+              - generic: ★ Featured Recommendation
+              - generic: 日本动漫
+              - generic: "2026"
+            - heading "轻松熊" [level=2]
+            - paragraph: San-X株式会社（总部：东京都千代田区）欣然宣布，原定于2024年10月改编为动画的轻松熊短篇动画，现已确定将于2026年4月在电视上播出。此外，今日还公开了轻松熊、小白熊、黄鸡和小鸡熊的宣传图、角色介绍及介绍文字。为配合此次消息，轻松熊短篇动画
+        - generic:
+          - generic:
+            - generic:
+              - generic: ★ Featured Recommendation
+              - generic: 日本动漫
+              - generic: "2026"
+            - heading "小书痴的下克上领主的养女" [level=2]
+            - paragraph: 打造一个所有人都能读到书的世界成为神殿的青衣见习巫女的梅茵，和路兹、多莉以及孤儿院的孩子们一起制作了儿童用的圣典绘本。对书本的热情有增无减的梅茵，赋予了约翰与海蒂"古腾堡"的封号后，向下一个目标"活版印刷"迈进。然而，梅茵的前方却是一片乌云笼罩。察觉到拥有强大魔力与奇异知识的梅茵具有利用价值的贵族、以及对梅茵怀恨在心的贵族，暗中盯上了梅茵。
+            - generic:
+              - generic: "Actors:"
+              - generic: 井口裕香 / 速水奖 / 井上和彦 / 高山南 / 寺崎裕香 / 森川智之 / 井上喜久子 / 梅原裕一郎 / 濑户麻沙美 / 东山奈央 / 子安武人 / 前野智昭 / 田村睦心 / 狩野翔 / 三瓶由布子 / 安野希世乃 / 中岛爱 / 小山刚志 / 折笠富美子 / 白井悠介 / 山下诚一郎 / 宫泽清子 / 田村由香里 / 小山茉美 / 山路和弘 / 福原克己
+        - generic:
+          - generic:
+            - generic:
+              - generic: ★ Featured Recommendation
+              - generic: 日本动漫
+              - generic: "2026"
+            - heading "入间同学入魔了第四季" [level=2]
+            - paragraph: 《入间同学入魔了！第四季》剧情简介：铃木入间隐瞒着自己人类的身份，就读于恶魔学校巴比斯。他结识了许多恶魔朋友，并逐渐融入了恶魔世界，在各种活动中扮演着重要角色！他在恶魔世界中迅速晋升，成为校内外的焦点人物。入间即将面临的下一个挑战是音乐祭，这将考验他所在班级的团结！学校给他布置了一个前所未有的艰巨任务：带领他所在的异常班13名成员全部达到“第四名”的成绩。而赢得这场音乐祭，作为他们晋级的最后机会，更是势在必行。然而，班里却有一个“不允许出风头”的恶魔……入间和他的同学们最终能否以13人团队的形式，携手登上
+            - generic:
+              - generic: "Actors:"
+              - generic: 村濑步 / 三木真一郎 / 朝井彩加 / 木村良平 / 佐藤拓也 / 柿原彻也 / 山谷祥生 / 大河元气 / 梶原岳人 / 吉永拓斗 / 土岐隼一 / 本渡枫 / 东山奈央 / 早见沙织 / 黑田崇矢 / 小野大辅 / 斋贺光希
+      - generic [ref=e412]:
+        - button "Go to slide 1" [ref=e413] [cursor=pointer]
+        - button "Go to slide 2" [ref=e414] [cursor=pointer]
+        - button "Go to slide 3" [ref=e415] [cursor=pointer]
+        - button "Go to slide 4" [ref=e416] [cursor=pointer]
+        - button "Go to slide 5" [ref=e417] [cursor=pointer]
+      - button "Previous slide" [ref=e418] [cursor=pointer]:
+        - img [ref=e419]
+      - button "Next slide" [ref=e421] [cursor=pointer]:
+        - img [ref=e422]
+    - generic [ref=e73]:
+      - generic [ref=e74]:
+        - img [ref=e75]
+        - generic [ref=e77]: Active Sources
+      - generic [ref=e78]:
+        - button "暴风采集(BFZY) maccms" [ref=e79] [cursor=pointer]:
+          - generic [ref=e83]: 暴风采集(BFZY)
+          - generic [ref=e84]: maccms
+        - button "量子采集(Liangzi) maccms" [ref=e85] [cursor=pointer]:
+          - generic [ref=e86]: 量子采集(Liangzi)
+          - generic [ref=e87]: maccms
+        - button "非凡采集(FeiFan) maccms" [ref=e88] [cursor=pointer]:
+          - generic [ref=e89]: 非凡采集(FeiFan)
+          - generic [ref=e90]: maccms
+        - button "红牛采集(HongNiu) maccms" [ref=e91] [cursor=pointer]:
+          - generic [ref=e92]: 红牛采集(HongNiu)
+          - generic [ref=e93]: maccms
+        - button "快车采集(Kuaiche) maccms" [ref=e94] [cursor=pointer]:
+          - generic [ref=e95]: 快车采集(Kuaiche)
+          - generic [ref=e96]: maccms
+        - button "金鹰采集(JinYing) maccms" [active] [ref=e97] [cursor=pointer]:
+          - generic [ref=e98]: 金鹰采集(JinYing)
+          - generic [ref=e99]: maccms
+        - button "卧龙采集(WoLong) maccms" [ref=e100] [cursor=pointer]:
+          - generic [ref=e101]: 卧龙采集(WoLong)
+          - generic [ref=e102]: maccms
+    - generic [ref=e24]:
+      - generic [ref=e26]:
+        - generic:
+          - img
+        - textbox "Search across all active video sources..." [ref=e27]
+      - generic [ref=e28]:
+        - generic [ref=e29]:
+          - generic [ref=e30]: 全局搜索
+          - switch [checked] [ref=e31] [cursor=pointer]
+        - generic [ref=e32]:
+          - generic [ref=e33]: 去重合并
+          - switch [checked] [ref=e34] [cursor=pointer]
+    - generic [ref=e427]:
+      - button "All Categories" [ref=e428] [cursor=pointer]
+      - button "电视剧" [ref=e429] [cursor=pointer]
+      - button "电影" [ref=e430] [cursor=pointer]
+      - button "欧美剧" [ref=e431] [cursor=pointer]
+      - button "香港剧" [ref=e432] [cursor=pointer]
+      - button "韩剧" [ref=e433] [cursor=pointer]
+      - button "日剧" [ref=e434] [cursor=pointer]
+      - button "马泰剧" [ref=e435] [cursor=pointer]
+      - button "伦理片" [ref=e436] [cursor=pointer]
+      - button "动作片" [ref=e437] [cursor=pointer]
+      - button "爱情片" [ref=e438] [cursor=pointer]
+      - button "喜剧片" [ref=e439] [cursor=pointer]
+      - button "科幻片" [ref=e440] [cursor=pointer]
+      - button "恐怖片" [ref=e441] [cursor=pointer]
+      - button "剧情片" [ref=e442] [cursor=pointer]
+      - button "战争片" [ref=e443] [cursor=pointer]
+      - button "记录片" [ref=e444] [cursor=pointer]
+      - button "动漫" [ref=e445] [cursor=pointer]
+      - button "内地剧" [ref=e446] [cursor=pointer]
+      - button "动画片" [ref=e447] [cursor=pointer]
+      - button "中国动漫" [ref=e448] [cursor=pointer]
+      - button "日本动漫" [ref=e449] [cursor=pointer]
+      - button "欧美动漫" [ref=e450] [cursor=pointer]
+      - button "综艺" [ref=e451] [cursor=pointer]
+      - button "台湾剧" [ref=e452] [cursor=pointer]
+      - button "体育赛事" [ref=e453] [cursor=pointer]
+      - button "短剧" [ref=e454] [cursor=pointer]
+      - button "预告片" [ref=e455] [cursor=pointer]
+      - button "足球" [ref=e456] [cursor=pointer]
+      - button "篮球" [ref=e457] [cursor=pointer]
+      - button "台球" [ref=e458] [cursor=pointer]
+      - button "其他赛事" [ref=e459] [cursor=pointer]
+    - generic [ref=e36]:
+      - button "光阴之外 中国动漫 第28集 光阴之外 2025 • 中国大陆" [ref=e460] [cursor=pointer]:
+        - generic [ref=e461]:
+          - img "光阴之外" [ref=e462]
+          - generic [ref=e464]: 中国动漫
+          - generic [ref=e465]: 第28集
+        - generic [ref=e466]:
+          - heading "光阴之外" [level=3] [ref=e467]
+          - generic [ref=e468]:
+            - generic [ref=e469]: "2025"
+            - generic [ref=e470]: •
+            - generic [ref=e471]: 中国大陆
+      - button "超级少女(2026) 科幻片 正片 超级少女(2026) 2026 • 美国" [ref=e472] [cursor=pointer]:
+        - generic [ref=e473]:
+          - img "超级少女(2026)" [ref=e474]
+          - generic [ref=e476]: 科幻片
+          - generic [ref=e477]: 正片
+        - generic [ref=e478]:
+          - heading "超级少女(2026)" [level=3] [ref=e479]
+          - generic [ref=e480]:
+            - generic [ref=e481]: "2026"
+            - generic [ref=e482]: •
+            - generic [ref=e483]: 美国
+      - button "轻松熊 日本动漫 第13集 轻松熊 2026 • 日本" [ref=e484] [cursor=pointer]:
+        - generic [ref=e485]:
+          - img "轻松熊" [ref=e486]
+          - generic [ref=e488]: 日本动漫
+          - generic [ref=e489]: 第13集
+        - generic [ref=e490]:
+          - heading "轻松熊" [level=3] [ref=e491]
+          - generic [ref=e492]:
+            - generic [ref=e493]: "2026"
+            - generic [ref=e494]: •
+            - generic [ref=e495]: 日本
+      - button "小书痴的下克上领主的养女 日本动漫 第12集 小书痴的下克上领主的养女 2026 • 日本" [ref=e496] [cursor=pointer]:
+        - generic [ref=e497]:
+          - img "小书痴的下克上领主的养女" [ref=e498]
+          - generic [ref=e500]: 日本动漫
+          - generic [ref=e501]: 第12集
+        - generic [ref=e502]:
+          - heading "小书痴的下克上领主的养女" [level=3] [ref=e503]
+          - generic [ref=e504]:
+            - generic [ref=e505]: "2026"
+            - generic [ref=e506]: •
+            - generic [ref=e507]: 日本
+      - button "入间同学入魔了第四季 日本动漫 第13集 入间同学入魔了第四季 2026 • 日本" [ref=e508] [cursor=pointer]:
+        - generic [ref=e509]:
+          - img "入间同学入魔了第四季" [ref=e510]
+          - generic [ref=e512]: 日本动漫
+          - generic [ref=e513]: 第13集
+        - generic [ref=e514]:
+          - heading "入间同学入魔了第四季" [level=3] [ref=e515]
+          - generic [ref=e516]:
+            - generic [ref=e517]: "2026"
+            - generic [ref=e518]: •
+            - generic [ref=e519]: 日本
+      - button "生活拉里与不快乐的追求 一部美国史 记录片 第1集 生活拉里与不快乐的追求 一部美国史 2026 • 美国" [ref=e520] [cursor=pointer]:
+        - generic [ref=e521]:
+          - img "生活拉里与不快乐的追求 一部美国史" [ref=e522]
+          - generic [ref=e524]: 记录片
+          - generic [ref=e525]: 第1集
+        - generic [ref=e526]:
+          - heading "生活拉里与不快乐的追求 一部美国史" [level=3] [ref=e527]
+          - generic [ref=e528]:
+            - generic [ref=e529]: "2026"
+            - generic [ref=e530]: •
+            - generic [ref=e531]: 美国
+      - button "你好！老己 短剧 全集完结 你好！老己 2026 • 中国大陆" [ref=e532] [cursor=pointer]:
+        - generic [ref=e533]:
+          - img "你好！老己" [ref=e534]
+          - generic [ref=e536]: 短剧
+          - generic [ref=e537]: 全集完结
+        - generic [ref=e538]:
+          - heading "你好！老己" [level=3] [ref=e539]
+          - generic [ref=e540]:
+            - generic [ref=e541]: "2026"
+            - generic [ref=e542]: •
+            - generic [ref=e543]: 中国大陆
+      - button "侠左，剑右 短剧 全集完结 侠左，剑右 2026 • 中国大陆" [ref=e544] [cursor=pointer]:
+        - generic [ref=e545]:
+          - img "侠左，剑右" [ref=e546]
+          - generic [ref=e548]: 短剧
+          - generic [ref=e549]: 全集完结
+        - generic [ref=e550]:
+          - heading "侠左，剑右" [level=3] [ref=e551]
+          - generic [ref=e552]:
+            - generic [ref=e553]: "2026"
+            - generic [ref=e554]: •
+            - generic [ref=e555]: 中国大陆
+      - button "爱情有烟火 内地剧 第26集 爱情有烟火 2026 • 中国大陆" [ref=e556] [cursor=pointer]:
+        - generic [ref=e557]:
+          - img "爱情有烟火" [ref=e558]
+          - generic [ref=e560]: 内地剧
+          - generic [ref=e561]: 第26集
+        - generic [ref=e562]:
+          - heading "爱情有烟火" [level=3] [ref=e563]
+          - generic [ref=e564]:
+            - generic [ref=e565]: "2026"
+            - generic [ref=e566]: •
+            - generic [ref=e567]: 中国大陆
+      - button "滢滢一顾 短剧 全集完结 滢滢一顾 2026 • 中国大陆" [ref=e568] [cursor=pointer]:
+        - generic [ref=e569]:
+          - img "滢滢一顾" [ref=e570]
+          - generic [ref=e572]: 短剧
+          - generic [ref=e573]: 全集完结
+        - generic [ref=e574]:
+          - heading "滢滢一顾" [level=3] [ref=e575]
+          - generic [ref=e576]:
+            - generic [ref=e577]: "2026"
+            - generic [ref=e578]: •
+            - generic [ref=e579]: 中国大陆
+      - button "夜色正浓（2026） 短剧 全集完结 夜色正浓（2026） 2026 • 中国大陆" [ref=e580] [cursor=pointer]:
+        - generic [ref=e581]:
+          - img "夜色正浓（2026）" [ref=e582]
+          - generic [ref=e584]: 短剧
+          - generic [ref=e585]: 全集完结
+        - generic [ref=e586]:
+          - heading "夜色正浓（2026）" [level=3] [ref=e587]
+          - generic [ref=e588]:
+            - generic [ref=e589]: "2026"
+            - generic [ref=e590]: •
+            - generic [ref=e591]: 中国大陆
+      - button "我叫赵山河 短剧 全集完结 我叫赵山河 2026 • 中国大陆" [ref=e592] [cursor=pointer]:
+        - generic [ref=e593]:
+          - img "我叫赵山河" [ref=e594]
+          - generic [ref=e596]: 短剧
+          - generic [ref=e597]: 全集完结
+        - generic [ref=e598]:
+          - heading "我叫赵山河" [level=3] [ref=e599]
+          - generic [ref=e600]:
+            - generic [ref=e601]: "2026"
+            - generic [ref=e602]: •
+            - generic [ref=e603]: 中国大陆
+      - button "重回八零，俏媳妇改造废物老公 短剧 全集完结 重回八零，俏媳妇改造废物老公 2026 • 中国大陆" [ref=e604] [cursor=pointer]:
+        - generic [ref=e605]:
+          - img "重回八零，俏媳妇改造废物老公" [ref=e606]
+          - generic [ref=e608]: 短剧
+          - generic [ref=e609]: 全集完结
+        - generic [ref=e610]:
+          - heading "重回八零，俏媳妇改造废物老公" [level=3] [ref=e611]
+          - generic [ref=e612]:
+            - generic [ref=e613]: "2026"
+            - generic [ref=e614]: •
+            - generic [ref=e615]: 中国大陆
+      - button "斗破苍穹 年番 中国动漫 第205集 斗破苍穹 年番 2022 • 中国大陆" [ref=e616] [cursor=pointer]:
+        - generic [ref=e617]:
+          - img "斗破苍穹 年番" [ref=e618]
+          - generic [ref=e620]: 中国动漫
+          - generic [ref=e621]: 第205集
+        - generic [ref=e622]:
+          - heading "斗破苍穹 年番" [level=3] [ref=e623]
+          - generic [ref=e624]:
+            - generic [ref=e625]: "2022"
+            - generic [ref=e626]: •
+            - generic [ref=e627]: 中国大陆
+      - button "被做局后，我成天庭管理员第一季 短剧 全集完结 被做局后，我成天庭管理员第一季 2026 • 中国大陆" [ref=e628] [cursor=pointer]:
+        - generic [ref=e629]:
+          - img "被做局后，我成天庭管理员第一季" [ref=e630]
+          - generic [ref=e632]: 短剧
+          - generic [ref=e633]: 全集完结
+        - generic [ref=e634]:
+          - heading "被做局后，我成天庭管理员第一季" [level=3] [ref=e635]
+          - generic [ref=e636]:
+            - generic [ref=e637]: "2026"
+            - generic [ref=e638]: •
+            - generic [ref=e639]: 中国大陆
+      - button "谢总我的离婚费涨价了 短剧 全集完结 谢总我的离婚费涨价了 2026 • 中国大陆" [ref=e640] [cursor=pointer]:
+        - generic [ref=e641]:
+          - img "谢总我的离婚费涨价了" [ref=e642]
+          - generic [ref=e644]: 短剧
+          - generic [ref=e645]: 全集完结
+        - generic [ref=e646]:
+          - heading "谢总我的离婚费涨价了" [level=3] [ref=e647]
+          - generic [ref=e648]:
+            - generic [ref=e649]: "2026"
+            - generic [ref=e650]: •
+            - generic [ref=e651]: 中国大陆
+      - button "非常偶像KEY 日本动漫 第15集完结 非常偶像KEY 1994 • 日本" [ref=e652] [cursor=pointer]:
+        - generic [ref=e653]:
+          - img "非常偶像KEY" [ref=e654]
+          - generic [ref=e656]: 日本动漫
+          - generic [ref=e657]: 第15集完结
+        - generic [ref=e658]:
+          - heading "非常偶像KEY" [level=3] [ref=e659]
+          - generic [ref=e660]:
+            - generic [ref=e661]: "1994"
+            - generic [ref=e662]: •
+            - generic [ref=e663]: 日本
+      - button "隐婚试爱，沉溺他的温柔 短剧 全集完结 隐婚试爱，沉溺他的温柔 2026 • 中国大陆" [ref=e664] [cursor=pointer]:
+        - generic [ref=e665]:
+          - img "隐婚试爱，沉溺他的温柔" [ref=e666]
+          - generic [ref=e668]: 短剧
+          - generic [ref=e669]: 全集完结
+        - generic [ref=e670]:
+          - heading "隐婚试爱，沉溺他的温柔" [level=3] [ref=e671]
+          - generic [ref=e672]:
+            - generic [ref=e673]: "2026"
+            - generic [ref=e674]: •
+            - generic [ref=e675]: 中国大陆
+      - button "荒年分家肉满仓，穿越旺翻旮旯乡 短剧 全集完结 荒年分家肉满仓，穿越旺翻旮旯乡 2026 • 中国大陆" [ref=e676] [cursor=pointer]:
+        - generic [ref=e677]:
+          - img "荒年分家肉满仓，穿越旺翻旮旯乡" [ref=e678]
+          - generic [ref=e680]: 短剧
+          - generic [ref=e681]: 全集完结
+        - generic [ref=e682]:
+          - heading "荒年分家肉满仓，穿越旺翻旮旯乡" [level=3] [ref=e683]
+          - generic [ref=e684]:
+            - generic [ref=e685]: "2026"
+            - generic [ref=e686]: •
+            - generic [ref=e687]: 中国大陆
+      - button "死对头齐穿书90成妯娌，抱团哄婆婆 短剧 全集完结 死对头齐穿书90成妯娌，抱团哄婆婆 2026 • 中国大陆" [ref=e688] [cursor=pointer]:
+        - generic [ref=e689]:
+          - img "死对头齐穿书90成妯娌，抱团哄婆婆" [ref=e690]
+          - generic [ref=e692]: 短剧
+          - generic [ref=e693]: 全集完结
+        - generic [ref=e694]:
+          - heading "死对头齐穿书90成妯娌，抱团哄婆婆" [level=3] [ref=e695]
+          - generic [ref=e696]:
+            - generic [ref=e697]: "2026"
+            - generic [ref=e698]: •
+            - generic [ref=e699]: 中国大陆
+    - generic [ref=e704]: Loading more videos...

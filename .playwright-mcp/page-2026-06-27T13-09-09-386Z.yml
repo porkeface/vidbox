@@ -1,0 +1,50 @@
+- generic [ref=e3]:
+  - banner [ref=e4]:
+    - navigation [ref=e5]:
+      - link "VidBox" [ref=e6] [cursor=pointer]:
+        - /url: /
+        - img [ref=e8]
+        - generic [ref=e11]: VidBox
+      - generic [ref=e12]:
+        - link "Browse" [ref=e13] [cursor=pointer]:
+          - /url: /
+        - link "Favorites" [ref=e15] [cursor=pointer]:
+          - /url: /favorites
+        - link "History" [ref=e16] [cursor=pointer]:
+          - /url: /history
+        - link "Settings" [ref=e17] [cursor=pointer]:
+          - /url: /settings
+  - main [ref=e376]:
+    - button "Back to Browse" [ref=e377] [cursor=pointer]:
+      - img [ref=e378]
+      - text: Back to Browse
+    - generic [ref=e380]:
+      - generic [ref=e381]:
+        - generic [ref=e389]: LOADING STREAM
+        - generic [ref=e390]:
+          - generic [ref=e391]:
+            - heading "上位行动" [level=1] [ref=e392]
+            - button "Bookmark" [ref=e393] [cursor=pointer]:
+              - img [ref=e394]
+              - generic [ref=e396]: Bookmark
+          - generic [ref=e397]:
+            - generic [ref=e398]: 喜剧片
+            - generic [ref=e399]: "2025"
+            - generic [ref=e400]: 美国
+            - generic [ref=e401]: 更新至HD
+          - generic [ref=e402]:
+            - heading "Overview" [level=3] [ref=e403]
+            - paragraph [ref=e404]: 六位初出茅庐的好莱坞新人获得了绝无仅有的机会，可以去盗窃一位亏待了他们的制片人的财物，并窃取他的最佳影片奖。
+          - generic [ref=e405]:
+            - generic [ref=e406]:
+              - generic [ref=e407]: Director
+              - text: 杰弗里·斯科特·柯林斯
+            - generic [ref=e408]:
+              - generic [ref=e409]: Cast Members
+              - text: 雷诺·维尔森, 格雷格·亨利, 索菲娅·阿里, 中村苏西, 塞德里克·凯尔斯, 迪伦·普莱费尔, 杰克逊·佩斯, 乔丹·克莱尔·罗宾斯, 杰米·李, 阿德希尔·卡尔安, Ryan O&amp;#039;Flanagan, Clara Wilsey, Kemma Filby, 约翰·维伊, Tricia Cruz, Shaina Vorspan, Geo Lee
+          - generic [ref=e411]: "#喜剧"
+      - generic [ref=e413]:
+        - generic [ref=e414]:
+          - heading "Episodes List" [level=3] [ref=e415]
+          - generic [ref=e416]: 1 available
+        - button "EP1" [ref=e418] [cursor=pointer]

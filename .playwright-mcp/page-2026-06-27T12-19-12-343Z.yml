@@ -1,0 +1,288 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - generic [ref=e4]:
+      - link "神马影院" [ref=e6] [cursor=pointer]:
+        - /url: /
+        - img "神马影院" [ref=e7]
+      - generic [ref=e10]:
+        - generic [ref=e11]:
+          - textbox "搜索电影、电视剧、综艺、动漫" [ref=e12]
+          - button "" [ref=e13] [cursor=pointer]:
+            - generic [ref=e14]: 
+        - text: 
+      - generic [ref=e16]:
+        - generic [ref=e17]:
+          - generic [ref=e19] [cursor=pointer]: 
+          - generic:
+            - generic:
+              - list:
+                - listitem:
+                  - generic: 
+                  - strong: 我的观影记录
+                - listitem:
+                  - link "正片 神奇4侠：初露锋芒":
+                    - /url: https://www.shenma99.com/zaixian/shenqi4xiachulufengmang-1-1/
+                    - generic: 正片
+                    - text: 神奇4侠：初露锋芒
+                - listitem:
+                  - link "清空":
+                    - /url: ""
+                - text: ">"
+        - text: 
+    - generic [ref=e20]:
+      - list [ref=e22]:
+        - group "1 / 8" [ref=e23]:
+          - link " 首页" [ref=e24] [cursor=pointer]:
+            - /url: /
+            - text: 
+            - generic [ref=e25]: 
+            - text: 首页
+        - listitem [ref=e26]
+        - group "2 / 8" [ref=e27]:
+          - link " 电视剧" [ref=e28] [cursor=pointer]:
+            - /url: /fenlei/dianshiju/
+            - text: 
+            - generic [ref=e29]: 
+            - text: 电视剧
+        - group "3 / 8" [ref=e30]:
+          - link " 电影" [ref=e31] [cursor=pointer]:
+            - /url: /fenlei/dianying/
+            - text: 
+            - generic [ref=e32]: 
+            - text: 电影
+        - group "4 / 8" [ref=e33]:
+          - link " 短剧" [ref=e34] [cursor=pointer]:
+            - /url: /fenlei/duanju/
+            - text: 
+            - generic [ref=e35]: 
+            - text: 短剧
+        - group "5 / 8" [ref=e36]:
+          - link " 动漫" [ref=e37] [cursor=pointer]:
+            - /url: /fenlei/dongman/
+            - text: 
+            - generic [ref=e38]: 
+            - text: 动漫
+        - group "6 / 8" [ref=e39]:
+          - link " 综艺" [ref=e40] [cursor=pointer]:
+            - /url: /fenlei/zongyi/
+            - text: 
+            - generic [ref=e41]: 
+            - text: 综艺
+        - listitem [ref=e42]
+        - group "7 / 8" [ref=e43]:
+          - link " 更新" [ref=e44] [cursor=pointer]:
+            - /url: /label/new/
+            - text: 
+            - generic [ref=e45]: 
+            - text: 更新
+        - group "8 / 8" [ref=e46]:
+          - link " 热榜" [ref=e47] [cursor=pointer]:
+            - /url: /label/hot/
+            - text: 
+            - generic [ref=e48]: 
+            - text: 热榜
+      - text:   
+    - generic [ref=e50]:
+      - generic [ref=e52]:
+        - generic [ref=e55]:
+          - table:
+            - rowgroup:
+              - row:
+                - cell:
+                  - iframe [ref=e56]:
+                    - generic [ref=f3e2]:
+                      - generic [ref=f3e3]:
+                        - generic:
+                          - generic:
+                            - img
+                      - generic [ref=f3e6]:
+                        - generic [ref=f3e7]:
+                          - button [ref=f3e8] [cursor=pointer]:
+                            - img [ref=f3e9]
+                          - button [ref=f3e12] [cursor=pointer]:
+                            - img [ref=f3e14]
+                          - generic [ref=f3e16]: 0:00 / 0:00
+                        - generic [ref=f3e17]:
+                          - generic [ref=f3e18]:
+                            - button [ref=f3e19] [cursor=pointer]:
+                              - img [ref=f3e21]
+                            - generic:
+                              - generic:
+                                - generic:
+                                  - generic: 速度
+                                  - generic:
+                                    - img
+                                - generic:
+                                  - generic: 洗脑循环
+                          - button [ref=f3e24] [cursor=pointer]:
+                            - img [ref=f3e26]
+                        - generic [ref=f3e28] [cursor=pointer]:
+                          - generic: 00:00
+        - generic [ref=e57]:
+          - generic [ref=e59]:
+            - heading "神奇4侠：初露锋芒" [level=1] [ref=e60]:
+              - link "神奇4侠：初露锋芒" [ref=e61] [cursor=pointer]:
+                - /url: /juqing/shenqi4xiachulufengmang/
+            - generic [ref=e62]:
+              - link "2025" [ref=e64] [cursor=pointer]:
+                - /url: /vodshow/1-----------2025/
+              - link "美国" [ref=e66] [cursor=pointer]:
+                - /url: /vodshow/1-%E7%BE%8E%E5%9B%BD----------/
+              - link "动作" [ref=e68] [cursor=pointer]:
+                - /url: /vodshow/1---%E5%8A%A8%E4%BD%9C--------/
+          - generic [ref=e69]:
+            - generic [ref=e71] [cursor=pointer]:
+              - generic [ref=e73]: 
+              - generic [ref=e74]: 排序
+            - generic [ref=e76] [cursor=pointer]:
+              - generic [ref=e78]: 
+              - generic [ref=e79]: 报错
+            - generic "分享《神奇4侠：初露锋芒》给朋友一起看" [ref=e81] [cursor=pointer]:
+              - generic [ref=e83]: 
+              - generic [ref=e84]: 分享
+          - generic [ref=e85]:
+            - generic [ref=e86]:
+              - heading "选集播放" [level=2] [ref=e87]
+              - generic [ref=e88]:
+                - text: 
+                - generic [ref=e89]:
+                  - text: 
+                  - group "1 / 1" [ref=e92] [cursor=pointer]:
+                    - text: 神马云
+                    - generic [ref=e93]: "1"
+            - link "正片" [ref=e97] [cursor=pointer]:
+              - /url: /zaixian/shenqi4xiachulufengmang-1-1/
+              - text: 正片
+      - generic [ref=e102]:
+        - heading "相关推荐" [level=2] [ref=e104]
+        - generic [ref=e106]:
+          - link "抢先版 熊乡 熊乡" [ref=e107] [cursor=pointer]:
+            - /url: /juqing/xiongxiang/
+            - generic [ref=e108]:
+              - generic: 抢先版
+              - img "熊乡" [ref=e109]
+            - generic [ref=e111]: 熊乡
+          - link "抢先版 蠢蛋搞怪秀5 蠢蛋搞怪秀5" [ref=e112] [cursor=pointer]:
+            - /url: /juqing/chundangaoguaixiu5/
+            - generic [ref=e113]:
+              - generic: 抢先版
+              - img "蠢蛋搞怪秀5" [ref=e114]
+            - generic [ref=e116]: 蠢蛋搞怪秀5
+          - link "第2集 地球·劫后重生 地球·劫后重生" [ref=e117] [cursor=pointer]:
+            - /url: /juqing/diqiujiehouzhongsheng/
+            - generic [ref=e118]:
+              - generic: 第2集
+              - img "地球·劫后重生" [ref=e119]
+            - generic [ref=e121]: 地球·劫后重生
+          - link "抢先版 罗宾汉之死 罗宾汉之死" [ref=e122] [cursor=pointer]:
+            - /url: /juqing/luobinhanzhisi/
+            - generic [ref=e123]:
+              - generic: 抢先版
+              - img "罗宾汉之死" [ref=e124]
+            - generic [ref=e126]: 罗宾汉之死
+          - link "正片 圣歌之家 圣歌之家" [ref=e127] [cursor=pointer]:
+            - /url: /juqing/shenggezhijia/
+            - generic [ref=e128]:
+              - generic: 正片
+              - img "圣歌之家" [ref=e129]
+            - generic [ref=e131]: 圣歌之家
+          - link "正片 希瓦吉大帝 希瓦吉大帝" [ref=e132] [cursor=pointer]:
+            - /url: /juqing/xiwajidadi/
+            - generic [ref=e133]:
+              - generic: 正片
+              - img "希瓦吉大帝" [ref=e134]
+            - generic [ref=e136]: 希瓦吉大帝
+          - link "正片 史诡记之黄泉村 史诡记之黄泉村" [ref=e137] [cursor=pointer]:
+            - /url: /juqing/shiguijizhihuangquancun/
+            - generic [ref=e138]:
+              - generic: 正片
+              - img "史诡记之黄泉村" [ref=e139]
+            - generic [ref=e141]: 史诡记之黄泉村
+          - link "正片 谎岛美人鱼 谎岛美人鱼" [ref=e142] [cursor=pointer]:
+            - /url: /juqing/huangdaomeirenyu/
+            - generic [ref=e143]:
+              - generic: 正片
+              - img "谎岛美人鱼" [ref=e144]
+            - generic [ref=e146]: 谎岛美人鱼
+          - link "正片 森中有林 森中有林" [ref=e147] [cursor=pointer]:
+            - /url: /juqing/senzhongyoulin/
+            - generic [ref=e148]:
+              - generic: 正片
+              - img "森中有林" [ref=e149]
+            - generic [ref=e151]: 森中有林
+          - link "第2集 西汉皇后传 西汉皇后传" [ref=e152] [cursor=pointer]:
+            - /url: /juqing/xihanhuanghouchuan/
+            - generic [ref=e153]:
+              - generic: 第2集
+              - img "西汉皇后传" [ref=e154]
+            - generic [ref=e156]: 西汉皇后传
+          - link "正片 Domm Domm" [ref=e157] [cursor=pointer]:
+            - /url: /juqing/Domm/
+            - generic [ref=e158]:
+              - generic: 正片
+              - img "Domm" [ref=e159]
+            - generic [ref=e161]: Domm
+          - link "正片 同心余音 同心余音" [ref=e162] [cursor=pointer]:
+            - /url: /juqing/tongxinyuyin/
+            - generic [ref=e163]:
+              - generic: 正片
+              - img "同心余音" [ref=e164]
+            - generic [ref=e166]: 同心余音
+          - link "正片 人生大弟震 人生大弟震" [ref=e167] [cursor=pointer]:
+            - /url: /juqing/renshengdadizhen/
+            - generic [ref=e168]:
+              - generic: 正片
+              - img "人生大弟震" [ref=e169]
+            - generic [ref=e171]: 人生大弟震
+          - link "抢先版 多浪迪总统 多浪迪总统" [ref=e172] [cursor=pointer]:
+            - /url: /juqing/duolangdizongtong/
+            - generic [ref=e173]:
+              - generic: 抢先版
+              - img "多浪迪总统" [ref=e174]
+            - generic [ref=e176]: 多浪迪总统
+          - link "正片 罪人协会 罪人协会" [ref=e177] [cursor=pointer]:
+            - /url: /juqing/zuirenxiehui/
+            - generic [ref=e178]:
+              - generic: 正片
+              - img "罪人协会" [ref=e179]
+            - generic [ref=e181]: 罪人协会
+          - link "正片 一曲成名再无奇 一曲成名再无奇" [ref=e182] [cursor=pointer]:
+            - /url: /juqing/yiquchengmingzaiwuqi/
+            - generic [ref=e183]:
+              - generic: 正片
+              - img "一曲成名再无奇" [ref=e184]
+            - generic [ref=e186]: 一曲成名再无奇
+    - generic [ref=e187]:
+      - generic [ref=e188] [cursor=pointer]:
+        - text: 
+        - generic [ref=e189]: 
+      - text: 
+    - generic [ref=e190]:
+      - generic [ref=e191]:
+        - generic [ref=e192]: 
+        - text: 首页
+      - generic [ref=e193]:
+        - generic [ref=e194]: 
+        - text: 周表
+      - generic [ref=e195]:
+        - generic [ref=e196]: 
+        - text: 排行榜
+      - generic [ref=e197]:
+        - generic [ref=e198]: 
+        - text: 我的
+    - generic [ref=e201]:
+      - link "RSS" [ref=e202] [cursor=pointer]:
+        - /url: /rss/index.xml
+      - link "/ Baidu" [ref=e203] [cursor=pointer]:
+        - /url: /rss/baidu.xml
+      - link "/ Google" [ref=e204] [cursor=pointer]:
+        - /url: /rss/baidu.xml
+      - link "/ Sogou" [ref=e205] [cursor=pointer]:
+        - /url: /rss/sogou.xml
+      - paragraph [ref=e206]: 神马影院本站所有内容均来自互联网分享站点所提供的公开引用资源，未提供资源上传、存储服务
+  - generic [ref=e207]:
+    - heading "公告内容" [level=3] [ref=e209]
+    - generic [ref=e210]:
+      - strong [ref=e211]: 神马影院www.shenma99.com
+      - text: 致力于打造极致的观影体验，每日同步更新！！
+    - generic [ref=e213] [cursor=pointer]: 好的，我记住啦

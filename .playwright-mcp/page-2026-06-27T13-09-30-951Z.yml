@@ -1,0 +1,370 @@
+- generic [ref=e3]:
+  - banner [ref=e4]:
+    - navigation [ref=e5]:
+      - link "VidBox" [ref=e6] [cursor=pointer]:
+        - /url: /
+        - img [ref=e8]
+        - generic [ref=e11]: VidBox
+      - generic [ref=e12]:
+        - link "Browse" [ref=e13] [cursor=pointer]:
+          - /url: /
+          - text: Browse
+        - link "Favorites" [ref=e15] [cursor=pointer]:
+          - /url: /favorites
+        - link "History" [ref=e16] [cursor=pointer]:
+          - /url: /history
+        - link "Settings" [ref=e17] [cursor=pointer]:
+          - /url: /settings
+  - main [ref=e420]:
+    - generic [ref=e422]:
+      - generic [ref=e423]:
+        - generic [ref=e429] [cursor=pointer]:
+          - generic [ref=e430]:
+            - generic [ref=e431]: ★ Featured Recommendation
+            - generic [ref=e432]: 喜剧片
+            - generic [ref=e433]: "2025"
+          - heading "上位行动" [level=2] [ref=e434]
+          - paragraph [ref=e435]: 六位初出茅庐的好莱坞新人获得了绝无仅有的机会，可以去盗窃一位亏待了他们的制片人的财物，并窃取他的最佳影片奖。
+          - generic [ref=e436]:
+            - generic [ref=e437]: "Actors:"
+            - generic [ref=e438]: 雷诺·维尔森 / 格雷格·亨利 / 索菲娅·阿里 / 中村苏西 / 塞德里克·凯尔斯 / 迪伦·普莱费尔 / 杰克逊·佩斯 / 乔丹·克莱尔·罗宾斯 / 杰米·李 / 阿德希尔·卡尔安 / Ryan O&amp;#039;Flanagan / Clara Wilsey / Kemma Filby / 约翰·维伊 / Tricia Cruz / Shaina Vorspan / Geo Lee
+        - generic:
+          - generic:
+            - generic:
+              - generic: ★ Featured Recommendation
+              - generic: 日韩动漫
+              - generic: "2026"
+            - heading "小书痴的下克上 领主的养女" [level=2]
+            - paragraph: 打造一个所有人都能读到书的世界成为神殿的青衣见习巫女的梅茵，和路兹、多莉以及孤儿院的孩子们一起制作了儿童用的圣典绘本。对书本的热情有增无减的梅茵，赋予了约翰与海蒂"古腾堡"的封号后，向下一个目标"活版印刷"迈进。然而，梅茵的前方却是一片乌云笼罩。察觉到拥有强大魔力与奇异知识的梅茵具有利用价值的贵族、以及对梅茵怀恨在心的贵族，暗中盯上了梅茵。
+            - generic:
+              - generic: "Actors:"
+              - generic: 井口裕香 / 速水奖 / 井上和彦 / 高山南 / 寺崎裕香 / 森川智之 / 井上喜久子 / 梅原裕一郎 / 濑户麻沙美 / 东山奈央 / 子安武人 / 前野智昭 / 田村睦心 / 狩野翔 / 三瓶由布子 / 安野希世乃 / 中岛爱 / 小山刚志 / 折笠富美子 / 白井悠介 / 山下诚一郎 / 宫泽清子 / 田村由香里 / 小山茉美 / 山路和弘 / 福原克己
+        - generic:
+          - generic:
+            - generic:
+              - generic: ★ Featured Recommendation
+              - generic: 纪录片
+              - generic: "2026"
+            - heading "信仰奴隶：福音使者" [level=2]
+            - paragraph: "\"Escravos da Fé: Os Arautos do Evangelho\" é o título de um documentário investigativo da HBO Max para 2026, que explora as complexidades e controvérsias em torno dos Arautos do Evangelho, um grupo católico conhecido por seus hábitos medievais e pela devoção à Maria, simbolizada pela \"escravidão de amor\" a Jesus, uma prática baseada em São Luís Maria Grignion de Montfort, contra..."
+            - generic:
+              - generic: "Actors:"
+              - generic: João Clá Dias
+        - generic:
+          - generic:
+            - generic:
+              - generic: ★ Featured Recommendation
+              - generic: 大陆综艺
+              - generic: "2022"
+            - heading "你好星期六" [level=2]
+            - paragraph: 节目重点围绕艺人艺能的全面深度挖掘、流光溢彩的精品表演秀的创意呈现、最具热点的社会性话题输出等方面进行设计。何炅、冯禧担任主持人，檀健次、李雪琴、秦霄贤、王鹤棣、蔡文静、赵小棠、黄明昊等担任阶段性常驻嘉宾，每期会邀请几位飞行嘉宾参与录制，包括明星和各行各业的代表以及不同领域的艺术团体。节目内容由访谈、互动、秀等环节构成，全面展现嘉宾的专业素养，重新定义了以艺服人、以能动人的综艺准入门槛。
+            - generic:
+              - generic: "Actors:"
+              - generic: 何炅 / 檀健次 / 李雪琴 / 秦霄贤 / 王鹤棣 / 黄明昊 / 蔡文静 / 赵小棠 / 冯禧
+        - generic:
+          - generic:
+            - generic:
+              - generic: ★ Featured Recommendation
+              - generic: 日韩综艺
+              - generic: "2026"
+            - heading "Tzuyang几顿" [level=2]
+            - paragraph: 暂无简介，敬请期待
+      - generic [ref=e439]:
+        - button "Go to slide 1" [ref=e440] [cursor=pointer]
+        - button "Go to slide 2" [ref=e441] [cursor=pointer]
+        - button "Go to slide 3" [ref=e442] [cursor=pointer]
+        - button "Go to slide 4" [ref=e443] [cursor=pointer]
+        - button "Go to slide 5" [ref=e444] [cursor=pointer]
+      - button "Previous slide" [ref=e445] [cursor=pointer]:
+        - img [ref=e446]
+      - button "Next slide" [ref=e448] [cursor=pointer]:
+        - img [ref=e449]
+    - generic [ref=e452]:
+      - generic [ref=e453]:
+        - img [ref=e454]
+        - generic [ref=e456]: Active Sources
+      - generic [ref=e457]:
+        - button "暴风采集(BFZY) maccms" [ref=e458] [cursor=pointer]:
+          - generic [ref=e462]: 暴风采集(BFZY)
+          - generic [ref=e463]: maccms
+        - button "量子采集(Liangzi) maccms" [ref=e464] [cursor=pointer]:
+          - generic [ref=e465]: 量子采集(Liangzi)
+          - generic [ref=e466]: maccms
+        - button "非凡采集(FeiFan) maccms" [ref=e467] [cursor=pointer]:
+          - generic [ref=e468]: 非凡采集(FeiFan)
+          - generic [ref=e469]: maccms
+        - button "红牛采集(HongNiu) maccms" [ref=e470] [cursor=pointer]:
+          - generic [ref=e471]: 红牛采集(HongNiu)
+          - generic [ref=e472]: maccms
+        - button "快车采集(Kuaiche) maccms" [ref=e473] [cursor=pointer]:
+          - generic [ref=e474]: 快车采集(Kuaiche)
+          - generic [ref=e475]: maccms
+        - button "金鹰采集(JinYing) maccms" [ref=e476] [cursor=pointer]:
+          - generic [ref=e477]: 金鹰采集(JinYing)
+          - generic [ref=e478]: maccms
+        - button "卧龙采集(WoLong) maccms" [ref=e479] [cursor=pointer]:
+          - generic [ref=e480]: 卧龙采集(WoLong)
+          - generic [ref=e481]: maccms
+    - generic [ref=e483]:
+      - generic [ref=e485]:
+        - generic:
+          - img
+        - textbox "Search across all active video sources..." [ref=e486]
+      - generic [ref=e487]:
+        - generic [ref=e488]:
+          - generic [ref=e489]: 全局搜索
+          - switch [checked] [ref=e490] [cursor=pointer]
+        - generic [ref=e491]:
+          - generic [ref=e492]: 去重合并
+          - switch [checked] [ref=e493] [cursor=pointer]
+    - generic [ref=e495]:
+      - button "All Categories" [ref=e496] [cursor=pointer]
+      - button "电影片" [ref=e497] [cursor=pointer]
+      - button "动作片" [ref=e498] [cursor=pointer]
+      - button "喜剧片" [ref=e499] [cursor=pointer]
+      - button "恐怖片" [ref=e500] [cursor=pointer]
+      - button "科幻片" [ref=e501] [cursor=pointer]
+      - button "爱情片" [ref=e502] [cursor=pointer]
+      - button "剧情片" [ref=e503] [cursor=pointer]
+      - button "战争片" [ref=e504] [cursor=pointer]
+      - button "纪录片" [ref=e505] [cursor=pointer]
+      - button "理论片" [ref=e506] [cursor=pointer]
+      - button "连续剧" [ref=e507] [cursor=pointer]
+      - button "国产剧" [ref=e508] [cursor=pointer]
+      - button "欧美剧" [ref=e509] [cursor=pointer]
+      - button "香港剧" [ref=e510] [cursor=pointer]
+      - button "韩国剧" [ref=e511] [cursor=pointer]
+      - button "台湾剧" [ref=e512] [cursor=pointer]
+      - button "日本剧" [ref=e513] [cursor=pointer]
+      - button "海外剧" [ref=e514] [cursor=pointer]
+      - button "泰国剧" [ref=e515] [cursor=pointer]
+      - button "动漫片" [ref=e516] [cursor=pointer]
+      - button "国产动漫" [ref=e517] [cursor=pointer]
+      - button "日韩动漫" [ref=e518] [cursor=pointer]
+      - button "欧美动漫" [ref=e519] [cursor=pointer]
+      - button "港台动漫" [ref=e520] [cursor=pointer]
+      - button "海外动漫" [ref=e521] [cursor=pointer]
+      - button "综艺片" [ref=e522] [cursor=pointer]
+      - button "大陆综艺" [ref=e523] [cursor=pointer]
+      - button "港台综艺" [ref=e524] [cursor=pointer]
+      - button "日韩综艺" [ref=e525] [cursor=pointer]
+      - button "欧美综艺" [ref=e526] [cursor=pointer]
+      - button "动画片" [ref=e527] [cursor=pointer]
+      - button "电影解说" [ref=e528] [cursor=pointer]
+      - button "预告片" [ref=e529] [cursor=pointer]
+      - button "体育赛事" [ref=e530] [cursor=pointer]
+      - button "足球" [ref=e531] [cursor=pointer]
+      - button "篮球" [ref=e532] [cursor=pointer]
+      - button "网球" [ref=e533] [cursor=pointer]
+      - button "斯诺克" [ref=e534] [cursor=pointer]
+      - button "短剧大全" [ref=e535] [cursor=pointer]
+      - button "重生民国" [ref=e536] [cursor=pointer]
+      - button "穿越年代" [ref=e537] [cursor=pointer]
+      - button "现代言情" [ref=e538] [cursor=pointer]
+      - button "反转爽文" [ref=e539] [cursor=pointer]
+      - button "女恋总裁" [ref=e540] [cursor=pointer]
+      - button "闪婚离婚" [ref=e541] [cursor=pointer]
+      - button "都市脑洞" [ref=e542] [cursor=pointer]
+      - button "古装仙侠" [ref=e543] [cursor=pointer]
+      - button "福利" [ref=e544] [cursor=pointer]
+      - button "AI漫剧" [ref=e545] [cursor=pointer]
+    - generic [ref=e547]:
+      - button "上位行动 喜剧片 更新至HD 上位行动 2025 • 美国" [ref=e548] [cursor=pointer]:
+        - generic [ref=e549]:
+          - img "上位行动" [ref=e550]
+          - generic [ref=e552]: 喜剧片
+          - generic [ref=e553]: 更新至HD
+        - generic [ref=e554]:
+          - heading "上位行动" [level=3] [ref=e555]
+          - generic [ref=e556]:
+            - generic [ref=e557]: "2025"
+            - generic [ref=e558]: •
+            - generic [ref=e559]: 美国
+      - button "小书痴的下克上 领主的养女 日韩动漫 更新至第12集完结 小书痴的下克上 领主的养女 2026 • 日本" [ref=e560] [cursor=pointer]:
+        - generic [ref=e561]:
+          - img "小书痴的下克上 领主的养女" [ref=e562]
+          - generic [ref=e564]: 日韩动漫
+          - generic [ref=e565]: 更新至第12集完结
+        - generic [ref=e566]:
+          - heading "小书痴的下克上 领主的养女" [level=3] [ref=e567]
+          - generic [ref=e568]:
+            - generic [ref=e569]: "2026"
+            - generic [ref=e570]: •
+            - generic [ref=e571]: 日本
+      - button "信仰奴隶：福音使者 纪录片 完结 信仰奴隶：福音使者 2026 • 巴西" [ref=e572] [cursor=pointer]:
+        - generic [ref=e573]:
+          - img "信仰奴隶：福音使者" [ref=e574]
+          - generic [ref=e576]: 纪录片
+          - generic [ref=e577]: 完结
+        - generic [ref=e578]:
+          - heading "信仰奴隶：福音使者" [level=3] [ref=e579]
+          - generic [ref=e580]:
+            - generic [ref=e581]: "2026"
+            - generic [ref=e582]: •
+            - generic [ref=e583]: 巴西
+      - button "你好星期六 大陆综艺 更新至20260627期 你好星期六 2022 • 大陆" [ref=e584] [cursor=pointer]:
+        - generic [ref=e585]:
+          - img "你好星期六" [ref=e586]
+          - generic [ref=e588]: 大陆综艺
+          - generic [ref=e589]: 更新至20260627期
+        - generic [ref=e590]:
+          - heading "你好星期六" [level=3] [ref=e591]
+          - generic [ref=e592]:
+            - generic [ref=e593]: "2022"
+            - generic [ref=e594]: •
+            - generic [ref=e595]: 大陆
+      - button "Tzuyang几顿 日韩综艺 更新至第05期 Tzuyang几顿 2026 • 韩国" [ref=e596] [cursor=pointer]:
+        - generic [ref=e597]:
+          - img "Tzuyang几顿" [ref=e598]
+          - generic [ref=e600]: 日韩综艺
+          - generic [ref=e601]: 更新至第05期
+        - generic [ref=e602]:
+          - heading "Tzuyang几顿" [level=3] [ref=e603]
+          - generic [ref=e604]:
+            - generic [ref=e605]: "2026"
+            - generic [ref=e606]: •
+            - generic [ref=e607]: 韩国
+      - button "乘风2026 大陆综艺 更新至20260627(观演区机位) 乘风2026 2026 • 中国大陆" [ref=e608] [cursor=pointer]:
+        - generic [ref=e609]:
+          - img "乘风2026" [ref=e610]
+          - generic [ref=e612]: 大陆综艺
+          - generic [ref=e613]: 更新至20260627(观演区机位)
+        - generic [ref=e614]:
+          - heading "乘风2026" [level=3] [ref=e615]
+          - generic [ref=e616]:
+            - generic [ref=e617]: "2026"
+            - generic [ref=e618]: •
+            - generic [ref=e619]: 中国大陆
+      - button "这是我的西游2 大陆综艺 更新至20260627(游戏速看) 这是我的西游2 2026 • 中国大陆" [ref=e620] [cursor=pointer]:
+        - generic [ref=e621]:
+          - img "这是我的西游2" [ref=e622]
+          - generic [ref=e624]: 大陆综艺
+          - generic [ref=e625]: 更新至20260627(游戏速看)
+        - generic [ref=e626]:
+          - heading "这是我的西游2" [level=3] [ref=e627]
+          - generic [ref=e628]:
+            - generic [ref=e629]: "2026"
+            - generic [ref=e630]: •
+            - generic [ref=e631]: 中国大陆
+      - button "爱情有烟火 国产剧 更新至第26集 爱情有烟火 2026 • 中国大陆" [ref=e632] [cursor=pointer]:
+        - generic [ref=e633]:
+          - img "爱情有烟火" [ref=e634]
+          - generic [ref=e636]: 国产剧
+          - generic [ref=e637]: 更新至第26集
+        - generic [ref=e638]:
+          - heading "爱情有烟火" [level=3] [ref=e639]
+          - generic [ref=e640]:
+            - generic [ref=e641]: "2026"
+            - generic [ref=e642]: •
+            - generic [ref=e643]: 中国大陆
+      - button "特别输送 国产剧 更新至第21集 特别输送 2026 • 中国大陆" [ref=e644] [cursor=pointer]:
+        - generic [ref=e645]:
+          - img "特别输送" [ref=e646]
+          - generic [ref=e648]: 国产剧
+          - generic [ref=e649]: 更新至第21集
+        - generic [ref=e650]:
+          - heading "特别输送" [level=3] [ref=e651]
+          - generic [ref=e652]:
+            - generic [ref=e653]: "2026"
+            - generic [ref=e654]: •
+            - generic [ref=e655]: 中国大陆
+      - button "斗破苍穹年番 国产动漫 更新至第205集 斗破苍穹年番 2022 • 中国大陆" [ref=e656] [cursor=pointer]:
+        - generic [ref=e657]:
+          - img "斗破苍穹年番" [ref=e658]
+          - generic [ref=e660]: 国产动漫
+          - generic [ref=e661]: 更新至第205集
+        - generic [ref=e662]:
+          - heading "斗破苍穹年番" [level=3] [ref=e663]
+          - generic [ref=e664]:
+            - generic [ref=e665]: "2022"
+            - generic [ref=e666]: •
+            - generic [ref=e667]: 中国大陆
+      - button "名侦探柯南国语 日韩动漫 更新至第1264 名侦探柯南国语 1996 • 日本" [ref=e668] [cursor=pointer]:
+        - generic [ref=e669]:
+          - img "名侦探柯南国语" [ref=e670]
+          - generic [ref=e672]: 日韩动漫
+          - generic [ref=e673]: 更新至第1264
+        - generic [ref=e674]:
+          - heading "名侦探柯南国语" [level=3] [ref=e675]
+          - generic [ref=e676]:
+            - generic [ref=e677]: "1996"
+            - generic [ref=e678]: •
+            - generic [ref=e679]: 日本
+      - button "名侦探柯南 日韩动漫 更新至第1265集 名侦探柯南 1996 • 日本" [ref=e680] [cursor=pointer]:
+        - generic [ref=e681]:
+          - img "名侦探柯南" [ref=e682]
+          - generic [ref=e684]: 日韩动漫
+          - generic [ref=e685]: 更新至第1265集
+        - generic [ref=e686]:
+          - heading "名侦探柯南" [level=3] [ref=e687]
+          - generic [ref=e688]:
+            - generic [ref=e689]: "1996"
+            - generic [ref=e690]: •
+            - generic [ref=e691]: 日本
+      - button "生活、拉里与不快乐的追求：一部美国史 欧美剧 更新至第01集 生活、拉里与不快乐的追求：一部美国史 2026 • 美国" [ref=e692] [cursor=pointer]:
+        - generic [ref=e693]:
+          - img "生活、拉里与不快乐的追求：一部美国史" [ref=e694]
+          - generic [ref=e696]: 欧美剧
+          - generic [ref=e697]: 更新至第01集
+        - generic [ref=e698]:
+          - heading "生活、拉里与不快乐的追求：一部美国史" [level=3] [ref=e699]
+          - generic [ref=e700]:
+            - generic [ref=e701]: "2026"
+            - generic [ref=e702]: •
+            - generic [ref=e703]: 美国
+      - button "欢乐集结号 大陆综艺 更新至20260627 欢乐集结号 2009 • 中国大陆" [ref=e704] [cursor=pointer]:
+        - generic [ref=e705]:
+          - img "欢乐集结号" [ref=e706]
+          - generic [ref=e708]: 大陆综艺
+          - generic [ref=e709]: 更新至20260627
+        - generic [ref=e710]:
+          - heading "欢乐集结号" [level=3] [ref=e711]
+          - generic [ref=e712]:
+            - generic [ref=e713]: "2009"
+            - generic [ref=e714]: •
+            - generic [ref=e715]: 中国大陆
+      - button "杀戮屋 剧情片 更新至高清 杀戮屋 2026 • 乌克兰" [ref=e716] [cursor=pointer]:
+        - generic [ref=e717]:
+          - img "杀戮屋" [ref=e718]
+          - generic [ref=e720]: 剧情片
+          - generic [ref=e721]: 更新至高清
+        - generic [ref=e722]:
+          - heading "杀戮屋" [level=3] [ref=e723]
+          - generic [ref=e724]:
+            - generic [ref=e725]: "2026"
+            - generic [ref=e726]: •
+            - generic [ref=e727]: 乌克兰
+      - button "入戏 国产剧 更新至第2集 入戏 2026 • 中国大陆" [ref=e728] [cursor=pointer]:
+        - generic [ref=e729]:
+          - img "入戏" [ref=e730]
+          - generic [ref=e732]: 国产剧
+          - generic [ref=e733]: 更新至第2集
+        - generic [ref=e734]:
+          - heading "入戏" [level=3] [ref=e735]
+          - generic [ref=e736]:
+            - generic [ref=e737]: "2026"
+            - generic [ref=e738]: •
+            - generic [ref=e739]: 中国大陆
+      - button "入间同学入魔了！ 第四季 日韩动漫 更新至第13集 入间同学入魔了！ 第四季 2026 • 日本" [ref=e740] [cursor=pointer]:
+        - generic [ref=e741]:
+          - img "入间同学入魔了！ 第四季" [ref=e742]
+          - generic [ref=e744]: 日韩动漫
+          - generic [ref=e745]: 更新至第13集
+        - generic [ref=e746]:
+          - heading "入间同学入魔了！ 第四季" [level=3] [ref=e747]
+          - generic [ref=e748]:
+            - generic [ref=e749]: "2026"
+            - generic [ref=e750]: •
+            - generic [ref=e751]: 日本
+      - button "莫离 国产剧 更新至第35集 莫离 2026 • 中国大陆" [ref=e752] [cursor=pointer]:
+        - generic [ref=e753]:
+          - img "莫离" [ref=e754]
+          - generic [ref=e756]: 国产剧
+          - generic [ref=e757]: 更新至第35集
+        - generic [ref=e758]:
+          - heading "莫离" [level=3] [ref=e759]
+          - generic [ref=e760]:
+            - generic [ref=e761]: "2026"
+            - generic [ref=e762]: •
+            - generic [ref=e763]: 中国大陆
+    - generic [ref=e768]: Loading more videos...

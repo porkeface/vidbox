@@ -1,0 +1,253 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - generic [ref=e4]:
+      - link "神马影院" [ref=e6] [cursor=pointer]:
+        - /url: /
+        - img "神马影院" [ref=e7]
+      - generic [ref=e10]:
+        - generic [ref=e11]:
+          - textbox "搜索电影、电视剧、综艺、动漫" [ref=e12]
+          - button "" [ref=e13] [cursor=pointer]:
+            - generic [ref=e14]: 
+        - text: 
+      - generic [ref=e16]:
+        - generic [ref=e17]:
+          - generic [ref=e19] [cursor=pointer]: 
+          - generic:
+            - generic:
+              - list:
+                - listitem:
+                  - generic: 
+                  - strong: 我的观影记录
+                - listitem:
+                  - generic: 暂无观看影片的记录
+        - text: 
+    - generic [ref=e20]:
+      - list [ref=e22]:
+        - group "1 / 8" [ref=e23]:
+          - link " 首页" [ref=e24] [cursor=pointer]:
+            - /url: /
+            - text: 
+            - generic [ref=e25]: 
+            - text: 首页
+        - listitem [ref=e26]
+        - group "2 / 8" [ref=e27]:
+          - link " 电视剧" [ref=e28] [cursor=pointer]:
+            - /url: /fenlei/dianshiju/
+            - text: 
+            - generic [ref=e29]: 
+            - text: 电视剧
+        - group "3 / 8" [ref=e30]:
+          - link " 电影" [ref=e31] [cursor=pointer]:
+            - /url: /fenlei/dianying/
+            - text: 
+            - generic [ref=e32]: 
+            - text: 电影
+        - group "4 / 8" [ref=e33]:
+          - link " 短剧" [ref=e34] [cursor=pointer]:
+            - /url: /fenlei/duanju/
+            - text: 
+            - generic [ref=e35]: 
+            - text: 短剧
+        - group "5 / 8" [ref=e36]:
+          - link " 动漫" [ref=e37] [cursor=pointer]:
+            - /url: /fenlei/dongman/
+            - text: 
+            - generic [ref=e38]: 
+            - text: 动漫
+        - group "6 / 8" [ref=e39]:
+          - link " 综艺" [ref=e40] [cursor=pointer]:
+            - /url: /fenlei/zongyi/
+            - text: 
+            - generic [ref=e41]: 
+            - text: 综艺
+        - listitem [ref=e42]
+        - group "7 / 8" [ref=e43]:
+          - link " 更新" [ref=e44] [cursor=pointer]:
+            - /url: /label/new/
+            - text: 
+            - generic [ref=e45]: 
+            - text: 更新
+        - group "8 / 8" [ref=e46]:
+          - link " 热榜" [ref=e47] [cursor=pointer]:
+            - /url: /label/hot/
+            - text: 
+            - generic [ref=e48]: 
+            - text: 热榜
+      - text:   
+    - generic [ref=e50]:
+      - generic [ref=e52]:
+        - img "神奇4侠：初露锋芒" [ref=e55]
+        - generic [ref=e56]:
+          - generic [ref=e57]:
+            - heading "神奇4侠：初露锋芒" [level=1] [ref=e58]
+            - generic [ref=e59]:
+              - link "2025" [ref=e61] [cursor=pointer]:
+                - /url: /vodshow/1-----------2025/
+              - link "美国" [ref=e63] [cursor=pointer]:
+                - /url: /vodshow/1-%E7%BE%8E%E5%9B%BD----------/
+              - link "动作" [ref=e65] [cursor=pointer]:
+                - /url: /vodshow/1---%E5%8A%A8%E4%BD%9C--------/
+            - text: 
+          - generic [ref=e66]:
+            - generic [ref=e67]:
+              - paragraph [ref=e70]: 神奇先生（佩德罗·帕斯卡饰）、隐形女（凡妮莎·柯比饰）、霹雳火（约瑟夫·奎恩饰）和石头人（爱波·莫斯-巴克拉赫饰节奏明快，剧情不拖泥带水，没有任何多余的镜头和情节，干净利落，非常适合快节奏的生活。。面对来自宇宙级威胁“行星吞噬者”（拉尔夫·伊内森饰）及其使者“银影侠”（朱莉娅·加纳饰）对地球上所有生灵的威胁，四人必须在家庭羁绊与英雄使命间抉择，挺身而出接受这个前所未有的严峻挑战。更令人措手不及的是，这场关乎地球存亡的危机竟与他们有着意想不到的关联。
+              - generic [ref=e71]:
+                - generic [ref=e72]: 更新：
+                - generic [ref=e73]: 2025-09-23
+              - generic [ref=e74]:
+                - generic [ref=e75]: 备注：
+                - generic [ref=e76]: 正片
+              - generic [ref=e77]:
+                - generic [ref=e78]: 豆瓣：
+                - link "神奇4侠：初露锋芒" [ref=e79] [cursor=pointer]:
+                  - /url: https://search.douban.com/movie/subject_search?search_text=神奇4侠：初露锋芒
+            - link " 立即播放" [ref=e82] [cursor=pointer]:
+              - /url: /zaixian/shenqi4xiachulufengmang-1-1/
+              - generic [ref=e83]: 
+              - text: 立即播放
+      - generic [ref=e84]:
+        - generic [ref=e85]:
+          - heading "选集播放" [level=2] [ref=e86]
+          - generic [ref=e87]:
+            - text: 
+            - generic [ref=e88]:
+              - text: 
+              - generic [ref=e90] [cursor=pointer]:
+                - text: 神马云
+                - generic [ref=e91]: "1"
+        - link "正片" [ref=e95] [cursor=pointer]:
+          - /url: /zaixian/shenqi4xiachulufengmang-1-1/
+      - generic [ref=e96]:
+        - heading "相关推荐" [level=2] [ref=e98]
+        - generic [ref=e100]:
+          - link "抢先版 熊乡 熊乡" [ref=e101] [cursor=pointer]:
+            - /url: /juqing/xiongxiang/
+            - generic [ref=e102]:
+              - generic: 抢先版
+              - img "熊乡" [ref=e103]
+            - generic [ref=e105]: 熊乡
+          - link "抢先版 蠢蛋搞怪秀5 蠢蛋搞怪秀5" [ref=e106] [cursor=pointer]:
+            - /url: /juqing/chundangaoguaixiu5/
+            - generic [ref=e107]:
+              - generic: 抢先版
+              - img "蠢蛋搞怪秀5" [ref=e108]
+            - generic [ref=e110]: 蠢蛋搞怪秀5
+          - link "第2集 地球·劫后重生 地球·劫后重生" [ref=e111] [cursor=pointer]:
+            - /url: /juqing/diqiujiehouzhongsheng/
+            - generic [ref=e112]:
+              - generic: 第2集
+              - img "地球·劫后重生" [ref=e113]
+            - generic [ref=e115]: 地球·劫后重生
+          - link "抢先版 罗宾汉之死 罗宾汉之死" [ref=e116] [cursor=pointer]:
+            - /url: /juqing/luobinhanzhisi/
+            - generic [ref=e117]:
+              - generic: 抢先版
+              - img "罗宾汉之死" [ref=e118]
+            - generic [ref=e120]: 罗宾汉之死
+          - link "正片 圣歌之家 圣歌之家" [ref=e121] [cursor=pointer]:
+            - /url: /juqing/shenggezhijia/
+            - generic [ref=e122]:
+              - generic: 正片
+              - img "圣歌之家" [ref=e123]
+            - generic [ref=e125]: 圣歌之家
+          - link "正片 希瓦吉大帝 希瓦吉大帝" [ref=e126] [cursor=pointer]:
+            - /url: /juqing/xiwajidadi/
+            - generic [ref=e127]:
+              - generic: 正片
+              - img "希瓦吉大帝" [ref=e128]
+            - generic [ref=e130]: 希瓦吉大帝
+          - link "正片 史诡记之黄泉村 史诡记之黄泉村" [ref=e131] [cursor=pointer]:
+            - /url: /juqing/shiguijizhihuangquancun/
+            - generic [ref=e132]:
+              - generic: 正片
+              - img "史诡记之黄泉村" [ref=e133]
+            - generic [ref=e135]: 史诡记之黄泉村
+          - link "正片 谎岛美人鱼 谎岛美人鱼" [ref=e136] [cursor=pointer]:
+            - /url: /juqing/huangdaomeirenyu/
+            - generic [ref=e137]:
+              - generic: 正片
+              - img "谎岛美人鱼" [ref=e138]
+            - generic [ref=e140]: 谎岛美人鱼
+          - link "正片 森中有林 森中有林" [ref=e141] [cursor=pointer]:
+            - /url: /juqing/senzhongyoulin/
+            - generic [ref=e142]:
+              - generic: 正片
+              - img "森中有林" [ref=e143]
+            - generic [ref=e145]: 森中有林
+          - link "第2集 西汉皇后传 西汉皇后传" [ref=e146] [cursor=pointer]:
+            - /url: /juqing/xihanhuanghouchuan/
+            - generic [ref=e147]:
+              - generic: 第2集
+              - img "西汉皇后传" [ref=e148]
+            - generic [ref=e150]: 西汉皇后传
+          - link "正片 Domm Domm" [ref=e151] [cursor=pointer]:
+            - /url: /juqing/Domm/
+            - generic [ref=e152]:
+              - generic: 正片
+              - img "Domm" [ref=e153]
+            - generic [ref=e155]: Domm
+          - link "正片 同心余音 同心余音" [ref=e156] [cursor=pointer]:
+            - /url: /juqing/tongxinyuyin/
+            - generic [ref=e157]:
+              - generic: 正片
+              - img "同心余音" [ref=e158]
+            - generic [ref=e160]: 同心余音
+          - link "正片 人生大弟震 人生大弟震" [ref=e161] [cursor=pointer]:
+            - /url: /juqing/renshengdadizhen/
+            - generic [ref=e162]:
+              - generic: 正片
+              - img "人生大弟震" [ref=e163]
+            - generic [ref=e165]: 人生大弟震
+          - link "抢先版 多浪迪总统 多浪迪总统" [ref=e166] [cursor=pointer]:
+            - /url: /juqing/duolangdizongtong/
+            - generic [ref=e167]:
+              - generic: 抢先版
+              - img "多浪迪总统" [ref=e168]
+            - generic [ref=e170]: 多浪迪总统
+          - link "正片 罪人协会 罪人协会" [ref=e171] [cursor=pointer]:
+            - /url: /juqing/zuirenxiehui/
+            - generic [ref=e172]:
+              - generic: 正片
+              - img "罪人协会" [ref=e173]
+            - generic [ref=e175]: 罪人协会
+          - link "正片 一曲成名再无奇 一曲成名再无奇" [ref=e176] [cursor=pointer]:
+            - /url: /juqing/yiquchengmingzaiwuqi/
+            - generic [ref=e177]:
+              - generic: 正片
+              - img "一曲成名再无奇" [ref=e178]
+            - generic [ref=e180]: 一曲成名再无奇
+    - generic [ref=e181]:
+      - generic [ref=e182] [cursor=pointer]:
+        - text: 
+        - generic [ref=e183]: 
+      - text: 
+    - generic [ref=e184]:
+      - generic [ref=e185]:
+        - generic [ref=e186]: 
+        - text: 首页
+      - generic [ref=e187]:
+        - generic [ref=e188]: 
+        - text: 周表
+      - generic [ref=e189]:
+        - generic [ref=e190]: 
+        - text: 排行榜
+      - generic [ref=e191]:
+        - generic [ref=e192]: 
+        - text: 我的
+    - generic [ref=e195]:
+      - link "RSS" [ref=e196] [cursor=pointer]:
+        - /url: /rss/index.xml
+      - link "/ Baidu" [ref=e197] [cursor=pointer]:
+        - /url: /rss/baidu.xml
+      - link "/ Google" [ref=e198] [cursor=pointer]:
+        - /url: /rss/baidu.xml
+      - link "/ Sogou" [ref=e199] [cursor=pointer]:
+        - /url: /rss/sogou.xml
+      - paragraph [ref=e200]: 神马影院本站所有内容均来自互联网分享站点所提供的公开引用资源，未提供资源上传、存储服务
+  - generic [ref=e201]:
+    - heading "公告内容" [level=3] [ref=e203]
+    - generic [ref=e204]:
+      - strong [ref=e205]: 神马影院www.shenma99.com
+      - text: 致力于打造极致的观影体验，每日同步更新！！
+    - generic [ref=e207] [cursor=pointer]: 好的，我记住啦

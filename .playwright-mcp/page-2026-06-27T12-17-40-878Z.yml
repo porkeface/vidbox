@@ -1,0 +1,915 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - generic [ref=e4]:
+      - link "神马影院" [ref=e6] [cursor=pointer]:
+        - /url: /
+        - img "神马影院" [ref=e7]
+      - generic [ref=e10]:
+        - generic [ref=e11]:
+          - textbox "搜索电影、电视剧、综艺、动漫" [ref=e12]
+          - button "" [ref=e13] [cursor=pointer]:
+            - generic [ref=e14]: 
+        - text: 
+      - generic [ref=e16]:
+        - generic [ref=e17]:
+          - generic [ref=e19] [cursor=pointer]: 
+          - generic:
+            - generic:
+              - list:
+                - listitem:
+                  - generic: 
+                  - strong: 我的观影记录
+                - listitem:
+                  - generic: 暂无观看影片的记录
+        - text: 
+    - generic [ref=e20]:
+      - list [ref=e22]:
+        - group "1 / 8" [ref=e23]:
+          - link " 首页" [ref=e24] [cursor=pointer]:
+            - /url: /
+            - text: 
+            - generic [ref=e25]: 
+            - text: 首页
+        - listitem [ref=e26]
+        - group "2 / 8" [ref=e27]:
+          - link " 电视剧" [ref=e28] [cursor=pointer]:
+            - /url: /fenlei/dianshiju/
+            - text: 
+            - generic [ref=e29]: 
+            - text: 电视剧
+        - group "3 / 8" [ref=e30]:
+          - link " 电影" [ref=e31] [cursor=pointer]:
+            - /url: /fenlei/dianying/
+            - text: 
+            - generic [ref=e32]: 
+            - text: 电影
+        - group "4 / 8" [ref=e33]:
+          - link " 短剧" [ref=e34] [cursor=pointer]:
+            - /url: /fenlei/duanju/
+            - text: 
+            - generic [ref=e35]: 
+            - text: 短剧
+        - group "5 / 8" [ref=e36]:
+          - link " 动漫" [ref=e37] [cursor=pointer]:
+            - /url: /fenlei/dongman/
+            - text: 
+            - generic [ref=e38]: 
+            - text: 动漫
+        - group "6 / 8" [ref=e39]:
+          - link " 综艺" [ref=e40] [cursor=pointer]:
+            - /url: /fenlei/zongyi/
+            - text: 
+            - generic [ref=e41]: 
+            - text: 综艺
+        - listitem [ref=e42]
+        - group "7 / 8" [ref=e43]:
+          - link " 更新" [ref=e44] [cursor=pointer]:
+            - /url: /label/new/
+            - text: 
+            - generic [ref=e45]: 
+            - text: 更新
+        - group "8 / 8" [ref=e46]:
+          - link " 热榜" [ref=e47] [cursor=pointer]:
+            - /url: /label/hot/
+            - text: 
+            - generic [ref=e48]: 
+            - text: 热榜
+      - text:   
+    - generic [ref=e52]:
+      - group "3 / 3" [ref=e53]:
+        - link [ref=e54] [cursor=pointer]:
+          - /url: /juqing/huaidanlianmeng2/
+        - generic:
+          - generic: 坏蛋联盟2
+          - generic:
+            - paragraph: 正片
+          - generic:
+            - button "Go to slide 1"
+            - button "Go to slide 2"
+            - button "Go to slide 3"
+      - group "1 / 3" [ref=e55]:
+        - link [ref=e56] [cursor=pointer]:
+          - /url: /juqing/F1kuangbiaofeiche/
+        - generic:
+          - generic: F1：狂飙飞车
+          - generic:
+            - paragraph: 正片
+          - generic:
+            - button "Go to slide 1"
+            - button "Go to slide 2"
+            - button "Go to slide 3"
+      - group "2 / 3" [ref=e57]:
+        - link [ref=e58] [cursor=pointer]:
+          - /url: /juqing/xingqisandierji/
+        - generic:
+          - generic: 星期三 第二季
+          - generic:
+            - paragraph: 第8集完结
+          - generic:
+            - button "Go to slide 1"
+            - button "Go to slide 2"
+            - button "Go to slide 3"
+      - group "3 / 3" [ref=e59]:
+        - link [ref=e60] [cursor=pointer]:
+          - /url: /juqing/huaidanlianmeng2/
+        - generic:
+          - generic: 坏蛋联盟2
+          - generic:
+            - paragraph: 正片
+          - generic:
+            - button "Go to slide 1"
+            - button "Go to slide 2"
+            - button "Go to slide 3"
+      - group "1 / 3" [ref=e61]:
+        - link [ref=e62] [cursor=pointer]:
+          - /url: /juqing/F1kuangbiaofeiche/
+        - generic:
+          - generic: F1：狂飙飞车
+          - generic:
+            - paragraph: 正片
+          - generic:
+            - button "Go to slide 1"
+            - button "Go to slide 2"
+            - button "Go to slide 3"
+    - generic [ref=e64]:
+      - paragraph
+      - paragraph
+      - generic [ref=e65]:
+        - generic [ref=e66]:
+          - generic: 
+          - heading "正在热播" [level=2] [ref=e67]
+        - generic [ref=e69]:
+          - link "第451集 修仙归来当大佬 修仙归来当大佬" [ref=e70] [cursor=pointer]:
+            - /url: /juqing/xiuxianguilaidangdalao/
+            - generic [ref=e71]:
+              - generic: 第451集
+              - img "修仙归来当大佬" [ref=e72]
+            - generic [ref=e74]: 修仙归来当大佬
+          - link "第209集 全球诡异时代 第二季 全球诡异时代 第二季" [ref=e75] [cursor=pointer]:
+            - /url: /juqing/quanqiuguiyishidaidierji/
+            - generic [ref=e76]:
+              - generic: 第209集
+              - img "全球诡异时代 第二季" [ref=e77]
+            - generic [ref=e79]: 全球诡异时代 第二季
+          - link "第196集 开局签到至尊丹田 开局签到至尊丹田" [ref=e80] [cursor=pointer]:
+            - /url: /juqing/kaijuqiandaozhizundantian/
+            - generic [ref=e81]:
+              - generic: 第196集
+              - img "开局签到至尊丹田" [ref=e82]
+            - generic [ref=e84]: 开局签到至尊丹田
+          - link "第145集 我宅了百年出门已无敌 我宅了百年出门已无敌" [ref=e85] [cursor=pointer]:
+            - /url: /juqing/wozhailiaobainianchumenyiwudi/
+            - generic [ref=e86]:
+              - generic: 第145集
+              - img "我宅了百年出门已无敌" [ref=e87]
+            - generic [ref=e89]: 我宅了百年出门已无敌
+          - link "第176集 毒手巫医 动态漫画 毒手巫医 动态漫画" [ref=e90] [cursor=pointer]:
+            - /url: /juqing/dushouwuyidongtaimanhua/
+            - generic [ref=e91]:
+              - generic: 第176集
+              - img "毒手巫医 动态漫画" [ref=e92]
+            - generic [ref=e94]: 毒手巫医 动态漫画
+          - link "第18集 缥缈剑仙传 缥缈剑仙传" [ref=e95] [cursor=pointer]:
+            - /url: /juqing/piaomiaojianxianchuan/
+            - generic [ref=e96]:
+              - generic: 第18集
+              - img "缥缈剑仙传" [ref=e97]
+            - generic [ref=e99]: 缥缈剑仙传
+          - link "第276集 重生归来：直接无敌 动态漫画 重生归来：直接无敌 动态漫画" [ref=e100] [cursor=pointer]:
+            - /url: /juqing/zhongshengguilaizhijiewudidongtaimanhua/
+            - generic [ref=e101]:
+              - generic: 第276集
+              - img "重生归来：直接无敌 动态漫画" [ref=e102]
+            - generic [ref=e104]: 重生归来：直接无敌 动态漫画
+          - link "第1集 我是恶魔 第二季 我是恶魔 第二季" [ref=e105] [cursor=pointer]:
+            - /url: /juqing/woshiemodierji/
+            - generic [ref=e106]:
+              - generic: 第1集
+              - img "我是恶魔 第二季" [ref=e107]
+            - generic [ref=e109]: 我是恶魔 第二季
+          - link "第3集 申社长计划 申社长计划" [ref=e110] [cursor=pointer]:
+            - /url: /juqing/shenshechangjihua/
+            - generic [ref=e111]:
+              - generic: 第3集
+              - img "申社长计划" [ref=e112]
+            - generic [ref=e114]: 申社长计划
+          - link "第2集 月光挚情 月光挚情" [ref=e115] [cursor=pointer]:
+            - /url: /juqing/yueguangzhiqing/
+            - generic [ref=e116]:
+              - generic: 第2集
+              - img "月光挚情" [ref=e117]
+            - generic [ref=e119]: 月光挚情
+          - link "第4集 这个年纪还能当大侠吗 第二季 这个年纪还能当大侠吗 第二季" [ref=e120] [cursor=pointer]:
+            - /url: /juqing/zhegenianjihuannengdangdaxiamadierji/
+            - generic [ref=e121]:
+              - generic: 第4集
+              - img "这个年纪还能当大侠吗 第二季" [ref=e122]
+            - generic [ref=e124]: 这个年纪还能当大侠吗 第二季
+          - link "第6集 我在这里等你 我在这里等你" [ref=e125] [cursor=pointer]:
+            - /url: /juqing/wozaizhelidengni/
+            - generic [ref=e126]:
+              - generic: 第6集
+              - img "我在这里等你" [ref=e127]
+            - generic [ref=e129]: 我在这里等你
+      - generic [ref=e130]:
+        - generic [ref=e131]:
+          - heading "电视剧 dianshiju" [level=2] [ref=e132]:
+            - link "电视剧 dianshiju" [ref=e133] [cursor=pointer]:
+              - /url: /fenlei/dianshiju/
+              - text: 电视剧
+              - generic [ref=e134]: dianshiju
+          - generic [ref=e135]:
+            - text: 
+            - link "更多 " [ref=e136] [cursor=pointer]:
+              - /url: /fenlei/dianshiju/
+              - text: 更多
+              - generic [ref=e137]: 
+        - generic [ref=e139]:
+          - link "第11集完结 我们仍未知道那颗星的校规 我们仍未知道那颗星的校规" [ref=e140] [cursor=pointer]:
+            - /url: /juqing/womenrengweizhidaonakexingdexiaogui/
+            - generic [ref=e141]:
+              - generic: 第11集完结
+              - img "我们仍未知道那颗星的校规" [ref=e142]
+            - generic [ref=e144]: 我们仍未知道那颗星的校规
+          - link "第6集完结 爱尔兰之血 爱尔兰之血" [ref=e145] [cursor=pointer]:
+            - /url: /juqing/aierlanzhixue/
+            - generic [ref=e146]:
+              - generic: 第6集完结
+              - img "爱尔兰之血" [ref=e147]
+            - generic [ref=e149]: 爱尔兰之血
+          - link "第10集完结 雾中之犬 雾中之犬" [ref=e150] [cursor=pointer]:
+            - /url: /juqing/wuzhongzhiquan/
+            - generic [ref=e151]:
+              - generic: 第10集完结
+              - img "雾中之犬" [ref=e152]
+            - generic [ref=e154]: 雾中之犬
+          - link "第24集完结 繁欢 繁欢" [ref=e155] [cursor=pointer]:
+            - /url: /juqing/fanhuan/
+            - generic [ref=e156]:
+              - generic: 第24集完结
+              - img "繁欢" [ref=e157]
+            - generic [ref=e159]: 繁欢
+          - link "第38集完结 转身遇到你 转身遇到你" [ref=e160] [cursor=pointer]:
+            - /url: /juqing/zhuanshenyudaoni/
+            - generic [ref=e161]:
+              - generic: 第38集完结
+              - img "转身遇到你" [ref=e162]
+            - generic [ref=e164]: 转身遇到你
+          - link "第10集完结 甜心医生 甜心医生" [ref=e165] [cursor=pointer]:
+            - /url: /juqing/tianxinyisheng/
+            - generic [ref=e166]:
+              - generic: 第10集完结
+              - img "甜心医生" [ref=e167]
+            - generic [ref=e169]: 甜心医生
+          - link "第12集完结 灰姑娘的魔法衣橱 灰姑娘的魔法衣橱" [ref=e170] [cursor=pointer]:
+            - /url: /juqing/huiguniangdemofayichu/
+            - generic [ref=e171]:
+              - generic: 第12集完结
+              - img "灰姑娘的魔法衣橱" [ref=e172]
+            - generic [ref=e174]: 灰姑娘的魔法衣橱
+          - link "第26集完结 婢女 婢女" [ref=e175] [cursor=pointer]:
+            - /url: /juqing/binv/
+            - generic [ref=e176]:
+              - generic: 第26集完结
+              - img "婢女" [ref=e177]
+            - generic [ref=e179]: 婢女
+          - link "第12集完结 所谓的恋爱就是要色香味俱全 所谓的恋爱就是要色香味俱全" [ref=e180] [cursor=pointer]:
+            - /url: /juqing/suoweidelianaijiushiyaosexiangweijuquan/
+            - generic [ref=e181]:
+              - generic: 第12集完结
+              - img "所谓的恋爱就是要色香味俱全" [ref=e182]
+            - generic [ref=e184]: 所谓的恋爱就是要色香味俱全
+          - link "特别篇 我爱九龙城 我爱九龙城" [ref=e185] [cursor=pointer]:
+            - /url: /juqing/woaijiulongcheng/
+            - generic [ref=e186]:
+              - generic: 特别篇
+              - img "我爱九龙城" [ref=e187]
+            - generic [ref=e189]: 我爱九龙城
+          - link "第8集完结 亿万地堡 亿万地堡" [ref=e190] [cursor=pointer]:
+            - /url: /juqing/yiwandibao/
+            - generic [ref=e191]:
+              - generic: 第8集完结
+              - img "亿万地堡" [ref=e192]
+            - generic [ref=e194]: 亿万地堡
+          - link "第8集完结 Shine Shine" [ref=e195] [cursor=pointer]:
+            - /url: /juqing/Shine/
+            - generic [ref=e196]:
+              - generic: 第8集完结
+              - img "Shine" [ref=e197]
+            - generic [ref=e199]: Shine
+      - generic [ref=e200]:
+        - generic [ref=e201]:
+          - heading "电影 dianying" [level=2] [ref=e202]:
+            - link "电影 dianying" [ref=e203] [cursor=pointer]:
+              - /url: /fenlei/dianying/
+              - text: 电影
+              - generic [ref=e204]: dianying
+          - generic [ref=e205]:
+            - text: 
+            - link "更多 " [ref=e206] [cursor=pointer]:
+              - /url: /fenlei/dianying/
+              - text: 更多
+              - generic [ref=e207]: 
+        - generic [ref=e209]:
+          - link "正片 再见阿龙 粤语版 再见阿龙 粤语版" [ref=e210] [cursor=pointer]:
+            - /url: /juqing/zaijianalongyueyuban/
+            - generic [ref=e211]:
+              - generic: 正片
+              - img "再见阿龙 粤语版" [ref=e212]
+            - generic [ref=e214]: 再见阿龙 粤语版
+          - link "正片 再见阿龙 普通话版 再见阿龙 普通话版" [ref=e215] [cursor=pointer]:
+            - /url: /juqing/zaijianalongputonghuaban/
+            - generic [ref=e216]:
+              - generic: 正片
+              - img "再见阿龙 普通话版" [ref=e217]
+            - generic [ref=e219]: 再见阿龙 普通话版
+          - link "正片 血脉 血脉" [ref=e220] [cursor=pointer]:
+            - /url: /juqing/xuemai/
+            - generic [ref=e221]:
+              - generic: 正片
+              - img "血脉" [ref=e222]
+            - generic [ref=e224]: 血脉
+          - link "正片 神奇4侠：初露锋芒 神奇4侠：初露锋芒" [ref=e225] [cursor=pointer]:
+            - /url: /juqing/shenqi4xiachulufengmang/
+            - generic [ref=e226]:
+              - generic: 正片
+              - img "神奇4侠：初露锋芒" [ref=e227]
+            - generic [ref=e229]: 神奇4侠：初露锋芒
+          - link "正片 莉莉丝音乐节：缔造神秘 莉莉丝音乐节：缔造神秘" [ref=e230] [cursor=pointer]:
+            - /url: /juqing/lilisiyinlejiedizaoshenmi/
+            - generic [ref=e231]:
+              - generic: 正片
+              - img "莉莉丝音乐节：缔造神秘" [ref=e232]
+            - generic [ref=e234]: 莉莉丝音乐节：缔造神秘
+          - link "正片 血月初现 血月初现" [ref=e235] [cursor=pointer]:
+            - /url: /juqing/xueyuechuxian/
+            - generic [ref=e236]:
+              - generic: 正片
+              - img "血月初现" [ref=e237]
+            - generic [ref=e239]: 血月初现
+          - link "正片 封门村惊魂 封门村惊魂" [ref=e240] [cursor=pointer]:
+            - /url: /juqing/fengmencunjinghun/
+            - generic [ref=e241]:
+              - generic: 正片
+              - img "封门村惊魂" [ref=e242]
+            - generic [ref=e244]: 封门村惊魂
+          - link "正片 辣妈辣妹2 辣妈辣妹2" [ref=e245] [cursor=pointer]:
+            - /url: /juqing/lamalamei2/
+            - generic [ref=e246]:
+              - generic: 正片
+              - img "辣妈辣妹2" [ref=e247]
+            - generic [ref=e249]: 辣妈辣妹2
+          - link "正片 美国血汗工厂 美国血汗工厂" [ref=e250] [cursor=pointer]:
+            - /url: /juqing/meiguoxuehangongchang/
+            - generic [ref=e251]:
+              - generic: 正片
+              - img "美国血汗工厂" [ref=e252]
+            - generic [ref=e254]: 美国血汗工厂
+          - link "正片 山海三言 山海三言" [ref=e255] [cursor=pointer]:
+            - /url: /juqing/shanhaisanyan/
+            - generic [ref=e256]:
+              - generic: 正片
+              - img "山海三言" [ref=e257]
+            - generic [ref=e259]: 山海三言
+          - link "正片 撕裂屋 撕裂屋" [ref=e260] [cursor=pointer]:
+            - /url: /juqing/siliewu/
+            - generic [ref=e261]:
+              - generic: 正片
+              - img "撕裂屋" [ref=e262]
+            - generic [ref=e264]: 撕裂屋
+          - link "正片 接近终点 接近终点" [ref=e265] [cursor=pointer]:
+            - /url: /juqing/jiejinzhongdian/
+            - generic [ref=e266]:
+              - generic: 正片
+              - img "接近终点" [ref=e267]
+            - generic [ref=e269]: 接近终点
+      - generic [ref=e270]:
+        - generic [ref=e271]:
+          - heading "短剧 duanju" [level=2] [ref=e272]:
+            - link "短剧 duanju" [ref=e273] [cursor=pointer]:
+              - /url: /fenlei/duanju/
+              - text: 短剧
+              - generic [ref=e274]: duanju
+          - generic [ref=e275]:
+            - text: 
+            - link "更多 " [ref=e276] [cursor=pointer]:
+              - /url: /fenlei/duanju/
+              - text: 更多
+              - generic [ref=e277]: 
+        - generic [ref=e279]:
+          - link "全集完结 上海滩之风云再起 上海滩之风云再起" [ref=e280] [cursor=pointer]:
+            - /url: /juqing/shanghaitanzhifengyunzaiqi/
+            - generic [ref=e281]:
+              - generic: 全集完结
+              - img "上海滩之风云再起" [ref=e282]
+            - generic [ref=e284]: 上海滩之风云再起
+          - link "全集完结 嫡女心计 嫡女心计" [ref=e285] [cursor=pointer]:
+            - /url: /juqing/dinvxinji/
+            - generic [ref=e286]:
+              - generic: 全集完结
+              - img "嫡女心计" [ref=e287]
+            - generic [ref=e289]: 嫡女心计
+          - link "全集完结 娇娘驯夫 娇娘驯夫" [ref=e290] [cursor=pointer]:
+            - /url: /juqing/jiaoniangxunfu/
+            - generic [ref=e291]:
+              - generic: 全集完结
+              - img "娇娘驯夫" [ref=e292]
+            - generic [ref=e294]: 娇娘驯夫
+          - link "全集完结 超级鉴宝奶爸 超级鉴宝奶爸" [ref=e295] [cursor=pointer]:
+            - /url: /juqing/chaojijianbaonaiba/
+            - generic [ref=e296]:
+              - generic: 全集完结
+              - img "超级鉴宝奶爸" [ref=e297]
+            - generic [ref=e299]: 超级鉴宝奶爸
+          - link "全集完结 婆婆的逆袭之路太飒了 婆婆的逆袭之路太飒了" [ref=e300] [cursor=pointer]:
+            - /url: /juqing/popodenixizhilutaisaliao/
+            - generic [ref=e301]:
+              - generic: 全集完结
+              - img "婆婆的逆袭之路太飒了" [ref=e302]
+            - generic [ref=e304]: 婆婆的逆袭之路太飒了
+          - link "全集完结 明月照离火 明月照离火" [ref=e305] [cursor=pointer]:
+            - /url: /juqing/mingyuezhaolihuo/
+            - generic [ref=e306]:
+              - generic: 全集完结
+              - img "明月照离火" [ref=e307]
+            - generic [ref=e309]: 明月照离火
+          - link "全集完结 八零换嫁渔民老公夜夜数钱哄我睡 八零换嫁渔民老公夜夜数钱哄我睡" [ref=e310] [cursor=pointer]:
+            - /url: /juqing/balinghuanjiayuminlaogongyeyeshuqianhongwoshui/
+            - generic [ref=e311]:
+              - generic: 全集完结
+              - img "八零换嫁渔民老公夜夜数钱哄我睡" [ref=e312]
+            - generic [ref=e314]: 八零换嫁渔民老公夜夜数钱哄我睡
+          - link "全集完结 第二次心动危机 第二次心动危机" [ref=e315] [cursor=pointer]:
+            - /url: /juqing/diercixindongweiji/
+            - generic [ref=e316]:
+              - generic: 全集完结
+              - img "第二次心动危机" [ref=e317]
+            - generic [ref=e319]: 第二次心动危机
+          - link "全集完结 恰似你的模样 恰似你的模样" [ref=e320] [cursor=pointer]:
+            - /url: /juqing/qiasinidemoyang/
+            - generic [ref=e321]:
+              - generic: 全集完结
+              - img "恰似你的模样" [ref=e322]
+            - generic [ref=e324]: 恰似你的模样
+          - link "全集完结 我心寄河山 我心寄河山" [ref=e325] [cursor=pointer]:
+            - /url: /juqing/woxinjiheshan/
+            - generic [ref=e326]:
+              - generic: 全集完结
+              - img "我心寄河山" [ref=e327]
+            - generic [ref=e329]: 我心寄河山
+          - link "全集完结 诡当录 诡当录" [ref=e330] [cursor=pointer]:
+            - /url: /juqing/guidanglu/
+            - generic [ref=e331]:
+              - generic: 全集完结
+              - img "诡当录" [ref=e332]
+            - generic [ref=e334]: 诡当录
+          - link "全集完结 人心不如草 人心不如草" [ref=e335] [cursor=pointer]:
+            - /url: /juqing/renxinburucao/
+            - generic [ref=e336]:
+              - generic: 全集完结
+              - img "人心不如草" [ref=e337]
+            - generic [ref=e339]: 人心不如草
+      - generic [ref=e340]:
+        - generic [ref=e341]:
+          - heading "动漫 dongman" [level=2] [ref=e342]:
+            - link "动漫 dongman" [ref=e343] [cursor=pointer]:
+              - /url: /fenlei/dongman/
+              - text: 动漫
+              - generic [ref=e344]: dongman
+          - generic [ref=e345]:
+            - text: 
+            - link "更多 " [ref=e346] [cursor=pointer]:
+              - /url: /fenlei/dongman/
+              - text: 更多
+              - generic [ref=e347]: 
+        - generic [ref=e349]:
+          - link "第12集完结 碧蓝之海 第二季 碧蓝之海 第二季" [ref=e350] [cursor=pointer]:
+            - /url: /juqing/bilanzhihaidierji/
+            - generic [ref=e351]:
+              - generic: 第12集完结
+              - img "碧蓝之海 第二季" [ref=e352]
+            - generic [ref=e354]: 碧蓝之海 第二季
+          - link "第12集 禁止入內的鼹鼠 禁止入內的鼹鼠" [ref=e355] [cursor=pointer]:
+            - /url: /juqing/jinzhiruneideyanshu/
+            - generic [ref=e356]:
+              - generic: 第12集
+              - img "禁止入內的鼹鼠" [ref=e357]
+            - generic [ref=e359]: 禁止入內的鼹鼠
+          - link "第12集 公爵千金的家庭教师 公爵千金的家庭教师" [ref=e360] [cursor=pointer]:
+            - /url: /juqing/gongjueqianjindejiatingjiaoshi/
+            - generic [ref=e361]:
+              - generic: 第12集
+              - img "公爵千金的家庭教师" [ref=e362]
+            - generic [ref=e364]: 公爵千金的家庭教师
+          - link "第12集 活死喵之夜 活死喵之夜" [ref=e365] [cursor=pointer]:
+            - /url: /juqing/huosimiaozhiye/
+            - generic [ref=e366]:
+              - generic: 第12集
+              - img "活死喵之夜" [ref=e367]
+            - generic [ref=e369]: 活死喵之夜
+          - link "第12集 肥宅勇者 肥宅勇者" [ref=e370] [cursor=pointer]:
+            - /url: /juqing/feizhaiyongzhe/
+            - generic [ref=e371]:
+              - generic: 第12集
+              - img "肥宅勇者" [ref=e372]
+            - generic [ref=e374]: 肥宅勇者
+          - link "第24集 地缚少年花子君 第二季 地缚少年花子君 第二季" [ref=e375] [cursor=pointer]:
+            - /url: /juqing/difushaonianhuazijundierji/
+            - generic [ref=e376]:
+              - generic: 第24集
+              - img "地缚少年花子君 第二季" [ref=e377]
+            - generic [ref=e379]: 地缚少年花子君 第二季
+          - link "第12集 雨天遇见狸 雨天遇见狸" [ref=e380] [cursor=pointer]:
+            - /url: /juqing/yutianyujianli/
+            - generic [ref=e381]:
+              - generic: 第12集
+              - img "雨天遇见狸" [ref=e382]
+            - generic [ref=e384]: 雨天遇见狸
+          - link "第12集 更衣人偶坠入爱河 第二季 更衣人偶坠入爱河 第二季" [ref=e385] [cursor=pointer]:
+            - /url: /juqing/gengyirenouzhuiruaihedierji/
+            - generic [ref=e386]:
+              - generic: 第12集
+              - img "更衣人偶坠入爱河 第二季" [ref=e387]
+            - generic [ref=e389]: 更衣人偶坠入爱河 第二季
+          - link "第12集 坏女孩 坏女孩" [ref=e390] [cursor=pointer]:
+            - /url: /juqing/huainvhai/
+            - generic [ref=e391]:
+              - generic: 第12集
+              - img "坏女孩" [ref=e392]
+            - generic [ref=e394]: 坏女孩
+          - link "第12集 被驱逐开勇者派对的白魔导师 被驱逐开勇者派对的白魔导师" [ref=e395] [cursor=pointer]:
+            - /url: /juqing/beiquzhukaiyongzhepaiduidebaimodaoshi/
+            - generic [ref=e396]:
+              - generic: 第12集
+              - img "被驱逐开勇者派对的白魔导师" [ref=e397]
+            - generic [ref=e399]: 被驱逐开勇者派对的白魔导师
+          - link "第12集 失神勇者与暗杀公主 失神勇者与暗杀公主" [ref=e400] [cursor=pointer]:
+            - /url: /juqing/shishenyongzheyuanshagongzhu/
+            - generic [ref=e401]:
+              - generic: 第12集
+              - img "失神勇者与暗杀公主" [ref=e402]
+            - generic [ref=e404]: 失神勇者与暗杀公主
+          - link "第12集完结 破烂千金被姐姐的原婚约者溺爱着 破烂千金被姐姐的原婚约者溺爱着" [ref=e405] [cursor=pointer]:
+            - /url: /juqing/polanqianjinbeijiejiedeyuanhunyuezheniaizhuo/
+            - generic [ref=e406]:
+              - generic: 第12集完结
+              - img "破烂千金被姐姐的原婚约者溺爱着" [ref=e407]
+            - generic [ref=e409]: 破烂千金被姐姐的原婚约者溺爱着
+      - generic [ref=e410]:
+        - generic [ref=e411]:
+          - heading "综艺 zongyi" [level=2] [ref=e412]:
+            - link "综艺 zongyi" [ref=e413] [cursor=pointer]:
+              - /url: /fenlei/zongyi/
+              - text: 综艺
+              - generic [ref=e414]: zongyi
+          - generic [ref=e415]:
+            - text: 
+            - link "更多 " [ref=e416] [cursor=pointer]:
+              - /url: /fenlei/zongyi/
+              - text: 更多
+              - generic [ref=e417]: 
+        - generic [ref=e419]:
+          - link "第12期会员版 你好时光 你好时光" [ref=e420] [cursor=pointer]:
+            - /url: /juqing/nihaoshiguang/
+            - generic [ref=e421]:
+              - generic: 第12期会员版
+              - img "你好时光" [ref=e422]
+            - generic [ref=e424]: 你好时光
+          - link "福地怀化演唱会 跟着歌手去怀化“芙蓉花开·福地怀化”演唱会 跟着歌手去怀化“芙蓉花开·福地怀化”演唱会" [ref=e425] [cursor=pointer]:
+            - /url: /juqing/genzhuogeshouquhuaihuafuronghuakaifudihuaihuayanchanghui/
+            - generic [ref=e426]:
+              - generic: 福地怀化演唱会
+              - img "跟着歌手去怀化“芙蓉花开·福地怀化”演唱会" [ref=e427]
+            - generic [ref=e429]: 跟着歌手去怀化“芙蓉花开·福地怀化”演唱会
+          - link "成团之战正式开启 新民族舞大会第二季 新民族舞大会第二季" [ref=e430] [cursor=pointer]:
+            - /url: /juqing/xinminzuwudahuidierji/
+            - generic [ref=e431]:
+              - generic: 成团之战正式开启
+              - img "新民族舞大会第二季" [ref=e432]
+            - generic [ref=e434]: 新民族舞大会第二季
+          - link "政权必须接受监督 跨越时空的追寻 跨越时空的追寻" [ref=e435] [cursor=pointer]:
+            - /url: /juqing/kuayueshikongdezhuixun/
+            - generic [ref=e436]:
+              - generic: 政权必须接受监督
+              - img "跨越时空的追寻" [ref=e437]
+            - generic [ref=e439]: 跨越时空的追寻
+          - link "超前回顾 向往的生活 第八季 向往的生活 第八季" [ref=e440] [cursor=pointer]:
+            - /url: /juqing/xiangwangdeshenghuodibaji/
+            - generic [ref=e441]:
+              - generic: 超前回顾
+              - img "向往的生活 第八季" [ref=e442]
+            - generic [ref=e444]: 向往的生活 第八季
+          - link "第7期 新世代厨神 新世代厨神" [ref=e445] [cursor=pointer]:
+            - /url: /juqing/xinshidaichushen/
+            - generic [ref=e446]:
+              - generic: 第7期
+              - img "新世代厨神" [ref=e447]
+            - generic [ref=e449]: 新世代厨神
+          - link "第4期 我们唱起来 我们唱起来" [ref=e450] [cursor=pointer]:
+            - /url: /juqing/womenchangqilai/
+            - generic [ref=e451]:
+              - generic: 第4期
+              - img "我们唱起来" [ref=e452]
+            - generic [ref=e454]: 我们唱起来
+          - link "第06期 偶像庆典大作战：全国快闪巡演 偶像庆典大作战：全国快闪巡演" [ref=e455] [cursor=pointer]:
+            - /url: /juqing/ouxiangqingdiandazuozhanquanguokuaishanxunyan/
+            - generic [ref=e456]:
+              - generic: 第06期
+              - img "偶像庆典大作战：全国快闪巡演" [ref=e457]
+            - generic [ref=e459]: 偶像庆典大作战：全国快闪巡演
+          - link "朴珪瑛篇 洪锡天的磁铁盒 洪锡天的磁铁盒" [ref=e460] [cursor=pointer]:
+            - /url: /juqing/hongxitiandecitiehe/
+            - generic [ref=e461]:
+              - generic: 朴珪瑛篇
+              - img "洪锡天的磁铁盒" [ref=e462]
+            - generic [ref=e464]: 洪锡天的磁铁盒
+          - link "第7期 真的是很不错的人 真的是很不错的人" [ref=e465] [cursor=pointer]:
+            - /url: /juqing/zhendeshihenbucuoderen/
+            - generic [ref=e466]:
+              - generic: 第7期
+              - img "真的是很不错的人" [ref=e467]
+            - generic [ref=e469]: 真的是很不错的人
+          - link "第18期完结 女神配对计划 女神配对计划" [ref=e470] [cursor=pointer]:
+            - /url: /juqing/nvshenpeiduijihua/
+            - generic [ref=e471]:
+              - generic: 第18期完结
+              - img "女神配对计划" [ref=e472]
+            - generic [ref=e474]: 女神配对计划
+          - link "第10期衍生 喜剧之王单口季 第二季 喜剧之王单口季 第二季" [ref=e475] [cursor=pointer]:
+            - /url: /juqing/xijuzhiwangdankoujidierji/
+            - generic [ref=e476]:
+              - generic: 第10期衍生
+              - img "喜剧之王单口季 第二季" [ref=e477]
+            - generic [ref=e479]: 喜剧之王单口季 第二季
+      - generic [ref=e480]:
+        - generic [ref=e481]:
+          - heading "热榜 RANKING" [level=2] [ref=e482]:
+            - link "热榜 RANKING" [ref=e483] [cursor=pointer]:
+              - /url: /label/hot/
+              - text: 热榜
+              - generic [ref=e484]: RANKING
+          - link "更多 " [ref=e485] [cursor=pointer]:
+            - /url: /label/hot/
+            - text: 更多
+            - generic [ref=e486]: 
+        - generic [ref=e488]:
+          - generic [ref=e489]:
+            - generic [ref=e490]:
+              - generic [ref=e491]: 
+              - heading "电视剧榜" [level=3] [ref=e492]
+            - generic [ref=e493]:
+              - link "1 金关 第4集 " [ref=e494] [cursor=pointer]:
+                - /url: /juqing/jinguan/
+                - generic [ref=e495]: "1"
+                - generic [ref=e496]:
+                  - text: 金关
+                  - paragraph [ref=e497]: 第4集
+                - generic [ref=e498]: 
+              - link "2 爱在礼仪中 第2集 " [ref=e499] [cursor=pointer]:
+                - /url: /juqing/aizailiyizhong/
+                - generic [ref=e500]: "2"
+                - generic [ref=e501]:
+                  - text: 爱在礼仪中
+                  - paragraph [ref=e502]: 第2集
+                - generic [ref=e503]: 
+              - link "3 星期五俱乐部17：善良赢得人心 第1集 " [ref=e504] [cursor=pointer]:
+                - /url: /juqing/xingqiwujulebu17shanliangyingderenxin/
+                - generic [ref=e505]: "3"
+                - generic [ref=e506]:
+                  - text: 星期五俱乐部17：善良赢得人心
+                  - paragraph [ref=e507]: 第1集
+                - generic [ref=e508]: 
+              - link "4 囚徒 (2026) 第1集 " [ref=e509] [cursor=pointer]:
+                - /url: /juqing/qiutu2026/
+                - generic [ref=e510]: "4"
+                - generic [ref=e511]:
+                  - text: 囚徒 (2026)
+                  - paragraph [ref=e512]: 第1集
+                - generic [ref=e513]: 
+              - link "5 双坟 第3集 " [ref=e514] [cursor=pointer]:
+                - /url: /juqing/shuangfen/
+                - generic [ref=e515]: "5"
+                - generic [ref=e516]:
+                  - text: 双坟
+                  - paragraph [ref=e517]: 第3集
+                - generic [ref=e518]: 
+              - link "6 阿波罗之歌 第07集 " [ref=e519] [cursor=pointer]:
+                - /url: /juqing/aboluozhige/
+                - generic [ref=e520]: "6"
+                - generic [ref=e521]:
+                  - text: 阿波罗之歌
+                  - paragraph [ref=e522]: 第07集
+                - generic [ref=e523]: 
+              - link "7 大码女孩的生存之道 第二季 第8集 " [ref=e524] [cursor=pointer]:
+                - /url: /juqing/damanvhaideshengcunzhidaodierji/
+                - generic [ref=e525]: "7"
+                - generic [ref=e526]:
+                  - text: 大码女孩的生存之道 第二季
+                  - paragraph [ref=e527]: 第8集
+                - generic [ref=e528]: 
+              - link "8 重返三星堆 第5集完结 " [ref=e529] [cursor=pointer]:
+                - /url: /juqing/zhongfansanxingdui/
+                - generic [ref=e530]: "8"
+                - generic [ref=e531]:
+                  - text: 重返三星堆
+                  - paragraph [ref=e532]: 第5集完结
+                - generic [ref=e533]: 
+              - link "9 宛如阿修罗 第7集完结 " [ref=e534] [cursor=pointer]:
+                - /url: /juqing/wanruaxiuluo/
+                - generic [ref=e535]: "9"
+                - generic [ref=e536]:
+                  - text: 宛如阿修罗
+                  - paragraph [ref=e537]: 第7集完结
+                - generic [ref=e538]: 
+              - link "10 折影双生 第3集 " [ref=e539] [cursor=pointer]:
+                - /url: /juqing/zheyingshuangsheng/
+                - generic [ref=e540]: "10"
+                - generic [ref=e541]:
+                  - text: 折影双生
+                  - paragraph [ref=e542]: 第3集
+                - generic [ref=e543]: 
+          - generic [ref=e544]:
+            - generic [ref=e545]:
+              - generic [ref=e546]: 
+              - heading "电影榜" [level=3] [ref=e547]
+            - generic [ref=e548]:
+              - link "1 疯月 正片 " [ref=e549] [cursor=pointer]:
+                - /url: /juqing/fengyue/
+                - generic [ref=e550]: "1"
+                - generic [ref=e551]:
+                  - text: 疯月
+                  - paragraph [ref=e552]: 正片
+                - generic [ref=e553]: 
+              - link "2 沉睡者 (2025) 正片 " [ref=e554] [cursor=pointer]:
+                - /url: /juqing/chenshuizhe2025/
+                - generic [ref=e555]: "2"
+                - generic [ref=e556]:
+                  - text: 沉睡者 (2025)
+                  - paragraph [ref=e557]: 正片
+                - generic [ref=e558]: 
+              - link "3 1994美国世界杯，巴西队荣耀再临 正片 " [ref=e559] [cursor=pointer]:
+                - /url: /juqing/1994meiguoshijiebeibaxiduirongyaozailin/
+                - generic [ref=e560]: "3"
+                - generic [ref=e561]:
+                  - text: 1994美国世界杯，巴西队荣耀再临
+                  - paragraph [ref=e562]: 正片
+                - generic [ref=e563]: 
+              - link "4 异姝 正片 " [ref=e564] [cursor=pointer]:
+                - /url: /juqing/yishu/
+                - generic [ref=e565]: "4"
+                - generic [ref=e566]:
+                  - text: 异姝
+                  - paragraph [ref=e567]: 正片
+                - generic [ref=e568]: 
+              - link "5 法特赫 正片 " [ref=e569] [cursor=pointer]:
+                - /url: /juqing/fatehe/
+                - generic [ref=e570]: "5"
+                - generic [ref=e571]:
+                  - text: 法特赫
+                  - paragraph [ref=e572]: 正片
+                - generic [ref=e573]: 
+              - link "6 爱难开口 正片 " [ref=e574] [cursor=pointer]:
+                - /url: /juqing/ainankaikou/
+                - generic [ref=e575]: "6"
+                - generic [ref=e576]:
+                  - text: 爱难开口
+                  - paragraph [ref=e577]: 正片
+                - generic [ref=e578]: 
+              - link "7 暗黑尖叫 正片 " [ref=e579] [cursor=pointer]:
+                - /url: /juqing/anheijianjiao/
+                - generic [ref=e580]: "7"
+                - generic [ref=e581]:
+                  - text: 暗黑尖叫
+                  - paragraph [ref=e582]: 正片
+                - generic [ref=e583]: 
+              - link "8 亡命父女 正片 " [ref=e584] [cursor=pointer]:
+                - /url: /juqing/wangmingfunv/
+                - generic [ref=e585]: "8"
+                - generic [ref=e586]:
+                  - text: 亡命父女
+                  - paragraph [ref=e587]: 正片
+                - generic [ref=e588]: 
+              - link "9 朋友间的谋杀 正片 " [ref=e589] [cursor=pointer]:
+                - /url: /juqing/pengyoujiandemousha/
+                - generic [ref=e590]: "9"
+                - generic [ref=e591]:
+                  - text: 朋友间的谋杀
+                  - paragraph [ref=e592]: 正片
+                - generic [ref=e593]: 
+              - link "10 大奉打更人之世间无我这般人 正片 " [ref=e594] [cursor=pointer]:
+                - /url: /juqing/dafengdagengrenzhishijianwuwozhebanren/
+                - generic [ref=e595]: "10"
+                - generic [ref=e596]:
+                  - text: 大奉打更人之世间无我这般人
+                  - paragraph [ref=e597]: 正片
+                - generic [ref=e598]: 
+          - generic [ref=e599]:
+            - generic [ref=e600]:
+              - generic [ref=e601]: 
+              - heading "短剧榜" [level=3] [ref=e602]
+            - generic [ref=e603]:
+              - link "1 蚌妻，我的老婆会吐珠 全集完结 " [ref=e604] [cursor=pointer]:
+                - /url: /juqing/bangqiwodelaopohuituzhu/
+                - generic [ref=e605]: "1"
+                - generic [ref=e606]:
+                  - text: 蚌妻，我的老婆会吐珠
+                  - paragraph [ref=e607]: 全集完结
+                - generic [ref=e608]: 
+              - link "2 迫嫁局中局 全集完结 " [ref=e609] [cursor=pointer]:
+                - /url: /juqing/pojiajuzhongju/
+                - generic [ref=e610]: "2"
+                - generic [ref=e611]:
+                  - text: 迫嫁局中局
+                  - paragraph [ref=e612]: 全集完结
+                - generic [ref=e613]: 
+              - link "3 再次尝鲜：半糖青梅心尖宠 全集完结 " [ref=e614] [cursor=pointer]:
+                - /url: /juqing/zaicichangxianbantangqingmeixinjianchong/
+                - generic [ref=e615]: "3"
+                - generic [ref=e616]:
+                  - text: 再次尝鲜：半糖青梅心尖宠
+                  - paragraph [ref=e617]: 全集完结
+                - generic [ref=e618]: 
+              - link "4 靳先生别装马甲早掉了 全集完结 " [ref=e619] [cursor=pointer]:
+                - /url: /juqing/jinxianshengbiezhuangmajiazaodiaoliao/
+                - generic [ref=e620]: "4"
+                - generic [ref=e621]:
+                  - text: 靳先生别装马甲早掉了
+                  - paragraph [ref=e622]: 全集完结
+                - generic [ref=e623]: 
+              - link "5 被退婚后，我的诗仙身份曝光了 全集完结 " [ref=e624] [cursor=pointer]:
+                - /url: /juqing/beituihunhouwodeshixianshenfenpuguangliao/
+                - generic [ref=e625]: "5"
+                - generic [ref=e626]:
+                  - text: 被退婚后，我的诗仙身份曝光了
+                  - paragraph [ref=e627]: 全集完结
+                - generic [ref=e628]: 
+              - link "6 我一孤儿院长，真没想当武林盟主 全集完结 " [ref=e629] [cursor=pointer]:
+                - /url: /juqing/woyigueryuanchangzhenmeixiangdangwulinmengzhu/
+                - generic [ref=e630]: "6"
+                - generic [ref=e631]:
+                  - text: 我一孤儿院长，真没想当武林盟主
+                  - paragraph [ref=e632]: 全集完结
+                - generic [ref=e633]: 
+              - link "7 当教导主任穿成反派后妈 全集完结 " [ref=e634] [cursor=pointer]:
+                - /url: /juqing/dangjiaodaozhurenchuanchengfanpaihouma/
+                - generic [ref=e635]: "7"
+                - generic [ref=e636]:
+                  - text: 当教导主任穿成反派后妈
+                  - paragraph [ref=e637]: 全集完结
+                - generic [ref=e638]: 
+              - link "8 本小姐地府来的，懂 全集完结 " [ref=e639] [cursor=pointer]:
+                - /url: /juqing/benxiaojiedifulaidedong/
+                - generic [ref=e640]: "8"
+                - generic [ref=e641]:
+                  - text: 本小姐地府来的，懂
+                  - paragraph [ref=e642]: 全集完结
+                - generic [ref=e643]: 
+              - link "9 三国：一拳万斤力你管他叫文官 全集完结 " [ref=e644] [cursor=pointer]:
+                - /url: /juqing/sanguoyiquanwanjinliniguantajiaowenguan/
+                - generic [ref=e645]: "9"
+                - generic [ref=e646]:
+                  - text: 三国：一拳万斤力你管他叫文官
+                  - paragraph [ref=e647]: 全集完结
+                - generic [ref=e648]: 
+              - link "10 他溺于春山 全集完结 " [ref=e649] [cursor=pointer]:
+                - /url: /juqing/taniyuchunshan/
+                - generic [ref=e650]: "10"
+                - generic [ref=e651]:
+                  - text: 他溺于春山
+                  - paragraph [ref=e652]: 全集完结
+                - generic [ref=e653]: 
+          - text:                     
+    - generic [ref=e654]:
+      - generic [ref=e655] [cursor=pointer]:
+        - text: 
+        - generic [ref=e656]: 
+      - text: 
+    - generic [ref=e657]:
+      - generic [ref=e658]:
+        - generic [ref=e659]: 
+        - text: 首页
+      - generic [ref=e660]:
+        - generic [ref=e661]: 
+        - text: 周表
+      - generic [ref=e662]:
+        - generic [ref=e663]: 
+        - text: 排行榜
+      - generic [ref=e664]:
+        - generic [ref=e665]: 
+        - text: 我的
+    - generic [ref=e668]:
+      - link "RSS" [ref=e669] [cursor=pointer]:
+        - /url: /rss/index.xml
+      - link "/ Baidu" [ref=e670] [cursor=pointer]:
+        - /url: /rss/baidu.xml
+      - link "/ Google" [ref=e671] [cursor=pointer]:
+        - /url: /rss/baidu.xml
+      - link "/ Sogou" [ref=e672] [cursor=pointer]:
+        - /url: /rss/sogou.xml
+      - paragraph [ref=e673]: 神马影院本站所有内容均来自互联网分享站点所提供的公开引用资源，未提供资源上传、存储服务
+  - generic [ref=e674]:
+    - heading "公告内容" [level=3] [ref=e676]
+    - generic [ref=e677]:
+      - strong [ref=e678]: 神马影院www.shenma99.com
+      - text: 致力于打造极致的观影体验，每日同步更新！！
+    - generic [ref=e680] [cursor=pointer]: 好的，我记住啦

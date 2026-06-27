@@ -1,0 +1,264 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - generic [ref=e4]:
+      - link "FreeOK" [ref=e6] [cursor=pointer]:
+        - /url: /
+        - img [ref=e7]
+      - generic [ref=e10]:
+        - generic [ref=e11]:
+          - textbox "搜索电影、电视剧、综艺、动漫" [ref=e12]
+          - button "" [ref=e13] [cursor=pointer]:
+            - generic [ref=e14]: 
+        - text:     
+      - generic [ref=e16]:
+        - generic [ref=e17]:
+          - generic [ref=e19] [cursor=pointer]: 
+          - generic:
+            - generic:
+              - list:
+                - listitem:
+                  - generic: 
+                  - strong: 我的观影记录
+                - listitem:
+                  - link "正片 罪人":
+                    - /url: https://www.freeok66.com/play/zuiren-1-1.html
+                    - generic: 正片
+                    - text: 罪人
+                - listitem:
+                  - link "清空":
+                    - /url: ""
+                - text: ">"
+        - text: 
+    - generic [ref=e20]:
+      - list [ref=e22]:
+        - group "1 / 8" [ref=e23]:
+          - link " 首页" [ref=e24] [cursor=pointer]:
+            - /url: /
+            - text: 
+            - generic [ref=e25]: 
+            - text: 首页
+        - listitem [ref=e26]
+        - group "2 / 8" [ref=e27]:
+          - link " 电影" [ref=e28] [cursor=pointer]:
+            - /url: /fenlei/dy.html
+            - text: 
+            - generic [ref=e29]: 
+            - text: 电影
+        - group "3 / 8" [ref=e30]:
+          - link " 电视剧" [ref=e31] [cursor=pointer]:
+            - /url: /fenlei/dsj.html
+            - text: 
+            - generic [ref=e32]: 
+            - text: 电视剧
+        - group "4 / 8" [ref=e33]:
+          - link " 短剧" [ref=e34] [cursor=pointer]:
+            - /url: /fenlei/duanju.html
+            - text: 
+            - generic [ref=e35]: 
+            - text: 短剧
+        - group "5 / 8" [ref=e36]:
+          - link " 动漫" [ref=e37] [cursor=pointer]:
+            - /url: /fenlei/dongman.html
+            - text: 
+            - generic [ref=e38]: 
+            - text: 动漫
+        - group "6 / 8" [ref=e39]:
+          - link " 综艺" [ref=e40] [cursor=pointer]:
+            - /url: /fenlei/zongyi.html
+            - text: 
+            - generic [ref=e41]: 
+            - text: 综艺
+        - listitem [ref=e42]
+        - group "7 / 8" [ref=e43]:
+          - link " 更新" [ref=e44] [cursor=pointer]:
+            - /url: /label/new.html
+            - text: 
+            - generic [ref=e45]: 
+            - text: 更新
+        - group "8 / 8" [ref=e46]:
+          - link " 热榜" [ref=e47] [cursor=pointer]:
+            - /url: /label/hot.html
+            - text: 
+            - generic [ref=e48]: 
+            - text: 热榜
+      - text:   
+    - generic [ref=e50]:
+      - generic [ref=e52]:
+        - generic [ref=e55]:
+          - table:
+            - rowgroup:
+              - row:
+                - cell:
+                  - iframe [ref=e56]:
+                    
+        - generic [ref=e57]:
+          - generic [ref=e59]:
+            - heading "罪人" [level=1] [ref=e60]:
+              - link "罪人" [ref=e61] [cursor=pointer]:
+                - /url: /detail/zuiren.html
+            - generic [ref=e62]:
+              - link "2018" [ref=e64] [cursor=pointer]:
+                - /url: /vodshow/11-----------2018.html
+              - link "丹麦" [ref=e66] [cursor=pointer]:
+                - /url: /vodshow/11-%E4%B8%B9%E9%BA%A6----------.html
+              - link "剧情" [ref=e68] [cursor=pointer]:
+                - /url: /vodshow/11---%E5%89%A7%E6%83%85--------.html
+          - generic [ref=e69]:
+            - generic [ref=e71] [cursor=pointer]:
+              - generic [ref=e73]: 
+              - generic [ref=e74]: 排序
+            - generic [ref=e76] [cursor=pointer]:
+              - generic [ref=e78]: 
+              - generic [ref=e79]: 报错
+            - generic "分享《罪人》给朋友一起看" [ref=e81] [cursor=pointer]:
+              - generic [ref=e83]: 
+              - generic [ref=e84]: 分享
+            - text: 
+          - generic [ref=e85]:
+            - generic [ref=e86]:
+              - heading "选集播放" [level=2] [ref=e87]
+              - generic [ref=e88]:
+                - text: 
+                - generic [ref=e89]:
+                  - text: 
+                  - generic [ref=e91]:
+                    - group "1 / 2" [ref=e92] [cursor=pointer]:
+                      - text: 云播
+                      - generic [ref=e93]: "1"
+                    - group "2 / 2" [ref=e94] [cursor=pointer]:
+                      - text: hnyun
+                      - generic [ref=e95]: "1"
+            - link "正片" [ref=e99] [cursor=pointer]:
+              - /url: /play/zuiren-1-1.html
+              - text: 正片
+      - generic [ref=e104]:
+        - heading "相关推荐" [level=2] [ref=e106]
+        - generic [ref=e108]:
+          - link "正片 罗宾汉之死 罗宾汉之死" [ref=e109] [cursor=pointer]:
+            - /url: /detail/luobinhanzhisi.html
+            - generic [ref=e110]:
+              - generic: 正片
+              - img "罗宾汉之死" [ref=e111]
+            - generic [ref=e113]: 罗宾汉之死
+          - link "正片 史诡记之黄泉村 史诡记之黄泉村" [ref=e114] [cursor=pointer]:
+            - /url: /detail/shiguijizhihuangquancun.html
+            - generic [ref=e115]:
+              - generic: 正片
+              - img "史诡记之黄泉村" [ref=e116]
+            - generic [ref=e118]: 史诡记之黄泉村
+          - link "正片 森中有林 森中有林" [ref=e119] [cursor=pointer]:
+            - /url: /detail/senzhongyoulin.html
+            - generic [ref=e120]:
+              - generic: 正片
+              - img "森中有林" [ref=e121]
+            - generic [ref=e123]: 森中有林
+          - link "正片 Domm Domm" [ref=e124] [cursor=pointer]:
+            - /url: /detail/Domm.html
+            - generic [ref=e125]:
+              - generic: 正片
+              - img "Domm" [ref=e126]
+            - generic [ref=e128]: Domm
+          - link "正片 洺河往事 洺河往事" [ref=e129] [cursor=pointer]:
+            - /url: /detail/minghewangshi.html
+            - generic [ref=e130]:
+              - generic: 正片
+              - img "洺河往事" [ref=e131]
+            - generic [ref=e133]: 洺河往事
+          - link "正片 摇滚老男孩 摇滚老男孩" [ref=e134] [cursor=pointer]:
+            - /url: /detail/yaogunlaonanhai.html
+            - generic [ref=e135]:
+              - generic: 正片
+              - img "摇滚老男孩" [ref=e136]
+            - generic [ref=e138]: 摇滚老男孩
+          - link "抢先版 绝密任务 绝密任务" [ref=e139] [cursor=pointer]:
+            - /url: /detail/juemirenwu.html
+            - generic [ref=e140]:
+              - generic: 抢先版
+              - img "绝密任务" [ref=e141]
+            - generic [ref=e143]: 绝密任务
+          - link "正片 沉默不该有的样子 沉默不该有的样子" [ref=e144] [cursor=pointer]:
+            - /url: /detail/chenmobugaiyoudeyangzi.html
+            - generic [ref=e145]:
+              - generic: 正片
+              - img "沉默不该有的样子" [ref=e146]
+            - generic [ref=e148]: 沉默不该有的样子
+          - link "正片 坚毅追凶 坚毅追凶" [ref=e149] [cursor=pointer]:
+            - /url: /detail/jianyizhuixiong.html
+            - generic [ref=e150]:
+              - generic: 正片
+              - img "坚毅追凶" [ref=e151]
+            - generic [ref=e153]: 坚毅追凶
+          - link "抢先版 青年华盛顿 青年华盛顿" [ref=e154] [cursor=pointer]:
+            - /url: /detail/qingnianhuashengdun.html
+            - generic [ref=e155]:
+              - generic: 抢先版
+              - img "青年华盛顿" [ref=e156]
+            - generic [ref=e158]: 青年华盛顿
+          - link "正片 Top Cop Top Cop" [ref=e159] [cursor=pointer]:
+            - /url: /detail/TopCop.html
+            - generic [ref=e160]:
+              - generic: 正片
+              - img "Top Cop" [ref=e161]
+            - generic [ref=e163]: Top Cop
+          - link "正片 完美陌生人 (2026) 完美陌生人 (2026)" [ref=e164] [cursor=pointer]:
+            - /url: /detail/wanmeimoshengren2026.html
+            - generic [ref=e165]:
+              - generic: 正片
+              - img "完美陌生人 (2026)" [ref=e166]
+            - generic [ref=e168]: 完美陌生人 (2026)
+          - link "正片 烽火之夜 烽火之夜" [ref=e169] [cursor=pointer]:
+            - /url: /detail/fenghuozhiye.html
+            - generic [ref=e170]:
+              - generic: 正片
+              - img "烽火之夜" [ref=e171]
+            - generic [ref=e173]: 烽火之夜
+          - link "正片 较量3 较量3" [ref=e174] [cursor=pointer]:
+            - /url: /detail/jiaoliang3.html
+            - generic [ref=e175]:
+              - generic: 正片
+              - img "较量3" [ref=e176]
+            - generic [ref=e178]: 较量3
+          - link "正片 江湖格斗家 江湖格斗家" [ref=e179] [cursor=pointer]:
+            - /url: /detail/jianghugedoujia.html
+            - generic [ref=e180]:
+              - generic: 正片
+              - img "江湖格斗家" [ref=e181]
+            - generic [ref=e183]: 江湖格斗家
+          - link "正片 人夫总动员 人夫总动员" [ref=e184] [cursor=pointer]:
+            - /url: /detail/renfuzongdongyuan.html
+            - generic [ref=e185]:
+              - generic: 正片
+              - img "人夫总动员" [ref=e186]
+            - generic [ref=e188]: 人夫总动员
+    - generic [ref=e189]:
+      - generic [ref=e190] [cursor=pointer]:
+        - generic [ref=e191]: 
+        - text: 
+      - text: 
+    - generic [ref=e192]:
+      - generic [ref=e193]:
+        - generic [ref=e194]: 
+        - text: 首页
+      - generic [ref=e195]:
+        - generic [ref=e196]: 
+        - text: 周表
+      - generic [ref=e197]:
+        - generic [ref=e198]: 
+        - text: 排行榜
+      - generic [ref=e199]:
+        - generic [ref=e200]: 
+        - text: 我的
+    - generic [ref=e203]:
+      - link "RSS" [ref=e204] [cursor=pointer]:
+        - /url: /rss/index.xml
+      - link "/ Baidu" [ref=e205] [cursor=pointer]:
+        - /url: /rss/baidu.xml
+      - link "/ Google" [ref=e206] [cursor=pointer]:
+        - /url: /rss/baidu.xml
+      - link "/ Sogou" [ref=e207] [cursor=pointer]:
+        - /url: /rss/sogou.xml
+      - paragraph [ref=e208]: FreeOKFreeOK所有内容均来自互联网分享站点所提供的公开引用资源，未提供资源上传、存储服务
+  - generic [ref=e209]:
+    - heading "公告内容" [level=3] [ref=e211]
+    - strong [ref=e213]: FreeOK最新地址：www.freeok66.com
+    - generic [ref=e215] [cursor=pointer]: 好的，我记住啦

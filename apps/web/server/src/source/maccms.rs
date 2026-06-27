@@ -2,6 +2,7 @@ use super::traits::*;
 use crate::error::SourceError;
 use reqwest::Client;
 use serde::{Deserialize, Deserializer};
+use super::build_http_client;
 
 /// Deserialize a field that can be either a number or a string representation of a number.
 fn de_string_or_u32<'de, D>(deserializer: D) -> Result<Option<u32>, D::Error>
@@ -48,11 +49,10 @@ pub struct MacCMSAdapter {
 
 impl MacCMSAdapter {
     pub fn new() -> Self {
-        let client = Client::builder()
-            .user_agent("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36")
-            .timeout(std::time::Duration::from_secs(15))
-            .build()
-            .expect("Failed to build HTTP client");
+        let client = build_http_client(
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+            15,
+        );
         Self { client }
     }
 

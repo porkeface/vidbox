@@ -2,6 +2,7 @@ use super::traits::*;
 use crate::error::SourceError;
 use reqwest::Client;
 use serde::Deserialize;
+use super::build_http_client;
 
 const PAGE_SIZE: u32 = 20;
 
@@ -11,10 +12,7 @@ pub struct EmbyAdapter {
 
 impl EmbyAdapter {
     pub fn new() -> Self {
-        let client = Client::builder()
-            .timeout(std::time::Duration::from_secs(15))
-            .build()
-            .expect("Failed to build HTTP client");
+        let client = build_http_client("VidBox/0.1", 15);
         Self { client }
     }
 

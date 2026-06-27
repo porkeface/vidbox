@@ -1,0 +1,79 @@
+- generic [ref=e3]:
+  - banner [ref=e4]:
+    - navigation [ref=e5]:
+      - link "VidBox" [ref=e6] [cursor=pointer]:
+        - /url: /
+        - img [ref=e8]
+        - generic [ref=e11]: VidBox
+      - generic [ref=e12]:
+        - link "Browse" [ref=e13] [cursor=pointer]:
+          - /url: /
+        - link "Favorites" [ref=e15] [cursor=pointer]:
+          - /url: /favorites
+        - link "History" [ref=e16] [cursor=pointer]:
+          - /url: /history
+        - link "Settings" [ref=e17] [cursor=pointer]:
+          - /url: /settings
+  - main [ref=e720]:
+    - button "Back to Browse" [ref=e721] [cursor=pointer]:
+      - img [ref=e722]
+      - text: Back to Browse
+    - generic [ref=e724]:
+      - generic [ref=e734]:
+        - generic [ref=e735]:
+          - heading "光阴之外" [level=1] [ref=e736]
+          - button "Bookmark" [ref=e737] [cursor=pointer]:
+            - img [ref=e738]
+            - generic [ref=e740]: Bookmark
+        - generic [ref=e741]:
+          - generic [ref=e742]: 中国动漫
+          - generic [ref=e743]: "2025"
+          - generic [ref=e744]: 中国大陆
+          - generic [ref=e745]: 第28集
+        - generic [ref=e746]:
+          - heading "Overview" [level=3] [ref=e747]
+          - paragraph [ref=e748]: 天地是万物众生的客舍，光阴是古往今来的过客。苍天残面张开诡异之眼，所视之处生灵涂炭，化为永恒的禁区。末世之中，因果随行，死地后生。
+        - text: "0"
+        - generic [ref=e749]:
+          - generic [ref=e750]: "#动作"
+          - generic [ref=e751]: "#动画"
+          - generic [ref=e752]: "#奇幻"
+          - generic [ref=e753]: "#武侠"
+          - generic [ref=e754]: "#古装"
+          - generic [ref=e755]: "#中国动漫"
+      - generic [ref=e757]:
+        - generic [ref=e758]:
+          - heading "Episodes List" [level=3] [ref=e759]
+          - generic [ref=e760]: 28 available
+        - generic [ref=e761]:
+          - button "jinyingyun" [ref=e762] [cursor=pointer]
+          - button "jinyingm3u8" [ref=e763] [cursor=pointer]
+        - generic [ref=e764]:
+          - button "第1集" [ref=e765] [cursor=pointer]
+          - button "第2集" [ref=e766] [cursor=pointer]
+          - button "第3集" [ref=e767] [cursor=pointer]
+          - button "第4集" [ref=e768] [cursor=pointer]
+          - button "第5集" [ref=e769] [cursor=pointer]
+          - button "第6集" [ref=e770] [cursor=pointer]
+          - button "第7集" [ref=e771] [cursor=pointer]
+          - button "第8集" [ref=e772] [cursor=pointer]
+          - button "第9集" [ref=e773] [cursor=pointer]
+          - button "第10集" [ref=e774] [cursor=pointer]
+          - button "第11集" [ref=e775] [cursor=pointer]
+          - button "第12集" [ref=e776] [cursor=pointer]
+          - button "第13集" [ref=e777] [cursor=pointer]
+          - button "第14集" [ref=e778] [cursor=pointer]
+          - button "第15集" [ref=e779] [cursor=pointer]
+          - button "第16集" [ref=e780] [cursor=pointer]
+          - button "第17集" [ref=e781] [cursor=pointer]
+          - button "第18集" [ref=e782] [cursor=pointer]
+          - button "第19集" [ref=e783] [cursor=pointer]
+          - button "第20集" [ref=e784] [cursor=pointer]
+          - button "第21集" [ref=e785] [cursor=pointer]
+          - button "第22集" [ref=e786] [cursor=pointer]
+          - button "第23集" [ref=e787] [cursor=pointer]
+          - button "第24集" [ref=e788] [cursor=pointer]
+          - button "第25集" [ref=e789] [cursor=pointer]
+          - button "第26集" [ref=e790] [cursor=pointer]
+          - button "第27集" [ref=e791] [cursor=pointer]
+          - button "第28集" [ref=e792] [cursor=pointer]

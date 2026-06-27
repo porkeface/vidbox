@@ -2,6 +2,7 @@ use super::traits::*;
 use crate::error::SourceError;
 use reqwest::Client;
 use serde::{Deserialize, Serialize};
+use super::build_http_client;
 
 const PAGE_SIZE: u32 = 20;
 
@@ -13,10 +14,7 @@ pub struct AlistAdapter {
 
 impl AlistAdapter {
     pub fn new() -> Self {
-        let client = Client::builder()
-            .timeout(std::time::Duration::from_secs(15))
-            .build()
-            .expect("Failed to build HTTP client");
+        let client = build_http_client("VidBox/0.1", 15);
         Self { client }
     }
 

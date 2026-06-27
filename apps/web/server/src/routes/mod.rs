@@ -61,6 +61,7 @@ pub fn api_router(pool: SqlitePool) -> Router {
         .route("/history/{id}", delete(userdata::delete_history))
         // Proxy
         .route("/proxy", get(proxy::proxy_stream))
+        .route("/image-proxy", get(proxy::image_proxy))
         // Downloads
         .nest("/downloads", downloads::downloads_router(pool.clone()))
         .with_state(pool)
