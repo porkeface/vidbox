@@ -55,7 +55,7 @@ app/schemas/
 # Downloads
 downloads/
 **/downloads/
-!vidbox-android/app/src/main/java/com/vidbox/app/ui/downloads/
+!app/src/main/java/com/vidbox/app/ui/downloads/
 
 # Misc
 vs_buildtools.exe
