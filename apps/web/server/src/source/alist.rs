@@ -231,7 +231,9 @@ impl SourceAdapter for AlistAdapter {
             .filter(|f| !f.is_dir && Self::is_video_file(&f.name))
             .collect();
 
-        let total = video_files.len() as u32;
+        // Use the API's total (includes non-video files) for pagination
+        // to avoid missing pages. The actual video count may be lower.
+        let total = data.total;
         let items = video_files
             .iter()
             .map(|f| alist_file_to_video(f, cat_id, "alist"))

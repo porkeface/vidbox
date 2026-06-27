@@ -273,9 +273,10 @@ impl SourceAdapter for EmbyAdapter {
     ) -> Result<PaginatedResult<VideoItem>, SourceError> {
         let (server_url, api_key, user_id) = Self::get_config(config)?;
         let start_index = (page.saturating_sub(1)) * PAGE_SIZE;
+        let encoded_keyword = urlencoding::encode(keyword);
         let path = format!(
             "/Users/{}/Items?SearchTerm={}&IncludeItemTypes=Movie,Series&Recursive=true&StartIndex={}&Limit={}",
-            user_id, keyword, start_index, PAGE_SIZE
+            user_id, encoded_keyword, start_index, PAGE_SIZE
         );
 
         let resp: EmbyItemsResponse = self.get(server_url, api_key, &path).await?;

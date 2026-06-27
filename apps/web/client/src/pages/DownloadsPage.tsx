@@ -5,7 +5,7 @@ import { Spinner } from '../components/ui/Spinner';
 import { cn } from '../lib/utils';
 
 interface DownloadTask {
-  id: String;
+  id: string;
   url: string;
   title: string;
   episode_name: string;
@@ -31,7 +31,6 @@ export function DownloadsPage() {
       setTasks(data);
       setError(null);
     } catch (err) {
-      console.error('Failed to fetch download tasks:', err);
       setError('无法获取下载任务列表，请检查后端服务是否正常。');
     } finally {
       if (showLoading) setLoading(false);
@@ -48,35 +47,38 @@ export function DownloadsPage() {
     return () => clearInterval(interval);
   }, []);
 
-  const handlePause = async (id: String) => {
+  const handlePause = async (id: string) => {
     try {
-      await fetch(`/api/downloads/${id}/pause`, { method: 'POST' });
+      const resp = await fetch(`/api/downloads/${id}/pause`, { method: 'POST' });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
       fetchTasks(false);
     } catch (err) {
       alert('暂停失败');
     }
   };
 
-  const handleResume = async (id: String) => {
+  const handleResume = async (id: string) => {
     try {
-      await fetch(`/api/downloads/${id}/resume`, { method: 'POST' });
+      const resp = await fetch(`/api/downloads/${id}/resume`, { method: 'POST' });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
       fetchTasks(false);
     } catch (err) {
       alert('开始失败');
     }
   };
 
-  const handleDelete = async (id: String) => {
+  const handleDelete = async (id: string) => {
     if (!confirm('确定要删除该下载任务吗？这也会删除本地已下载的数据。')) return;
     try {
-      await fetch(`/api/downloads/${id}`, { method: 'DELETE' });
+      const resp = await fetch(`/api/downloads/${id}`, { method: 'DELETE' });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
       setTasks((prev) => prev.filter((t) => t.id !== id));
     } catch (err) {
       alert('删除失败');
     }
   };
 
-  const handleOpenFolder = async (id: String) => {
+  const handleOpenFolder = async (id: string) => {
     try {
       const resp = await fetch(`/api/downloads/${id}/open`, { method: 'POST' });
       if (!resp.ok) {
@@ -156,7 +158,7 @@ export function DownloadsPage() {
 
             return (
               <div
-                key={task.id.toString()}
+                key={task.id}
                 className="group relative overflow-hidden rounded-2xl border border-white/[0.03] bg-surface-1/40 p-4 transition-all duration-300 hover:border-white/10 hover:bg-surface-1/60 space-y-3"
               >
                 {/* Top: Info + Actions */}

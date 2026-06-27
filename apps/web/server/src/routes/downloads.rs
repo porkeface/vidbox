@@ -13,51 +13,8 @@ use std::sync::{Arc, OnceLock};
 use std::path::PathBuf;
 use tokio::sync::RwLock;
 use uuid::Uuid;
-use std::net::IpAddr;
 use crate::error::AppError;
-
-/// Validate that a URL points to an external (non-private) host. Rejects SSRF attempts.
-fn validate_external_url(url_str: &str) -> Result<url::Url, AppError> {
-    let parsed = url::Url::parse(url_str)
-        .map_err(|_| AppError::BadRequest("Invalid URL".to_string()))?;
-
-    let scheme = parsed.scheme();
-    if scheme != "http" && scheme != "https" {
-        return Err(AppError::BadRequest("Only HTTP/HTTPS URLs are allowed".to_string()));
-    }
-
-    let host_str = match parsed.host_str() {
-        Some(h) => h,
-        None => return Err(AppError::BadRequest("URL has no host".to_string())),
-    };
-
-    // Block localhost by name
-    let blocked_hosts = ["localhost", "127.0.0.1", "::1", "0.0.0.0", "[::1]"];
-    if blocked_hosts.contains(&host_str) {
-        return Err(AppError::BadRequest("Internal URLs not allowed".to_string()));
-    }
-
-    // Block private/reserved IP ranges
-    if let Ok(ip) = host_str.parse::<IpAddr>() {
-        match ip {
-            IpAddr::V4(v4) => {
-                if v4.is_loopback() || v4.is_private() || v4.is_link_local()
-                    || v4.is_broadcast() || v4.is_unspecified()
-                    || v4.octets()[0] == 169 && v4.octets()[1] == 254 // link-local
-                {
-                    return Err(AppError::BadRequest("Private/internal IP addresses not allowed".to_string()));
-                }
-            }
-            IpAddr::V6(v6) => {
-                if v6.is_loopback() || v6.is_unspecified() {
-                    return Err(AppError::BadRequest("Private/internal IP addresses not allowed".to_string()));
-                }
-            }
-        }
-    }
-
-    Ok(parsed)
-}
+use crate::util::validate_external_url;
 
 #[derive(Debug, Serialize, Deserialize, sqlx::FromRow, Clone)]
 pub struct DownloadTask {
@@ -332,7 +289,8 @@ async fn delete_download_handler(
         // Delete final file if exists
         if let Some(ref file_name) = task.file_path {
             let file_path = downloads_dir.join(file_name);
-            if file_path.exists() {
+            // Path traversal guard
+            if file_path.starts_with(&downloads_dir) && file_path.exists() {
                 let _ = std::fs::remove_file(&file_path);
             }
         }
@@ -392,6 +350,10 @@ async fn open_download_folder_handler(
         use std::process::Command;
         if let Some(ref file_name) = task.file_path {
             let file_path = downloads_dir.join(file_name);
+            // Path traversal guard
+            if !file_path.starts_with(&downloads_dir) {
+                return Err(AppError::BadRequest("Invalid file path".into()));
+            }
             if file_path.exists() {
                 // Open Explorer and select/highlight the file
                 Command::new("explorer")
@@ -1051,7 +1013,8 @@ async fn run_download_loop(
         let cancel_flag_clone = cancel_flag.clone();
 
         let handle = tokio::spawn(async move {
-            let _permit = sem.acquire().await.unwrap();
+            let _permit = sem.acquire().await
+                .map_err(|e| anyhow::anyhow!("Semaphore error: {}", e))?;
 
             let mut retries = 3;
             while retries > 0 {

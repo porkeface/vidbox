@@ -179,7 +179,8 @@ pub async fn upsert_history(
         .await?;
         row.id.clone()
     } else {
-        // Insert new row
+        // Insert new row — use ep_idx sentinel (-1 for None) to ensure
+        // UNIQUE constraint works correctly with NULL episode_index
         let new_id = Uuid::new_v4().to_string();
         sqlx::query(
             "INSERT INTO watch_history \
@@ -192,7 +193,7 @@ pub async fn upsert_history(
         .bind(&req.title)
         .bind(&req.cover_url)
         .bind(&req.episode_name)
-        .bind(&req.episode_index)
+        .bind(ep_idx)
         .bind(req.play_position)
         .bind(req.duration)
         .bind(now)
@@ -247,7 +248,19 @@ pub struct VerifyKeyRequest {
 pub async fn verify_download_key(
     Json(req): Json<VerifyKeyRequest>,
 ) -> Result<Json<serde_json::Value>, AppError> {
-    let expected_key = std::env::var("DOWNLOAD_KEY").unwrap_or_else(|_| "vidbox666".to_string());
-    let is_valid = req.key == expected_key;
+    let expected_key = std::env::var("DOWNLOAD_KEY").unwrap_or_default();
+    if expected_key.is_empty() {
+        return Err(AppError::BadRequest(
+            "DOWNLOAD_KEY not configured".to_string(),
+        ));
+    }
+    // Constant-time comparison to prevent timing side-channel
+    let is_valid = req.key.len() == expected_key.len()
+        && req
+            .key
+            .bytes()
+            .zip(expected_key.bytes())
+            .fold(0u8, |acc, (a, b)| acc | (a ^ b))
+            == 0;
     Ok(Json(serde_json::json!({ "valid": is_valid })))
 }

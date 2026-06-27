@@ -36,7 +36,6 @@ function NavLink({ to, children }: { to: string; children: React.ReactNode }) {
 
 function Layout({ children }: { children: React.ReactNode }) {
   const [isUnlocked, setIsUnlocked] = useState(false);
-  const location = useLocation();
 
   useEffect(() => {
     const checkKey = () => {
@@ -44,8 +43,13 @@ function Layout({ children }: { children: React.ReactNode }) {
     };
     checkKey();
     window.addEventListener('storage', checkKey);
-    return () => window.removeEventListener('storage', checkKey);
-  }, [location.pathname]);
+    // Listen for same-tab unlock/lock events
+    window.addEventListener('download-key-changed', checkKey);
+    return () => {
+      window.removeEventListener('storage', checkKey);
+      window.removeEventListener('download-key-changed', checkKey);
+    };
+  }, []);
 
   return (
     <div className="min-h-screen bg-[#07070a] bg-ambient-glow text-gray-100 flex flex-col">

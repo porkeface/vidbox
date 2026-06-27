@@ -5,6 +5,8 @@ use axum::{
 };
 use serde::Deserialize;
 
+use crate::util::validate_external_url;
+
 #[derive(Deserialize)]
 pub struct ProxyQuery {
     pub url: String,
@@ -22,10 +24,8 @@ pub async fn proxy_stream(
 ) -> Result<Response, StatusCode> {
     let url = &query.url;
 
-    // Validate URL is HTTP(S)
-    if !url.starts_with("http://") && !url.starts_with("https://") {
-        return Err(StatusCode::BAD_REQUEST);
-    }
+    // Validate URL is external and not SSRF
+    validate_external_url(url).map_err(|_| StatusCode::BAD_REQUEST)?;
 
     // Detect m3u8 by checking the URL path (handle URL-encoded URLs too)
     let decoded_url = urlencoding::decode(url).unwrap_or_default();

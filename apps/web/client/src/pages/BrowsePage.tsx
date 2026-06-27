@@ -75,23 +75,30 @@ export function BrowsePage() {
     })),
   });
 
+  // Stabilize query results to avoid re-rendering on reference change
+  const stableQueryData = useMemo(
+    () => globalSearchQueries.map((q) => ({ data: q.data, isLoading: q.isLoading, isError: q.isError })),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [globalSearchQueries.map((q) => q.dataUpdatedAt).join(',')],
+  );
+
   const isGlobalSearchLoading = useMemo(() => {
     if (!isSearching || !isGlobalSearch) return false;
-    return globalSearchQueries.some((q) => q.isLoading);
-  }, [isSearching, isGlobalSearch, globalSearchQueries]);
+    return stableQueryData.some((q) => q.isLoading);
+  }, [isSearching, isGlobalSearch, stableQueryData]);
 
   const hasAnyGlobalResults = useMemo(() => {
     if (!isSearching || !isGlobalSearch) return false;
-    return globalSearchQueries.some((q) => (q.data?.items.length ?? 0) > 0);
-  }, [isSearching, isGlobalSearch, globalSearchQueries]);
+    return stableQueryData.some((q) => (q.data?.items.length ?? 0) > 0);
+  }, [isSearching, isGlobalSearch, stableQueryData]);
 
   // Process and optionally deduplicate global search results
   const renderedVideos = useMemo(() => {
     const seen = new Set<string>();
     return enabledSources.map((source, index) => {
-      const queryResult = globalSearchQueries[index];
+      const queryResult = stableQueryData[index];
       const items = queryResult?.data?.items ?? [];
-      
+
       const filteredItems = deduplicate
         ? items.filter((video) => {
             const normalizedTitle = video.title.trim().toLowerCase();
@@ -109,7 +116,7 @@ export function BrowsePage() {
         videos: filteredItems,
       };
     });
-  }, [globalSearchQueries, enabledSources, deduplicate]);
+  }, [stableQueryData, enabledSources, deduplicate]);
 
   // Flatten paginated results (for single source search or list)
   const videos = useMemo(() => {

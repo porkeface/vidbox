@@ -1,8 +1,13 @@
 const API_BASE = '/api';
 
 export async function apiFetch<T>(path: string, options?: RequestInit): Promise<T> {
+  const defaultHeaders: Record<string, string> = {};
+  if (options?.body) {
+    defaultHeaders['Content-Type'] = 'application/json';
+  }
+
   const resp = await fetch(`${API_BASE}${path}`, {
-    headers: { 'Content-Type': 'application/json' },
+    headers: { ...defaultHeaders, ...(options?.headers as Record<string, string>) },
     ...options,
   });
 

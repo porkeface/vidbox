@@ -3,12 +3,13 @@ mod db;
 mod error;
 mod routes;
 mod source;
+mod util;
 
 use axum::{routing::get, Json, Router};
 use config::AppConfig;
 use serde_json::json;
 use sqlx::SqlitePool;
-use tower_http::cors::CorsLayer;
+use tower_http::cors::{AllowHeaders, AllowOrigin, CorsLayer};
 use tracing_subscriber::EnvFilter;
 
 #[tokio::main]
@@ -23,7 +24,19 @@ async fn main() -> anyhow::Result<()> {
     db::run_migrations(&pool).await?;
     tracing::info!("Database initialized");
 
-    let cors = CorsLayer::permissive();
+    let cors = if config.cors_origins.contains(&"*".to_string()) {
+        CorsLayer::permissive()
+    } else {
+        let origins: Vec<axum::http::HeaderValue> = config
+            .cors_origins
+            .iter()
+            .filter_map(|o| o.parse().ok())
+            .collect();
+        CorsLayer::new()
+            .allow_origin(AllowOrigin::list(origins))
+            .allow_methods(tower_http::cors::Any)
+            .allow_headers(AllowHeaders::any())
+    };
 
     // Ensure downloads directory exists
     let _ = std::fs::create_dir_all("downloads");

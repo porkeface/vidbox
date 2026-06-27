@@ -181,13 +181,21 @@ export function PlayerPage() {
     );
 
     if (historyItem) {
-      // Find matching source by name, fallback to 0
-      let sourceIdx = detail.play_sources.findIndex(
-        (s) => s.name === historyItem.episode_name,
-      );
-      if (sourceIdx < 0) sourceIdx = 0;
-
+      // Find the source that contains the episode by name
+      let sourceIdx = 0;
       const epIdx = historyItem.episode_index ?? 0;
+
+      // Try to find a source whose episode list has the matching episode name
+      for (let i = 0; i < detail.play_sources.length; i++) {
+        const src = detail.play_sources[i];
+        const matchIdx = src.episodes.findIndex(
+          (ep) => ep.name === historyItem.episode_name,
+        );
+        if (matchIdx >= 0) {
+          sourceIdx = i;
+          break;
+        }
+      }
       // Validate episode index is within bounds
       const maxEp = detail.play_sources[sourceIdx]?.episodes?.length ?? 0;
       const safeEpIdx = maxEp > 0 ? Math.min(epIdx, maxEp - 1) : 0;

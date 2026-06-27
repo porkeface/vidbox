@@ -50,6 +50,13 @@ export function VideoPlayer({
     }, 500);
   }, []);
 
+  // Cleanup overlay timeout on unmount
+  useEffect(() => {
+    return () => {
+      if (overlayTimeoutRef.current) clearTimeout(overlayTimeoutRef.current);
+    };
+  }, []);
+
   const cleanup = useCallback(() => {
     if (hlsRef.current) {
       hlsRef.current.destroy();
@@ -126,7 +133,6 @@ export function VideoPlayer({
     setState('loading');
     setErrorMsg('');
 
-    console.log('[VideoPlayer] Loading src:', src);
     const isHls = src.toLowerCase().includes('.m3u8')
       || src.includes('/share/')
       || src.includes('/play/')

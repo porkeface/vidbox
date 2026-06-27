@@ -25,8 +25,17 @@ pub async fn run_migrations(pool: &SqlitePool) -> Result<(), sqlx::Error> {
         .execute(pool)
         .await?;
     // Add quality column to downloads (ignore error if already exists)
-    let _ = sqlx::raw_sql(include_str!("migrations/002_add_quality_to_downloads.sql"))
+    match sqlx::raw_sql(include_str!("migrations/002_add_quality_to_downloads.sql"))
         .execute(pool)
-        .await;
+        .await
+    {
+        Ok(_) => {}
+        Err(e) => {
+            let msg = e.to_string();
+            if !msg.contains("duplicate column") {
+                return Err(e);
+            }
+        }
+    }
     Ok(())
 }

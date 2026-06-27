@@ -48,6 +48,7 @@ export function SettingsPage() {
       const data = await resp.json();
       if (data.valid) {
         localStorage.setItem('download_key', passcode);
+        window.dispatchEvent(new Event('download-key-changed'));
         setIsUnlocked(true);
         setIsModalOpen(false);
         setPasscode('');
@@ -63,6 +64,7 @@ export function SettingsPage() {
 
   const handleLock = () => {
     localStorage.removeItem('download_key');
+    window.dispatchEvent(new Event('download-key-changed'));
     setIsUnlocked(false);
   };
 
