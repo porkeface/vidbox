@@ -14,9 +14,11 @@ target/
 
 # Agent/AI assistant files
 .agents/
+.agent/
 .claude/
 .gemini/
 .system_generated/
+.playwright-mcp/
 skills-lock.json
 
 # Build and Cache tools
@@ -38,6 +40,17 @@ pnpm-debug.log*
 # Editor settings
 .vscode/
 .idea/
+
+# Tauri generated files
+apps/web/client/src-tauri/gen/
+
+# Vite build artifacts
+apps/web/client/vite.config.js
+apps/web/client/vite.config.d.ts
+apps/web/client/vite.config.*.map
+
+# Archived projects
+原项目/
 
 # Custom project ignores requested by user
 docs/
