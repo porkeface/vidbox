@@ -1,117 +1,177 @@
 # VidBox
 
-一个聚合多视频源的在线播放与下载客户端，支持 m3u8 切片流下载、画质选择、离线播放。
+一个聚合多视频源的跨平台在线播放与下载客户端，基于 Tauri 2.0 + React + Rust 构建。
 
 ## 功能
 
-- 🎬 **多源聚合** — 支持 MacCMS、Emby、Jellyfin、Alist 等视频源
-- 📥 **视频下载** — 支持 m3u8 切片流下载、多画质选择、断点续传
-- 🎯 **画质选择** — 自动探测 m3u8 主播放列表，支持手动选择画质
-- 📺 **离线播放** — 下载完成后可离线播放（自动 TS→MP4 转封装）
-- ❤️ **收藏与历史** — 收藏夹、观看记录、播放进度记忆
-- 🔒 **安全防护** — SSRF 防护（屏蔽内网地址）
+- 🎬 **多源聚合** — 支持 MacCMS 采集站、Emby/Jellyfin 媒体服务器、Alist 文件服务器
+- 🔍 **全局搜索** — 跨所有已启用源并行搜索，自动去重
+- 📺 **HLS 流播放** — hls.js 播放 m3u8 流，自动提取 HTML 页面中的视频地址
+- 📥 **视频下载** — 画质选择、4 路并发分片下载、自动重试、ffmpeg 转封装为 MP4
+- 📴 **离线播放** — 下载完成后可离线播放
+- ❤️ **收藏夹** — 收藏喜欢的视频，快速访问
+- 📋 **观看记录** — 自动保存播放进度（10 秒间隔），断点续播
+- 🔒 **SSRF 防护** — 阻止访问内网地址，保障安全
+- 🖥️ **跨平台** — 支持 Android、Windows、macOS
 
 ## 技术栈
 
 ### 前端
 
-| 技术 | 用途 |
-|------|------|
-| React 19 | UI 框架 |
-| TypeScript | 类型安全 |
-| Vite 6 | 构建工具 |
-| TailwindCSS 3.4 | 样式 |
-| React Router v7 | 路由 |
-| Zustand | 状态管理 |
-| TanStack React Query | 服务端状态管理 |
-| hls.js | HLS 流播放 |
+| 技术 | 版本 | 用途 |
+|------|------|------|
+| React | 19 | UI 框架 |
+| TypeScript | — | 类型安全 |
+| Vite | 6 | 构建工具 |
+| TailwindCSS | 3.4 | 样式（暗色玻璃拟态主题） |
+| React Router | v7 | 路由 |
+| Zustand | 5 | 客户端状态管理 |
+| TanStack React Query | 5 | 服务端状态管理 |
+| hls.js | 1.5 | HLS 流播放 |
+| Tauri API | v2 | 原生 IPC 调用 |
 
-### 后端
+### 后端（Rust / Tauri）
 
-| 技术 | 用途 |
-|------|------|
-| Rust | 后端语言 |
-| Axum 0.8 | Web 框架 |
-| SQLite (sqlx) | 数据库 |
-| reqwest | HTTP 客户端 |
-| tokio | 异步运行时 |
+| 技术 | 版本 | 用途 |
+|------|------|------|
+| Tauri | 2.0 | 跨平台框架 |
+| rusqlite | 0.31 | SQLite 数据库 |
+| reqwest | 0.12 | HTTP 客户端 |
+| tokio | — | 异步运行时 |
+| serde | — | 序列化/反序列化 |
 
-## 项目结构
+### 独立服务端（Axum）
+
+| 技术 | 版本 | 用途 |
+|------|------|------|
+| Axum | 0.8 | Web 框架 |
+| sqlx | 0.8 | 异步 SQLite |
+| tower-http | 0.6 | CORS、静态文件 |
+
+## 架构
 
 ```
 vidbox/
-├── apps/web/
-│   ├── client/                # React 前端
-│   │   ├── src/
-│   │   │   ├── api/           # API 调用层
-│   │   │   ├── components/    # UI 组件
-│   │   │   │   └── video/     # 视频播放器
-│   │   │   ├── hooks/         # React Query hooks
-│   │   │   ├── pages/         # 页面组件
-│   │   │   ├── stores/        # Zustand 状态
-│   │   │   └── utils/         # 工具函数
-│   │   ├── package.json
-│   │   └── vite.config.ts
-│   └── server/                # Rust 后端
-│       ├── src/
-│       │   ├── routes/        # API 路由
-│       │   ├── source/        # 视频源适配器
-│       │   ├── db/            # 数据库层
-│       │   └── main.rs
-│       └── Cargo.toml
+├── packages/core/              # 共享 TypeScript 类型
+│
+└── apps/web/
+    ├── client/                 # Tauri 2.0 应用
+    │   ├── src/                #   React 前端
+    │   │   ├── api/            #     Tauri IPC 封装
+    │   │   ├── hooks/          #     React Query hooks
+    │   │   ├── stores/         #     Zustand 状态
+    │   │   ├── pages/          #     页面组件
+    │   │   └── components/     #     通用组件
+    │   │
+    │   └── src-tauri/          #   Rust 后端
+    │       └── src/
+    │           ├── commands/   #     Tauri 命令（21 个）
+    │           ├── source/     #     视频源适配器
+    │           └── db.rs       #     SQLite 数据库
+    │
+    └── server/                 # 独立 Axum 服务端（可选）
 ```
 
-## 快速开始
+## 视频源适配器
 
-### 环境要求
+采用策略模式，通过 `SourceAdapter` trait 统一接口：
 
-- **Node.js** >= 18
-- **Rust** >= 1.75
-- **ffmpeg**（可选，用于 TS→MP4 转封装）
+| 适配器 | 支持的源类型 | 说明 |
+|--------|-------------|------|
+| MacCMS | MacCMS 采集站 | 解析 JSON API，处理分集 URL |
+| Emby | Emby / Jellyfin | Token 认证，虚拟文件夹分类 |
+| Alist | Alist 文件服务器 | 目录浏览，按扩展名过滤视频 |
 
-### 安装与运行
+首次启动自动配置 7 个默认 MacCMS 采集源。
+
+## 数据库
+
+SQLite 4 张表：
+
+| 表 | 说明 |
+|-----|------|
+| `sources` | 视频源配置（名称、类型、API 地址、启用状态） |
+| `favorites` | 收藏（源 ID + 视频 ID 唯一约束） |
+| `watch_history` | 观看记录（播放进度、剧集索引） |
+| `downloads` | 下载任务（状态、进度、速度、画质） |
+
+## 下载系统
+
+下载引擎是项目核心模块（1600+ 行 Rust 代码）：
+
+1. **画质选择** — 解析 m3u8 主播放列表，展示可用画质
+2. **并发下载** — 4 路并发分片下载，每片 3 次重试
+3. **进度追踪** — 独立 tokio 任务每 2 秒上报进度
+4. **转封装** — ffmpeg 将 TS 合并为 MP4（codec copy，不重编码）
+5. **降级策略** — ffmpeg 不可用时保留 .ts 文件
+6. **分片校验** — 拒绝小于 16 字节或内容为 HTML 的无效分片
+7. **SSRF 防护** — 阻止 localhost、内网 IP、回环地址
+
+## 页面
+
+| 路径 | 页面 | 说明 |
+|------|------|------|
+| `/` | 浏览 | 源选择、分类、搜索、视频网格 |
+| `/watch/:sourceId/:videoId` | 播放 | 视频详情、HLS 播放器、剧集列表、下载 |
+| `/favorites` | 收藏 | 收藏的视频列表 |
+| `/history` | 历史 | 观看记录，断点续播 |
+| `/downloads` | 下载 | 下载队列管理（需解锁） |
+| `/play-offline` | 离线播放 | 本地文件播放 |
+| `/settings` | 设置 | 视频源管理 |
+
+## 响应式设计
+
+- **桌面端** — 顶部导航栏，播放页双栏布局（左侧播放器、右侧剧集）
+- **移动端** — 底部标签栏，触摸友好的交互目标尺寸
+
+## 构建
+
+### 前置要求
+
+- Node.js 20+
+- pnpm 9
+- Rust stable
+- Android SDK 34 + NDK 27.2（构建 Android）
+
+### 开发
 
 ```bash
-# 1. 克隆项目
-git clone https://github.com/porkeface/vidbox.git
-cd vidbox
+# 安装依赖
+pnpm install
 
-# 2. 启动后端
-cd apps/web/server
-cargo run
+# 启动开发服务（前端 + Tauri）
+pnpm dev
 
-# 3. 启动前端（新终端）
-cd apps/web/client
-npm install
-npm run dev
+# 构建前端
+pnpm build
 ```
 
-访问 http://localhost:5173
+### Android 构建
 
-### 下载功能
+```bash
+# 通过 GitHub Actions 构建（推荐）
+# 手动触发 .github/workflows/build-android.yml
 
-下载功能默认隐藏，需要在 **设置页面** 点击版本号 5 次解锁。
+# 或本地构建
+pnpm tauri android build
+```
 
-## 分支说明
+### 桌面构建
 
-| 分支 | 用途 |
-|------|------|
-| `main` | 稳定版本 |
-| `tauri-android` | Android App 开发（Tauri 2.0） |
+```bash
+pnpm tauri build
+```
 
-## 路线图
+## 项目配置
 
-- [x] MacCMS 视频源支持
-- [x] Emby/Jellyfin 视频源支持
-- [x] Alist 视频源支持
-- [x] m3u8 下载与画质选择
-- [x] TS→MP4 自动转封装
-- [x] 离线播放
-- [ ] Android App（Tauri 2.0 + ffmpeg-kit）
-- [ ] WebDAV/SMB 视频源
-- [ ] 批量下载
-- [ ] 下载速度限制
+| 配置项 | 值 |
+|--------|-----|
+| Application ID | `com.vidbox.app` |
+| 窗口尺寸 | 1280×800 |
+| Android Min SDK | 24（Android 7.0） |
+| 包管理器 | pnpm 9 |
+| Monorepo | Turborepo 2 |
 
-## 许可证
+## License
 
-MIT
+Private project.
