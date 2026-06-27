@@ -22,7 +22,9 @@ class DownloadsViewModel(application: Application) : AndroidViewModel(applicatio
 
     fun pauseDownload(downloadId: Long) {
         downloadManager.pauseDownload(downloadId)
-        viewModelScope.launch { downloadManager.updateStatusPaused(downloadId) }
+        viewModelScope.launch {
+            downloadManager.updateStatusPaused(downloadId)
+        }
     }
 
     fun resumeDownload(downloadId: Long) {

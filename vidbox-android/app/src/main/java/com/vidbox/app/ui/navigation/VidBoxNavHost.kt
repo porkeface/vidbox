@@ -64,7 +64,7 @@ fun VidBoxNavHost(navController: NavHostController, padding: PaddingValues = Pad
             SettingsPage(navController = navController)
         }
         composable(
-            "source/edit/{sourceId?}",
+            "source/edit?sourceId={sourceId}",
             arguments = listOf(
                 navArgument("sourceId") {
                     type = NavType.StringType

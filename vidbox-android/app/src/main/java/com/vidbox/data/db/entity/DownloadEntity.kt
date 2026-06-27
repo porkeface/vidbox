@@ -13,6 +13,7 @@ data class DownloadEntity(
     val episodeName: String,
     val coverUrl: String?,
     val m3u8Url: String,
+    val altUrls: String = "",
     val filePath: String? = null,
     val status: DownloadStatus = DownloadStatus.PENDING,
     val progress: Float = 0f,

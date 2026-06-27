@@ -10,12 +10,18 @@ interface SourceDao {
     fun getAllFlow(): Flow<List<SourceEntity>>
     @Query("SELECT * FROM sources WHERE isEnabled = 1")
     fun getEnabledFlow(): Flow<List<SourceEntity>>
+    @Query("SELECT * FROM sources WHERE isEnabled = 1")
+    suspend fun getEnabledOnce(): List<SourceEntity>
     @Query("SELECT * FROM sources WHERE id = :id")
     suspend fun getById(id: Long): SourceEntity?
     @Insert
     suspend fun insert(source: SourceEntity): Long
+    @Insert
+    suspend fun insertAll(sources: List<SourceEntity>)
     @Update
     suspend fun update(source: SourceEntity)
     @Query("DELETE FROM sources WHERE id = :id")
     suspend fun delete(id: Long)
+    @Query("SELECT COUNT(*) FROM sources")
+    suspend fun count(): Int
 }

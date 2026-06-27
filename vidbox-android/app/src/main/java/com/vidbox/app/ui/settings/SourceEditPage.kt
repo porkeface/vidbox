@@ -12,7 +12,6 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
-import androidx.compose.material3.MenuAnchorType
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
@@ -40,6 +39,7 @@ fun SourceEditPage(sourceId: Long?, navController: NavController) {
     var type by remember { mutableStateOf(SourceType.MAC_CMS) }
     var apiUrl by remember { mutableStateOf("") }
     var apiKey by remember { mutableStateOf("") }
+    var isEnabled by remember { mutableStateOf(true) }
     var isEditing by remember { mutableStateOf(false) }
     var createdAt by remember { mutableStateOf(System.currentTimeMillis()) }
 
@@ -50,6 +50,7 @@ fun SourceEditPage(sourceId: Long?, navController: NavController) {
                 type = source.type
                 apiUrl = source.apiUrl
                 apiKey = source.apiKey ?: ""
+                isEnabled = source.isEnabled
                 createdAt = source.createdAt
                 isEditing = true
             }
@@ -107,7 +108,7 @@ fun SourceEditPage(sourceId: Long?, navController: NavController) {
                     label = { Text("类型") },
                     trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = typeExpanded) },
                     modifier = Modifier
-                        .menuAnchor(MenuAnchorType.PrimaryNotEditable)
+                        .menuAnchor()
                         .fillMaxWidth()
                 )
                 ExposedDropdownMenu(
@@ -149,6 +150,7 @@ fun SourceEditPage(sourceId: Long?, navController: NavController) {
                                 type = type,
                                 apiUrl = apiUrl,
                                 apiKey = apiKey.ifBlank { null },
+                                isEnabled = isEnabled,
                                 createdAt = createdAt
                             )
                         )

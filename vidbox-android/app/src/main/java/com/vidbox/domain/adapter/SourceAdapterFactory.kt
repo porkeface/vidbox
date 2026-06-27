@@ -4,8 +4,10 @@ import com.vidbox.data.db.entity.SourceEntity
 import com.vidbox.domain.model.*
 
 object SourceAdapterFactory {
+    private val macCmsAdapter by lazy { MacCmsAdapter() }
+
     fun create(type: SourceType): SourceAdapter = when (type) {
-        SourceType.MAC_CMS -> MacCmsAdapter()
+        SourceType.MAC_CMS -> macCmsAdapter
         SourceType.ALIST -> UnsupportedAdapter("AList")
         SourceType.EMBY -> UnsupportedAdapter("Emby")
     }

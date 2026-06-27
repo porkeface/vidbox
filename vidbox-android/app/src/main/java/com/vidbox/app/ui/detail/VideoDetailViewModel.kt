@@ -1,5 +1,6 @@
 package com.vidbox.app.ui.detail
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -86,16 +87,66 @@ class VideoDetailViewModel(
         val video = _video.value ?: return
         val source = _source.value ?: return
         viewModelScope.launch {
-            val playUrl = resolvePlayUrl(episode)
-            val download = DownloadEntity(
-                sourceId = source.id,
-                videoId = video.id,
-                title = video.title,
-                episodeName = episode.name,
-                coverUrl = video.coverUrl,
-                m3u8Url = playUrl
-            )
-            downloadManager.enqueueDownload(download)
+            try {
+                Log.i("VideoDetailVM", "Resolving play URL for: ${episode.name}")
+                val playUrl = resolvePlayUrl(episode)
+                Log.i("VideoDetailVM", "Primary URL: $playUrl")
+
+                // Collect alternative URLs from the same source
+                val altUrls = episode.altPlayUrls.toMutableList()
+
+                // Search other sources with a 15s timeout — don't block download forever
+                try {
+                    kotlinx.coroutines.withTimeout(15_000) {
+                        val otherSources = sourceRepository.getEnabledOnce()
+                            .filter { it.id != source.id }
+                        Log.i("VideoDetailVM", "Checking ${otherSources.size} other sources")
+
+                        for (other in otherSources) {
+                            try {
+                                val adapter = SourceAdapterFactory.create(other.type)
+                                val results = adapter.search(other, video.title, 1)
+                                val match = results.items.firstOrNull {
+                                    it.title == video.title || it.title.contains(video.title) || video.title.contains(it.title)
+                                }
+                                if (match != null) {
+                                    val detail = adapter.getVideoDetail(other, match.id)
+                                    val epIndex = video.episodes.indexOfFirst { it.name == episode.name }.coerceAtLeast(0)
+                                    val otherEp = detail.episodes.getOrNull(epIndex)
+                                    if (otherEp != null) {
+                                        val otherUrl = adapter.resolvePlayUrl(other, otherEp)
+                                        if (otherUrl.isNotBlank() && otherUrl != playUrl && !altUrls.contains(otherUrl)) {
+                                            altUrls.add(otherUrl)
+                                            Log.i("VideoDetailVM", "Found in ${other.name}: ${otherUrl.take(80)}")
+                                        }
+                                        otherEp.altPlayUrls.forEach { url ->
+                                            if (url.isNotBlank() && !altUrls.contains(url)) altUrls.add(url)
+                                        }
+                                    }
+                                }
+                            } catch (e: Exception) {
+                                Log.w("VideoDetailVM", "${other.name}: ${e.message}")
+                            }
+                        }
+                    }
+                } catch (e: kotlinx.coroutines.TimeoutCancellationException) {
+                    Log.w("VideoDetailVM", "Source search timed out, using primary URL only")
+                }
+
+                val download = DownloadEntity(
+                    sourceId = source.id,
+                    videoId = video.id,
+                    title = video.title,
+                    episodeName = episode.name,
+                    coverUrl = video.coverUrl,
+                    m3u8Url = playUrl,
+                    altUrls = altUrls.joinToString(",")
+                )
+                Log.i("VideoDetailVM", "Enqueuing with ${altUrls.size + 1} URLs")
+                downloadManager.enqueueDownload(download)
+            } catch (e: Exception) {
+                Log.e("VideoDetailVM", "Download failed", e)
+            }
         }
     }
 }

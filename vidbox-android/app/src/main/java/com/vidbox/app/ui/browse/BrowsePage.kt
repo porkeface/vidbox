@@ -5,12 +5,15 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
@@ -58,6 +61,7 @@ fun BrowsePage(navController: NavController) {
     val viewModel: BrowseViewModel = viewModel(factory = BrowseViewModelFactory(sourceRepository))
 
     val sources by viewModel.sources.collectAsState()
+    val selectedSource by viewModel.selectedSource.collectAsState()
     val videos by viewModel.videos.collectAsState()
     val isLoading by viewModel.isLoading.collectAsState()
     val error by viewModel.error.collectAsState()
@@ -76,6 +80,7 @@ fun BrowsePage(navController: NavController) {
         },
     ) { padding ->
         Column(modifier = Modifier.padding(padding)) {
+            // Search bar
             OutlinedTextField(
                 value = searchQuery,
                 onValueChange = { searchQuery = it },
@@ -89,6 +94,23 @@ fun BrowsePage(navController: NavController) {
                     if (searchQuery.isNotBlank()) viewModel.search(searchQuery)
                 }),
             )
+
+            // Source selector
+            if (sources.size > 1) {
+                LazyRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    contentPadding = PaddingValues(horizontal = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    items(sources, key = { it.id }) { source ->
+                        FilterChip(
+                            selected = source.id == selectedSource?.id,
+                            onClick = { viewModel.selectSource(source) },
+                            label = { Text(source.name) }
+                        )
+                    }
+                }
+            }
 
             when {
                 isLoading && videos.isEmpty() -> LoadingSpinner()

@@ -10,7 +10,7 @@ import com.vidbox.data.db.entity.*
 
 @Database(
     entities = [SourceEntity::class, FavoriteEntity::class, HistoryEntity::class, DownloadEntity::class],
-    version = 1,
+    version = 2,
     exportSchema = true
 )
 @TypeConverters(Converters::class)
@@ -24,7 +24,9 @@ abstract class VidBoxDatabase : RoomDatabase() {
         @Volatile private var INSTANCE: VidBoxDatabase? = null
         fun getInstance(context: Context): VidBoxDatabase {
             return INSTANCE ?: synchronized(this) {
-                INSTANCE ?: Room.databaseBuilder(context.applicationContext, VidBoxDatabase::class.java, "vidbox.db").build().also { INSTANCE = it }
+                INSTANCE ?: Room.databaseBuilder(context.applicationContext, VidBoxDatabase::class.java, "vidbox.db")
+                    .fallbackToDestructiveMigration()
+                    .build().also { INSTANCE = it }
             }
         }
     }

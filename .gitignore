@@ -41,25 +41,21 @@ pnpm-debug.log*
 .vscode/
 .idea/
 
-# Tauri generated files
-apps/web/client/src-tauri/gen/
-
-# Vite build artifacts
-apps/web/client/vite.config.js
-apps/web/client/vite.config.d.ts
-apps/web/client/vite.config.*.map
-
-# Android local config
+# Android
 local.properties
+*.apk
+.gradle/
+build/
+app/build/
+app/schemas/
 
 # Archived projects
 原项目/
 
-# Custom project ignores requested by user
-docs/
-openspec/
+# Downloads
 downloads/
 **/downloads/
 !vidbox-android/app/src/main/java/com/vidbox/app/ui/downloads/
+
+# Misc
 vs_buildtools.exe
-*.apk

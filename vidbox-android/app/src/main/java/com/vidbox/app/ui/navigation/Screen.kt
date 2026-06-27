@@ -17,8 +17,8 @@ sealed class Screen(val route: String) {
     object Favorites : Screen("favorites")
     object History : Screen("history")
     object Settings : Screen("settings")
-    object SourceEdit : Screen("source/edit/{sourceId?}") {
+    object SourceEdit : Screen("source/edit?sourceId={sourceId}") {
         fun createRoute(sourceId: Long? = null) =
-            if (sourceId != null) "source/edit/$sourceId" else "source/edit/new"
+            if (sourceId != null) "source/edit?sourceId=$sourceId" else "source/edit"
     }
 }

@@ -49,8 +49,13 @@ fun PlayerPage(
         }
 
         // Start playback after callbacks are set
-        if (isLocal) player.playLocal(url, savedPosition)
-        else player.playHls(url, savedPosition)
+        if (url.isBlank()) {
+            errorMessage = "播放地址为空"
+        } else if (isLocal) {
+            player.playLocal(url, savedPosition)
+        } else {
+            player.playUrl(url, savedPosition)
+        }
 
         onDispose {
             window?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)

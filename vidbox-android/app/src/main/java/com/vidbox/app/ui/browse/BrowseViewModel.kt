@@ -1,5 +1,6 @@
 package com.vidbox.app.ui.browse
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.vidbox.data.db.entity.SourceEntity
@@ -35,10 +36,16 @@ class BrowseViewModel(private val sourceRepository: SourceRepository) : ViewMode
     private var hasMore = false
 
     init {
+        Log.i("BrowseVM", "ViewModel init")
         viewModelScope.launch {
+            Log.i("BrowseVM", "Ensuring default sources...")
+            sourceRepository.ensureDefaultSources()
+            Log.i("BrowseVM", "Collecting enabled sources...")
             sourceRepository.getEnabled().collect { sourceList ->
+                Log.i("BrowseVM", "Got ${sourceList.size} enabled sources")
                 _sources.value = sourceList
                 if (_selectedSource.value == null && sourceList.isNotEmpty()) {
+                    Log.i("BrowseVM", "Auto-selecting first source: ${sourceList.first().name}")
                     selectSource(sourceList.first())
                 }
             }
@@ -101,14 +108,18 @@ class BrowseViewModel(private val sourceRepository: SourceRepository) : ViewMode
         append: Boolean = false,
     ) {
         viewModelScope.launch {
+            if (!append) _videos.value = emptyList()
             _isLoading.value = true
             _error.value = null
             try {
+                Log.i("BrowseVM", "Loading videos from source: ${source.name}, url: ${source.apiUrl}")
                 val adapter = SourceAdapterFactory.create(source.type)
                 val result = adapter.getVideoList(source, categoryId, page)
+                Log.i("BrowseVM", "Got ${result.items.size} videos, first cover: ${result.items.firstOrNull()?.coverUrl}")
                 _videos.value = if (append) _videos.value + result.items else result.items
                 hasMore = result.hasMore
             } catch (e: Exception) {
+                Log.e("BrowseVM", "Failed to load videos", e)
                 _error.value = e.message ?: "加载失败"
             } finally {
                 _isLoading.value = false

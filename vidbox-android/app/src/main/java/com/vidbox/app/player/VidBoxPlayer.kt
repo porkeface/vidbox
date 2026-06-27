@@ -4,7 +4,6 @@ import android.content.Context
 import android.net.Uri
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.MediaItem
-import androidx.media3.common.MimeTypes
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
@@ -37,25 +36,24 @@ class VidBoxPlayer(private val context: Context) {
             }
     }
 
-    fun playHls(url: String, startPosition: Long = 0) {
-        val mediaItem = MediaItem.Builder()
-            .setUri(url)
-            .setMimeType(MimeTypes.APPLICATION_M3U8)
-            .setStartPositionMs(startPosition)
-            .build()
+    /** Play a remote URL — ExoPlayer infers MIME type automatically (HLS, MP4, etc.) */
+    fun playUrl(url: String, startPosition: Long = 0) {
+        val mediaItem = MediaItem.fromUri(url)
         player?.apply {
             setMediaItem(mediaItem)
             prepare()
+            if (startPosition > 0) seekTo(startPosition)
             playWhenReady = true
         }
     }
 
     fun playLocal(filePath: String, startPosition: Long = 0) {
         val uri = Uri.fromFile(File(filePath))
-        val mediaItem = MediaItem.Builder().setUri(uri).setStartPositionMs(startPosition).build()
+        val mediaItem = MediaItem.fromUri(uri)
         player?.apply {
             setMediaItem(mediaItem)
             prepare()
+            if (startPosition > 0) seekTo(startPosition)
             playWhenReady = true
         }
     }

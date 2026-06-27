@@ -18,6 +18,7 @@ data class Episode(
     val id: String,
     val name: String,
     val playUrl: String,
+    val altPlayUrls: List<String> = emptyList(),
     val sortOrder: Int = 0
 )
 
